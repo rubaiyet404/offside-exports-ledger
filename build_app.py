@@ -28,6 +28,10 @@ HTML_CONTENT = r'''<!DOCTYPE html>
   <!-- Font Awesome 6 Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
+  <!-- PDF & High-Res PNG Invoice Export Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
   <style>
     /* ==========================================================================
        1. THEME & DESIGN TOKENS
@@ -1673,6 +1677,673 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     }
 
     /* ==========================================================================
+       INVOICE GENERATOR NAVIGATION PILL & STUDIO WORKSPACE
+       ========================================================================== */
+    .pay-pill.invoice-nav-pill {
+      border-color: rgba(212, 175, 55, 0.55);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(212, 175, 55, 0.14));
+      color: var(--accent-blue);
+      font-family: inherit;
+    }
+    .pay-pill.invoice-nav-pill i {
+      color: var(--gold-primary);
+    }
+    .pay-pill.invoice-nav-pill:hover {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.28);
+    }
+    .pay-pill.invoice-nav-pill.active {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border-color: var(--gold-primary);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45);
+    }
+    .pay-pill.invoice-nav-pill.active i {
+      color: #fef08a;
+    }
+    .pay-pill.invoice-nav-pill.active .copy-chip {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .inv-studio-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 18px 0 20px 0;
+      padding: 14px 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+    .inv-studio-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-strong);
+    }
+    .inv-studio-title i {
+      color: var(--gold-primary);
+      font-size: 1.2rem;
+    }
+    .inv-subtabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inv-builder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.06fr;
+      gap: 24px;
+      align-items: start;
+      padding-bottom: 56px;
+    }
+    @media (max-width: 1160px) {
+      .inv-builder-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .inv-editor-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .inv-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--divider-hairline);
+    }
+    .inv-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .inv-card-title i {
+      color: var(--accent-blue);
+    }
+
+    .inv-form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .inv-products-form-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+      margin-top: 8px;
+    }
+    .inv-products-form-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 6px;
+    }
+    .inv-product-row-form td {
+      padding: 4px;
+      vertical-align: middle;
+    }
+    .inv-btn-trash {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      color: var(--accent-red);
+      width: 34px;
+      height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .inv-btn-trash:hover {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .inv-quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 10px 0;
+    }
+    .inv-quick-chip {
+      background: rgba(37, 99, 235, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      color: var(--accent-blue);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .inv-quick-chip:hover {
+      background: var(--blue-accent);
+      color: #ffffff;
+      border-color: var(--blue-accent);
+    }
+
+    .inv-pills-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .inv-pill-radio {
+      position: relative;
+      cursor: pointer;
+    }
+    .inv-pill-radio input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .inv-pill-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .inv-pill-radio input:checked + .inv-pill-label {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border-color: var(--blue-glow);
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    }
+    .inv-pill-radio.gold input:checked + .inv-pill-label {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      border-color: #fde68a;
+    }
+    .inv-pill-radio.green input:checked + .inv-pill-label {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border-color: #6ee7b7;
+    }
+    .inv-pill-radio.red input:checked + .inv-pill-label {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #ffffff;
+      border-color: #fca5a5;
+    }
+
+    .inv-calc-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .inv-calc-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .inv-calc-line.total {
+      color: var(--text-strong);
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding-top: 8px;
+      margin-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+    .inv-calc-line.due {
+      color: var(--accent-amber);
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin-bottom: 0;
+    }
+
+    .inv-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37, #b89628);
+      color: #081224;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+    }
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #eab308, #ca8a04);
+      transform: translateY(-1px);
+    }
+
+    /* RIGHT COLUMN: STICKY LIVE A4 INVOICE PREVIEW */
+    .inv-preview-sticky {
+      position: sticky;
+      top: 90px;
+    }
+    .inv-preview-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      padding: 12px 16px;
+    }
+    .inv-preview-controls-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .inv-preview-wrapper {
+      background: var(--bg-surface);
+      padding: 18px 14px;
+      border: 1px solid var(--border-subtle);
+      border-top: none;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* THE LUXURY A4 PRINTABLE DOCUMENT (ALWAYS CRISP WHITE PAPER) */
+    #inv-preview-container {
+      background: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      max-width: 794px;
+      min-height: 980px;
+      padding: 36px 38px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+      border-radius: 6px;
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-sizing: border-box;
+      text-align: left;
+    }
+    .inv-top-bar {
+      height: 6px;
+      background: linear-gradient(90deg, #1d4ed8 0%, #38bdf8 50%, #d4af37 100%);
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
+    .inv-doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .inv-doc-brand-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .inv-doc-logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1.5px solid #2563eb;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.22);
+      background: #000000;
+    }
+    .inv-doc-brand-info h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #0a1f44;
+      line-height: 1.1;
+      margin-bottom: 3px;
+    }
+    .inv-doc-estd {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #2563eb;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+    .inv-doc-tagline {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #b45309;
+      margin-top: 3px;
+    }
+    .inv-doc-meta {
+      text-align: right;
+    }
+    .inv-doc-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #1e3a8a;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .inv-num-pill {
+      display: inline-block;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+    }
+    .inv-date-text {
+      font-size: 0.8rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .inv-status-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-top: 7px;
+    }
+    .inv-status-stamp.paid {
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+    }
+    .inv-status-stamp.partial {
+      background: #fffbeb;
+      color: #d97706;
+      border: 1px solid #fde68a;
+    }
+    .inv-status-stamp.unpaid {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    .inv-parties-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 18px 0;
+    }
+    .inv-party-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+    .inv-party-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #1e40af;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .inv-party-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .inv-party-row {
+      font-size: 0.82rem;
+      color: #475569;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      line-height: 1.4;
+    }
+    .inv-party-row i {
+      color: #2563eb;
+      margin-top: 3px;
+      font-size: 0.76rem;
+    }
+
+    .inv-doc-table-wrap {
+      margin: 12px 0;
+    }
+    .inv-doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .inv-doc-table thead th {
+      background: #0a1f44;
+      color: #ffffff;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    .inv-doc-table thead th:first-child { border-radius: 6px 0 0 6px; }
+    .inv-doc-table thead th:last-child { border-radius: 0 6px 6px 0; text-align: right; }
+    .inv-doc-table tbody tr {
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .inv-doc-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .inv-doc-table tbody td {
+      padding: 10px 12px;
+      color: #1e293b;
+      vertical-align: middle;
+    }
+    .inv-doc-table tbody td.text-right {
+      text-align: right;
+    }
+    .inv-doc-item-name {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .inv-doc-size-badge {
+      display: inline-block;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    .inv-totals-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 1fr;
+      gap: 18px;
+      margin-top: 10px;
+      padding-top: 10px;
+    }
+    .inv-payment-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .inv-payment-box h4 {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #1e40af;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+    .inv-pay-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      margin-bottom: 5px;
+      color: #475569;
+    }
+    .inv-pay-row strong {
+      color: #0f172a;
+    }
+    .inv-pay-accounts-note {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.74rem;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .inv-breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    .inv-breakdown-table td {
+      padding: 4px 8px;
+      color: #475569;
+    }
+    .inv-breakdown-table td.val {
+      text-align: right;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .inv-breakdown-table tr.total-row {
+      border-top: 2px solid #0f2d5c;
+      border-bottom: 2px solid #0f2d5c;
+    }
+    .inv-breakdown-table tr.total-row td {
+      padding: 6px 8px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: #0f2d5c;
+    }
+    .inv-breakdown-table tr.due-row td {
+      padding: 6px 8px;
+      font-weight: 800;
+      color: #b45309;
+      background: #fffbeb;
+    }
+
+    .inv-appreciation-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #2563eb;
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin: 16px 0 12px 0;
+      text-align: center;
+    }
+    .inv-appreciation-title {
+      font-weight: 800;
+      color: #1e3a8a;
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+    }
+    .inv-appreciation-subtitle {
+      font-size: 0.8rem;
+      color: #475569;
+      font-style: italic;
+    }
+
+    .inv-doc-footer {
+      border-top: 1.5px solid #e2e8f0;
+      padding-top: 12px;
+      margin-top: auto;
+    }
+    .inv-contact-strip {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .inv-contact-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #0a1f44;
+      color: #ffffff;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid #d4af37;
+      text-decoration: none;
+    }
+    .inv-contact-badge.fb i { color: #60a5fa; }
+    .inv-contact-badge.wa i { color: #4ade80; }
+    .inv-sign-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 0.74rem;
+      color: #64748b;
+      margin-top: 6px;
+    }
+    .inv-stamp-box { text-align: right; }
+    .inv-sign-line {
+      width: 135px;
+      border-top: 1px solid #94a3b8;
+      margin-bottom: 4px;
+      margin-left: auto;
+    }
+
+    /* ==========================================================================
        LIGHT (WHITE) MODE SPECIFIC OVERRIDES
        ========================================================================== */
     :root[data-theme="light"] body {
@@ -1810,6 +2481,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <i class="fa-brands fa-whatsapp"></i>
           <span>WhatsApp: <strong>01892717093</strong></span>
         </a>
+
+        <button type="button" class="pay-pill invoice-nav-pill" id="header-btn-invoice" onclick="switchMainTab('invoice')" title="কাস্টমারের জন্য অফসাইড এক্সপোর্টস ইনভয়েস তৈরি ও ডাউনলোড করুন">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+          <span>ইনভয়েস জেনারেটর</span>
+          <span class="copy-chip" id="nav-badge-invoice-count">0</span>
+        </button>
       </div>
 
       <!-- Database Status, Theme Switcher & New Customer Button -->
@@ -2771,6 +3448,549 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
     </div><!-- End of view-partner-fund -->
 
+
+    <!-- ==========================================================================
+         VIEW 5: OFFSIDE EXPORTS INVOICE GENERATOR (অর্ডার ইনভয়েস জেনারেটর)
+         ========================================================================== -->
+    <div id="view-invoice-generator" style="display: none;">
+
+      <!-- Studio Top Header & Inner Navigation -->
+      <div class="inv-studio-topbar">
+        <div class="inv-studio-title">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+          <span>OFFSIDE EXPORTS — অর্ডার ইনভয়েস জেনারেটর (Invoice Studio)</span>
+        </div>
+
+        <div class="inv-subtabs">
+          <button type="button" class="filter-pill active" id="inv-subbtn-builder" onclick="invSwitchSubTab('builder')">
+            <i class="fa-solid fa-pen-ruler"></i> নতুন ইনভয়েস তৈরি ও প্রিভিউ
+          </button>
+          <button type="button" class="filter-pill" id="inv-subbtn-saved" onclick="invSwitchSubTab('saved')">
+            <i class="fa-solid fa-folder-open"></i> সেভ করা ইনভয়েস <span class="count-tag" id="inv-saved-tab-count">0</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchMainTab('customer')" title="মূল খাতায় ফিরে যান">
+            <i class="fa-solid fa-arrow-left"></i> খাতায় ফিরুন
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW A: CREATE INVOICE & LIVE A4 PREVIEW -->
+      <div id="inv-subview-builder">
+        <div class="inv-builder-grid">
+
+          <!-- LEFT: INVOICE EDITOR -->
+          <div>
+
+            <!-- 1. Customer & Invoice Metadata -->
+            <div class="inv-editor-card">
+              <div class="inv-card-head">
+                <h3 class="inv-card-title"><i class="fa-solid fa-user-tag"></i> কাস্টমার ও ইনভয়েস তথ্য</h3>
+                <button type="button" class="btn btn-outline btn-sm" onclick="invRegenerateNumber()" title="নতুন ইনভয়েস নাম্বার তৈরি করুন">
+                  <i class="fa-solid fa-arrows-rotate"></i> New #
+                </button>
+              </div>
+
+              <div class="inv-form-row">
+                <div class="form-group">
+                  <label class="form-label">কাস্টমার নাম (Customer Name) <span class="req">*</span></label>
+                  <input type="text" id="inv-cust-name" class="form-control" placeholder="যেমন: Rahim Ahmed" oninput="invHandleFieldChange()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">মোবাইল নাম্বার (Phone) <span class="req">*</span></label>
+                  <input type="tel" id="inv-cust-phone" class="form-control" placeholder="যেমন: 01892717093" oninput="invHandleFieldChange()">
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 12px;">
+                <label class="form-label">ডেলিভারি ঠিকানা (Delivery Address) <span class="req">*</span></label>
+                <textarea id="inv-cust-address" class="form-control" rows="2" placeholder="বাসা, রোড, এলাকা, জেলা (যেমন: House 12, Road 5, Dhanmondi, Dhaka)" oninput="invHandleFieldChange()"></textarea>
+              </div>
+
+              <div class="inv-form-row" style="margin-bottom: 0;">
+                <div class="form-group">
+                  <label class="form-label">ইনভয়েস নং (Invoice #)</label>
+                  <input type="text" id="inv-number-input" class="form-control" value="OE-2026-1001" oninput="invHandleFieldChange()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">তারিখ (Invoice Date)</label>
+                  <input type="date" id="inv-date-input" class="form-control" oninput="invHandleFieldChange()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ডেলিভারি জোন (Delivery Zone)</label>
+                  <select id="inv-delivery-zone" class="form-control" onchange="invHandleZoneChange()">
+                    <option value="60">Inside Dhaka (৳60)</option>
+                    <option value="120">Outside Dhaka (৳120)</option>
+                    <option value="100">Sub-Dhaka / Savar (৳100)</option>
+                    <option value="0">Free Delivery (৳0)</option>
+                    <option value="custom">Custom Amount</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Products List -->
+            <div class="inv-editor-card">
+              <div class="inv-card-head">
+                <h3 class="inv-card-title"><i class="fa-solid fa-shirt"></i> পণ্যের বিবরণ (Order Items)</h3>
+                <button type="button" class="btn btn-primary btn-sm" onclick="invAddProductRow()">
+                  <i class="fa-solid fa-plus"></i> পণ্য যোগ করুন
+                </button>
+              </div>
+
+              <div style="font-size: 0.76rem; color: var(--text-muted);">কুইক অ্যাড (ক্লিক করলেই যুক্ত হবে):</div>
+              <div class="inv-quick-chips">
+                <span class="inv-quick-chip" onclick="invQuickAddProduct('Oversized Heavyweight Tee', 'L', 1, 750)">+ Oversized Tee (৳750)</span>
+                <span class="inv-quick-chip" onclick="invQuickAddProduct('Acid Wash Drop Shoulder', 'XL', 1, 850)">+ Acid Wash (৳850)</span>
+                <span class="inv-quick-chip" onclick="invQuickAddProduct('Signature Pique Polo', 'M', 1, 950)">+ Polo Shirt (৳950)</span>
+                <span class="inv-quick-chip" onclick="invQuickAddProduct('Heavyweight Fleece Hoodie', 'XL', 1, 1450)">+ Hoodie (৳1,450)</span>
+                <span class="inv-quick-chip" onclick="invQuickAddProduct('Relaxed Denim Jeans', '32', 1, 1250)">+ Denim Jeans (৳1,250)</span>
+              </div>
+
+              <div style="overflow-x: auto;">
+                <table class="inv-products-form-table">
+                  <thead>
+                    <tr>
+                      <th style="min-width: 150px;">Product Name</th>
+                      <th style="width: 88px;">Size</th>
+                      <th style="width: 68px;">Qty</th>
+                      <th style="width: 92px;">Unit ৳</th>
+                      <th style="width: 82px;">Total ৳</th>
+                      <th style="width: 38px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="inv-form-products-body">
+                    <!-- Rendered by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 3. Payment & Download Actions -->
+            <div class="inv-editor-card">
+              <div class="inv-card-head">
+                <h3 class="inv-card-title"><i class="fa-solid fa-credit-card"></i> পেমেন্ট ও হিসাব</h3>
+                <span style="font-size: 0.75rem; color: var(--gold-primary); font-weight: 700;">সকল হিসাব টাকায় (BDT ৳)</span>
+              </div>
+
+              <div class="inv-form-row">
+                <div class="form-group">
+                  <label class="form-label">ডেলিভারি চার্জ (৳)</label>
+                  <input type="number" id="inv-fee-delivery" class="form-control" value="60" min="0" oninput="invHandleCalculations()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ডিসকাউন্ট (৳)</label>
+                  <input type="number" id="inv-fee-discount" class="form-control" value="0" min="0" oninput="invHandleCalculations()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">পরিশোধ / জমা (Paid ৳)</label>
+                  <input type="number" id="inv-fee-paid" class="form-control" value="0" min="0" oninput="invHandleCalculations()">
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 12px;">
+                <label class="form-label">পেমেন্ট মাধ্যম (Payment Method)</label>
+                <div class="inv-pills-group">
+                  <label class="inv-pill-radio">
+                    <input type="radio" name="inv-pay-method" value="Cash on Delivery (COD)" checked onchange="invHandlePaymentChange()">
+                    <span class="inv-pill-label"><i class="fa-solid fa-truck-ramp-box"></i> Cash on Delivery (COD)</span>
+                  </label>
+                  <label class="inv-pill-radio">
+                    <input type="radio" name="inv-pay-method" value="bKash (01834093932)" onchange="invHandlePaymentChange()">
+                    <span class="inv-pill-label"><i class="fa-solid fa-mobile-screen"></i> bKash</span>
+                  </label>
+                  <label class="inv-pill-radio">
+                    <input type="radio" name="inv-pay-method" value="Rocket (018927170930)" onchange="invHandlePaymentChange()">
+                    <span class="inv-pill-label"><i class="fa-solid fa-bolt"></i> Rocket</span>
+                  </label>
+                  <label class="inv-pill-radio">
+                    <input type="radio" name="inv-pay-method" value="Nagad" onchange="invHandlePaymentChange()">
+                    <span class="inv-pill-label"><i class="fa-solid fa-mobile"></i> Nagad</span>
+                  </label>
+                  <label class="inv-pill-radio">
+                    <input type="radio" name="inv-pay-method" value="Cash" onchange="invHandlePaymentChange()">
+                    <span class="inv-pill-label"><i class="fa-solid fa-money-bill-1-wave"></i> Cash</span>
+                  </label>
+                  <label class="inv-pill-radio">
+                    <input type="radio" name="inv-pay-method" value="Bank Transfer" onchange="invHandlePaymentChange()">
+                    <span class="inv-pill-label"><i class="fa-solid fa-building-columns"></i> Bank</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">পেমেন্ট স্ট্যাটাস (Payment Status)</label>
+                <div class="inv-pills-group">
+                  <label class="inv-pill-radio red">
+                    <input type="radio" name="inv-pay-status" value="Unpaid" onchange="invHandleStatusChange()">
+                    <span class="inv-pill-label"><i class="fa-solid fa-circle-xmark"></i> Unpaid</span>
+                  </label>
+                  <label class="inv-pill-radio gold">
+                    <input type="radio" name="inv-pay-status" value="Partially Paid" checked onchange="invHandleStatusChange()">
+                    <span class="inv-pill-label"><i class="fa-solid fa-clock"></i> Partially Paid</span>
+                  </label>
+                  <label class="inv-pill-radio green">
+                    <input type="radio" name="inv-pay-status" value="Paid" onchange="invHandleStatusChange()">
+                    <span class="inv-pill-label"><i class="fa-solid fa-circle-check"></i> Paid</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="inv-calc-box">
+                <div class="inv-calc-line">
+                  <span>সাবটোটাল (Items Subtotal):</span>
+                  <span id="inv-form-calc-subtotal">৳ 0</span>
+                </div>
+                <div class="inv-calc-line">
+                  <span>ডেলিভারি চার্জ (Delivery):</span>
+                  <span id="inv-form-calc-delivery">+ ৳ 60</span>
+                </div>
+                <div class="inv-calc-line">
+                  <span>ডিসকাউন্ট (Discount):</span>
+                  <span id="inv-form-calc-discount" style="color: var(--accent-green);">- ৳ 0</span>
+                </div>
+                <div class="inv-calc-line total">
+                  <span>সর্বমোট বিল (Total Amount):</span>
+                  <span id="inv-form-calc-total" style="color: var(--accent-blue);">৳ 60</span>
+                </div>
+                <div class="inv-calc-line">
+                  <span>পরিশোধিত (Paid Amount):</span>
+                  <span id="inv-form-calc-paid" style="color: var(--accent-green);">৳ 0</span>
+                </div>
+                <div class="inv-calc-line due">
+                  <span>বাকি আছে (Due Amount):</span>
+                  <span id="inv-form-calc-due">৳ 60</span>
+                </div>
+              </div>
+
+              <div class="inv-action-bar">
+                <button type="button" class="btn btn-gold" onclick="invSaveCurrent(true)" title="Firebase ক্লাউড ডাটাবেজে সংরক্ষণ করুন">
+                  <i class="fa-solid fa-floppy-disk"></i> ডাটাবেজে সেভ
+                </button>
+                <button type="button" class="btn btn-primary" onclick="invDownloadPDF()" title="A4 PDF ডাউনলোড করুন">
+                  <i class="fa-solid fa-file-pdf"></i> PDF ডাউনলোড
+                </button>
+                <button type="button" class="btn btn-success" onclick="invDownloadPNG()" title="হাই-কোয়ালিটি PNG ছবি ডাউনলোড করুন">
+                  <i class="fa-solid fa-image"></i> PNG ডাউনলোড
+                </button>
+                <button type="button" class="btn btn-outline" onclick="invPrintDoc()" title="A4 পেপারে প্রিন্ট করুন">
+                  <i class="fa-solid fa-print"></i> প্রিন্ট
+                </button>
+                <button type="button" class="btn btn-whatsapp-remind" onclick="invShareWhatsApp()" title="কাস্টমারকে WhatsApp এ ইনভয়েস তথ্য পাঠান">
+                  <i class="fa-brands fa-whatsapp"></i> WhatsApp-এ দিন
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" style="border-color: rgba(239, 68, 68, 0.4); color: var(--accent-red);" onclick="invResetForm(true)" title="ফর্ম খালি করে নতুন ইনভয়েস শুরু করুন">
+                  <i class="fa-solid fa-rotate-left"></i> রিসেট
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT: LIVE LUXURY A4 PREVIEW -->
+          <div>
+            <div class="inv-preview-sticky">
+              <div class="inv-preview-controls">
+                <div class="inv-preview-controls-title">
+                  <i class="fa-solid fa-eye"></i> লাইভ A4 ইনভয়েস প্রিভিউ (Customer Copy)
+                </div>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-gold btn-sm" onclick="invSaveCurrent(true)"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="invDownloadPDF()"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                  <button type="button" class="btn btn-success btn-sm" onclick="invDownloadPNG()"><i class="fa-solid fa-image"></i> PNG</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="invPrintDoc()"><i class="fa-solid fa-print"></i> Print</button>
+                </div>
+              </div>
+
+              <div class="inv-preview-wrapper">
+                <!-- THE A4 INVOICE DOCUMENT -->
+                <div id="inv-preview-container">
+                  <div class="inv-top-bar"></div>
+
+                  <!-- 1. Header Section -->
+                  <div class="inv-doc-header">
+                    <div class="inv-doc-brand-box">
+                      <img src="__LOGO_DATA__" alt="OFFSIDE EXPORTS" class="inv-doc-logo">
+                      <div class="inv-doc-brand-info">
+                        <h2>OFFSIDE EXPORTS</h2>
+                        <div class="inv-doc-estd">ESTD 2026 • PREMIUM APPAREL</div>
+                        <div class="inv-doc-tagline">“Wear Confidence. Wear Offside.”</div>
+                      </div>
+                    </div>
+
+                    <div class="inv-doc-meta">
+                      <div class="inv-doc-title">ORDER INVOICE</div>
+                      <div class="inv-num-pill" id="inv-prev-number">OE-2026-1001</div>
+                      <div class="inv-date-text">Date: <span id="inv-prev-date">-</span></div>
+                      <div>
+                        <span class="inv-status-stamp partial" id="inv-prev-status-stamp">
+                          <i class="fa-solid fa-circle"></i> <span id="inv-prev-status-text">PARTIALLY PAID</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 2. Customer & Order Meta Grid -->
+                  <div class="inv-parties-grid">
+                    <div class="inv-party-card">
+                      <div class="inv-party-title"><i class="fa-solid fa-user-check"></i> Customer Details</div>
+                      <div class="inv-party-name" id="inv-prev-cust-name">Rahim Ahmed</div>
+                      <div class="inv-party-row">
+                        <i class="fa-solid fa-phone"></i>
+                        <span id="inv-prev-cust-phone">01892717093</span>
+                      </div>
+                      <div class="inv-party-row">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span id="inv-prev-cust-address">House 12, Road 5, Dhanmondi, Dhaka</span>
+                      </div>
+                    </div>
+
+                    <div class="inv-party-card">
+                      <div class="inv-party-title"><i class="fa-solid fa-file-lines"></i> Order &amp; Payment Details</div>
+                      <div class="inv-party-row">
+                        <i class="fa-solid fa-credit-card"></i>
+                        <span>Payment Method: <strong id="inv-prev-pay-method">Cash on Delivery (COD)</strong></span>
+                      </div>
+                      <div class="inv-party-row">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <span>Delivery Zone: <strong id="inv-prev-delivery-zone">Inside Dhaka</strong></span>
+                      </div>
+                      <div class="inv-party-row">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Official Authenticated Invoice</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 3. Products Table -->
+                  <div class="inv-doc-table-wrap">
+                    <table class="inv-doc-table">
+                      <thead>
+                        <tr>
+                          <th style="width: 7%;">#</th>
+                          <th style="width: 45%;">Item Description</th>
+                          <th style="width: 14%;">Size</th>
+                          <th style="width: 10%;">Qty</th>
+                          <th style="width: 12%;">Unit Price</th>
+                          <th style="width: 12%;">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody id="inv-prev-products-body"></tbody>
+                    </table>
+                  </div>
+
+                  <!-- 4. Totals & Payment Summary Grid -->
+                  <div class="inv-totals-grid">
+                    <div class="inv-payment-box">
+                      <h4><i class="fa-solid fa-wallet"></i> Payment Summary</h4>
+                      <div class="inv-pay-row">
+                        <span>Payment Method:</span>
+                        <strong id="inv-prev-sum-method">Cash on Delivery (COD)</strong>
+                      </div>
+                      <div class="inv-pay-row">
+                        <span>Payment Status:</span>
+                        <strong id="inv-prev-sum-status">Partially Paid</strong>
+                      </div>
+                      <div class="inv-pay-row">
+                        <span>Amount Received:</span>
+                        <strong id="inv-prev-sum-paid" style="color: #059669;">৳ 0</strong>
+                      </div>
+                      <div class="inv-pay-row">
+                        <span>Remaining Balance:</span>
+                        <strong id="inv-prev-sum-due-alt" style="color: #d97706;">৳ 0</strong>
+                      </div>
+                      <div class="inv-pay-accounts-note">
+                        📱 bKash: 01834093932 &nbsp;|&nbsp; 🚀 Rocket: 018927170930
+                      </div>
+                    </div>
+
+                    <div>
+                      <table class="inv-breakdown-table">
+                        <tr>
+                          <td>Subtotal:</td>
+                          <td class="val" id="inv-prev-subtotal">৳ 0</td>
+                        </tr>
+                        <tr>
+                          <td>Delivery Charge:</td>
+                          <td class="val" id="inv-prev-delivery">+ ৳ 60</td>
+                        </tr>
+                        <tr id="inv-prev-discount-row" style="display: none;">
+                          <td>Discount:</td>
+                          <td class="val" id="inv-prev-discount" style="color: #059669;">- ৳ 0</td>
+                        </tr>
+                        <tr class="total-row">
+                          <td>Total Amount:</td>
+                          <td class="val" id="inv-prev-total">৳ 60</td>
+                        </tr>
+                        <tr>
+                          <td>Paid Amount:</td>
+                          <td class="val" id="inv-prev-paid" style="color: #059669;">৳ 0</td>
+                        </tr>
+                        <tr class="due-row">
+                          <td>Due Amount:</td>
+                          <td class="val" id="inv-prev-due">৳ 60</td>
+                        </tr>
+                      </table>
+                    </div>
+                  </div>
+
+                  <!-- 5. Order Confirmation Appreciation Banner -->
+                  <div class="inv-appreciation-banner">
+                    <div class="inv-appreciation-title">
+                      🎉 Your order has been confirmed! Thank you for shopping with OFFSIDE EXPORTS.
+                    </div>
+                    <div class="inv-appreciation-subtitle">
+                      We truly appreciate your trust and support. Your style, our priority!
+                    </div>
+                  </div>
+
+                  <!-- 6. Footer & Brand Contacts -->
+                  <div class="inv-doc-footer">
+                    <div class="inv-contact-strip">
+                      <a href="https://facebook.com/offsideexports" target="_blank" class="inv-contact-badge fb">
+                        <i class="fa-brands fa-facebook"></i> Facebook: Offside Exports
+                      </a>
+                      <a href="https://wa.me/8801892717093" target="_blank" class="inv-contact-badge wa">
+                        <i class="fa-brands fa-whatsapp"></i> WhatsApp: 01892717093
+                      </a>
+                    </div>
+                    <div class="inv-sign-strip">
+                      <div>
+                        <strong>OFFSIDE EXPORTS</strong> • Wear Confidence. Wear Offside.<br>
+                        Dhaka, Bangladesh | Official Verified Clothing Invoice
+                      </div>
+                      <div class="inv-stamp-box">
+                        <div class="inv-sign-line"></div>
+                        <span>Authorized Signature</span>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+                <!-- END #inv-preview-container -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: SAVED INVOICES DATABASE -->
+      <div id="inv-subview-saved" style="display: none;">
+
+        <!-- KPIs -->
+        <section class="summary-section" style="padding-top: 0;">
+          <div class="kpi-grid">
+            <div class="kpi-card bill">
+              <div class="kpi-header">
+                <span class="kpi-title">মোট সেভ ইনভয়েস (Total Invoices)</span>
+                <div class="kpi-icon-wrap"><i class="fa-solid fa-file-invoice"></i></div>
+              </div>
+              <div class="kpi-value"><span id="inv-kpi-count">0</span> <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">টি</span></div>
+              <div class="kpi-meta"><i class="fa-solid fa-cloud" style="color: var(--accent-green);"></i> <span>ক্লাউড ডাটাবেজে সংরক্ষিত</span></div>
+            </div>
+
+            <div class="kpi-card clients">
+              <div class="kpi-header">
+                <span class="kpi-title">মোট ইনভয়েস বিল (Total Value)</span>
+                <div class="kpi-icon-wrap"><i class="fa-solid fa-coins"></i></div>
+              </div>
+              <div class="kpi-value">৳ <span id="inv-kpi-total">0</span></div>
+              <div class="kpi-meta"><i class="fa-solid fa-bag-shopping"></i> <span>সব ইনভয়েসের সমন্বিত মূল্য</span></div>
+            </div>
+
+            <div class="kpi-card received">
+              <div class="kpi-header">
+                <span class="kpi-title">মোট আদায় (Total Paid)</span>
+                <div class="kpi-icon-wrap"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+              <div class="kpi-value">৳ <span id="inv-kpi-paid">0</span></div>
+              <div class="kpi-meta"><i class="fa-solid fa-wallet" style="color: var(--accent-green);"></i> <span>ইনভয়েস বাবদ জমা টাকা</span></div>
+            </div>
+
+            <div class="kpi-card due">
+              <div class="kpi-header">
+                <span class="kpi-title">মোট বাকি (Total Due)</span>
+                <div class="kpi-icon-wrap"><i class="fa-solid fa-clock"></i></div>
+              </div>
+              <div class="kpi-value">৳ <span id="inv-kpi-due">0</span></div>
+              <div class="kpi-meta"><i class="fa-solid fa-truck-ramp-box" style="color: var(--accent-red);"></i> <span>COD বা ডেলিভারি বাকি</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Saved Invoices Toolbar & Table -->
+        <section class="toolbar-section">
+          <div class="toolbar-card">
+            <div class="toolbar-top-row">
+              <div class="search-input-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="inv-saved-search" class="search-input" placeholder="ইনভয়েস নং, কাস্টমার নাম, ফোন বা ঠিকানা দিয়ে খুঁজুন..." oninput="invRenderSavedTable()">
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="invExportSavedJSON()">
+                  <i class="fa-solid fa-download" style="color: var(--accent-blue);"></i> Backup JSON
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="invResetForm(false); invSwitchSubTab('builder');">
+                  <i class="fa-solid fa-plus"></i> + নতুন ইনভয়েস
+                </button>
+              </div>
+            </div>
+
+            <div class="filter-tabs-row">
+              <div class="status-filter-pills">
+                <button type="button" class="filter-pill active" onclick="invSetSavedFilter('all', this)">সব ইনভয়েস</button>
+                <button type="button" class="filter-pill paid-pill" onclick="invSetSavedFilter('Paid', this)">Paid</button>
+                <button type="button" class="filter-pill partial-pill" onclick="invSetSavedFilter('Partially Paid', this)">Partially Paid</button>
+                <button type="button" class="filter-pill due-pill" onclick="invSetSavedFilter('Unpaid', this)">Unpaid</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="table-section">
+          <div class="table-card">
+            <div class="table-header-meta">
+              <div class="table-title">
+                <i class="fa-solid fa-folder-tree" style="color: var(--gold-primary);"></i>
+                <span>অফসাইড এক্সপোর্টস — সেভ করা ইনভয়েস ডাটাবেজ (Saved Invoices)</span>
+              </div>
+              <div class="table-sub-hint">
+                <i class="fa-solid fa-cloud" style="color: var(--accent-green);"></i>
+                <span>সকল ডিভাইস থেকে ইনভয়েস দেখা, এডিট ও ডাউনলোড করা যাবে</span>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th style="width: 40px;" class="text-center">#</th>
+                    <th>ইনভয়েস নং</th>
+                    <th>তারিখ</th>
+                    <th>কাস্টমার ও ফোন</th>
+                    <th>পণ্য / জোন</th>
+                    <th class="text-right">মোট বিল</th>
+                    <th class="text-right">পেইড</th>
+                    <th class="text-right">বাকি (Due)</th>
+                    <th class="text-center">স্ট্যাটাস</th>
+                    <th class="text-center">অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="inv-saved-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="inv-saved-empty" class="empty-state" style="display: none;">
+              <i class="fa-solid fa-file-circle-question"></i>
+              <h3>কোনো সেভ করা ইনভয়েস পাওয়া যায়নি</h3>
+              <p>নতুন ইনভয়েস তৈরি করে "ডাটাবেজে সেভ" বাটনে ক্লিক করুন।</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </div><!-- End of view-invoice-generator -->
+
   </main>
 
   <!-- ==========================================================================
@@ -3574,20 +4794,24 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       const btnCash = document.getElementById('tab-btn-cashbook');
       const btnExp = document.getElementById('tab-btn-expense');
       const btnPartner = document.getElementById('tab-btn-partner');
+      const btnInv = document.getElementById('header-btn-invoice');
       const viewCust = document.getElementById('view-customer-ledger');
       const viewCash = document.getElementById('view-cash-register');
       const viewExp = document.getElementById('view-expense-tracker');
       const viewPartner = document.getElementById('view-partner-fund');
+      const viewInv = document.getElementById('view-invoice-generator');
 
       btnCust.classList.toggle('active', tab === 'customer');
       btnCash.classList.toggle('active', tab === 'cashbook');
       if (btnExp) btnExp.classList.toggle('active', tab === 'expense');
       if (btnPartner) btnPartner.classList.toggle('active', tab === 'partner');
+      if (btnInv) btnInv.classList.toggle('active', tab === 'invoice');
 
       viewCust.style.display = (tab === 'customer') ? 'block' : 'none';
       viewCash.style.display = (tab === 'cashbook') ? 'block' : 'none';
       if (viewExp) viewExp.style.display = (tab === 'expense') ? 'block' : 'none';
       if (viewPartner) viewPartner.style.display = (tab === 'partner') ? 'block' : 'none';
+      if (viewInv) viewInv.style.display = (tab === 'invoice') ? 'block' : 'none';
 
       if (tab === 'customer') {
         refreshUI();
@@ -3597,6 +4821,9 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         updateExpenseUI();
       } else if (tab === 'partner') {
         updatePartnerUI();
+      } else if (tab === 'invoice') {
+        invInitForm();
+        invRenderSavedTable();
       }
     }
 
@@ -6135,6 +7362,773 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
     }
 
     // ==========================================================================
+    // OFFSIDE EXPORTS INVOICE GENERATOR ENGINE (CLOUD SYNC + PDF/PNG/PRINT)
+    // ==========================================================================
+    const INVOICE_STORAGE_KEY = 'offside_saved_invoices_v1';
+    let allSavedInvoices = [];
+    let currentInvFilter = 'all';
+    let invFormInitialized = false;
+
+    let currentInvState = {
+      id: null,
+      invoiceNumber: 'OE-2026-1001',
+      date: formatLocalDateISO(new Date()),
+      customerName: 'Rahim Ahmed',
+      customerPhone: '01892717093',
+      customerAddress: 'House 12, Road 5, Dhanmondi, Dhaka',
+      deliveryZone: 'Inside Dhaka',
+      deliveryFee: 60,
+      discount: 0,
+      items: [
+        { name: 'Oversized Heavyweight T-Shirt', size: 'L', qty: 2, unitPrice: 750, total: 1500 }
+      ],
+      subtotal: 1500,
+      totalAmount: 1560,
+      paidAmount: 1000,
+      dueAmount: 560,
+      paymentMethod: 'Cash on Delivery (COD)',
+      paymentStatus: 'Partially Paid',
+      createdAt: Date.now()
+    };
+
+    function loadInvoicesFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(INVOICE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.error('Invoice localStorage read failed:', e);
+      }
+      return [];
+    }
+
+    function saveInvoicesToLocalStorage(list) {
+      try {
+        localStorage.setItem(INVOICE_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        console.error('Invoice localStorage write failed:', e);
+      }
+    }
+
+    function initInvoiceRealtime() {
+      allSavedInvoices = loadInvoicesFromLocalStorage() || [];
+      invUpdateCountsAndKPIs();
+
+      if (rtdb) {
+        rtdb.ref('invoices').on('value', (snapshot) => {
+          const val = snapshot.val();
+          let list = [];
+          if (val) {
+            if (Array.isArray(val)) {
+              list = val.filter(item => item != null);
+            } else if (typeof val === 'object') {
+              list = Object.values(val);
+            }
+            list.sort((a, b) => Number(b.updatedAt || b.createdAt || b.id || 0) - Number(a.updatedAt || a.createdAt || a.id || 0));
+          }
+          allSavedInvoices = list;
+          saveInvoicesToLocalStorage(allSavedInvoices);
+          invUpdateCountsAndKPIs();
+          if (currentMainTab === 'invoice') {
+            invRenderSavedTable();
+          }
+        }, (err) => {
+          console.warn('Firebase invoices sync error:', err);
+        });
+      }
+    }
+
+    function invSwitchSubTab(subTab) {
+      const builder = document.getElementById('inv-subview-builder');
+      const saved = document.getElementById('inv-subview-saved');
+      const btnB = document.getElementById('inv-subbtn-builder');
+      const btnS = document.getElementById('inv-subbtn-saved');
+
+      if (builder) builder.style.display = (subTab === 'builder') ? 'block' : 'none';
+      if (saved) saved.style.display = (subTab === 'saved') ? 'block' : 'none';
+      if (btnB) btnB.classList.toggle('active', subTab === 'builder');
+      if (btnS) btnS.classList.toggle('active', subTab === 'saved');
+
+      if (subTab === 'saved') {
+        invRenderSavedTable();
+      }
+    }
+
+    function invInitForm(forceRebind = false) {
+      if (invFormInitialized && !forceRebind) {
+        invUpdatePreview();
+        return;
+      }
+      invFormInitialized = true;
+
+      if (!currentInvState.date) {
+        currentInvState.date = formatLocalDateISO(new Date());
+      }
+
+      document.getElementById('inv-number-input').value = currentInvState.invoiceNumber || 'OE-2026-1001';
+      document.getElementById('inv-date-input').value = currentInvState.date;
+      document.getElementById('inv-cust-name').value = currentInvState.customerName || '';
+      document.getElementById('inv-cust-phone').value = currentInvState.customerPhone || '';
+      document.getElementById('inv-cust-address').value = currentInvState.customerAddress || '';
+      document.getElementById('inv-fee-delivery').value = currentInvState.deliveryFee !== undefined ? currentInvState.deliveryFee : 60;
+      document.getElementById('inv-fee-discount').value = currentInvState.discount || 0;
+      document.getElementById('inv-fee-paid').value = currentInvState.paidAmount || 0;
+
+      // Sync Delivery Zone select cleanly
+      const zoneSel = document.getElementById('inv-delivery-zone');
+      if (zoneSel) {
+        const feeStr = String(currentInvState.deliveryFee !== undefined ? currentInvState.deliveryFee : 60);
+        const matchOpt = Array.from(zoneSel.options).find(o => o.value === feeStr && (currentInvState.deliveryZone || '').toLowerCase().includes(o.text.split('(')[0].trim().toLowerCase()));
+        zoneSel.value = matchOpt ? matchOpt.value : 'custom';
+      }
+
+      document.querySelectorAll('input[name="inv-pay-method"]').forEach(r => {
+        r.checked = (r.value === currentInvState.paymentMethod);
+      });
+      document.querySelectorAll('input[name="inv-pay-status"]').forEach(r => {
+        r.checked = (r.value === currentInvState.paymentStatus);
+      });
+
+      invRenderProductsForm();
+      invHandleCalculations();
+    }
+
+    function invRegenerateNumber() {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      const newNum = 'OE-' + new Date().getFullYear() + '-' + rand;
+      currentInvState.id = null;
+      currentInvState.invoiceNumber = newNum;
+      document.getElementById('inv-number-input').value = newNum;
+      invUpdatePreview();
+      showToast('🆕 নতুন ইনভয়েস নাম্বার তৈরি হয়েছে: ' + newNum);
+    }
+
+    function invHandleFieldChange() {
+      currentInvState.customerName = document.getElementById('inv-cust-name').value;
+      currentInvState.customerPhone = document.getElementById('inv-cust-phone').value;
+      currentInvState.customerAddress = document.getElementById('inv-cust-address').value;
+      currentInvState.invoiceNumber = document.getElementById('inv-number-input').value || 'OE-0000';
+      currentInvState.date = document.getElementById('inv-date-input').value || formatLocalDateISO(new Date());
+      invUpdatePreview();
+    }
+
+    function invHandleZoneChange() {
+      const sel = document.getElementById('inv-delivery-zone');
+      const val = sel.value;
+      currentInvState.deliveryZone = sel.options[sel.selectedIndex].text.split('(')[0].trim();
+      if (val !== 'custom') {
+        const fee = parseFloat(val) || 0;
+        document.getElementById('inv-fee-delivery').value = fee;
+        currentInvState.deliveryFee = fee;
+        invHandleCalculations();
+      } else {
+        invUpdatePreview();
+      }
+    }
+
+    function invHandlePaymentChange() {
+      const checked = document.querySelector('input[name="inv-pay-method"]:checked');
+      if (checked) {
+        currentInvState.paymentMethod = checked.value;
+        invUpdatePreview();
+      }
+    }
+
+    function invHandleStatusChange() {
+      const checked = document.querySelector('input[name="inv-pay-status"]:checked');
+      if (checked) {
+        currentInvState.paymentStatus = checked.value;
+        invUpdatePreview();
+      }
+    }
+
+    function invRenderProductsForm() {
+      const tbody = document.getElementById('inv-form-products-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      currentInvState.items.forEach((item, idx) => {
+        const sizes = ['S', 'M', 'L', 'XL', 'XXL', '3XL', '28', '30', '32', '34', '36', 'Free Size', 'Custom'];
+        const sizeOpts = sizes.map(s => `<option value="${s}" ${item.size === s ? 'selected' : ''}>${s}</option>`).join('');
+
+        const tr = document.createElement('tr');
+        tr.className = 'inv-product-row-form';
+        tr.innerHTML = `
+          <td>
+            <input type="text" class="form-control" style="padding: 8px 10px;" value="${escapeHtml(item.name)}" placeholder="পোশাকের নাম..." oninput="invUpdateItemField(${idx}, 'name', this.value)">
+          </td>
+          <td>
+            <select class="form-control" style="padding: 8px 6px;" onchange="invUpdateItemField(${idx}, 'size', this.value)">${sizeOpts}</select>
+          </td>
+          <td>
+            <input type="number" class="form-control" style="padding: 8px 6px; text-align: center;" min="1" value="${item.qty}" oninput="invUpdateItemField(${idx}, 'qty', this.value)">
+          </td>
+          <td>
+            <input type="number" class="form-control" style="padding: 8px 8px;" min="0" value="${item.unitPrice}" oninput="invUpdateItemField(${idx}, 'unitPrice', this.value)">
+          </td>
+          <td>
+            <span id="inv-row-total-${idx}" style="font-weight: 700; color: var(--accent-blue); white-space: nowrap;">৳ ${formatBDT(item.qty * item.unitPrice)}</span>
+          </td>
+          <td style="text-align: center;">
+            <button type="button" class="inv-btn-trash" onclick="invRemoveProductRow(${idx})" title="আইটেম মুছুন">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function invUpdateItemField(index, field, value) {
+      if (!currentInvState.items[index]) return;
+      if (field === 'qty') {
+        currentInvState.items[index].qty = Math.max(1, parseInt(value, 10) || 1);
+      } else if (field === 'unitPrice') {
+        currentInvState.items[index].unitPrice = Math.max(0, parseFloat(value) || 0);
+      } else {
+        currentInvState.items[index][field] = value;
+      }
+      const lineTotal = currentInvState.items[index].qty * currentInvState.items[index].unitPrice;
+      currentInvState.items[index].total = lineTotal;
+
+      // Update ONLY row line total text so typing never drops focus!
+      const elLineTotal = document.getElementById(`inv-row-total-${index}`);
+      if (elLineTotal) elLineTotal.textContent = `৳ ${formatBDT(lineTotal)}`;
+
+      invHandleCalculations();
+    }
+
+    function invAddProductRow(name = 'New Clothing Item', size = 'L', qty = 1, unitPrice = 500) {
+      currentInvState.items.push({
+        name,
+        size,
+        qty: parseInt(qty, 10) || 1,
+        unitPrice: parseFloat(unitPrice) || 0,
+        total: (parseInt(qty, 10) || 1) * (parseFloat(unitPrice) || 0)
+      });
+      invRenderProductsForm();
+      invHandleCalculations();
+    }
+
+    function invQuickAddProduct(name, size, qty, price) {
+      invAddProductRow(name, size, qty, price);
+      showToast(`✅ ${name} ইনভয়েসে যোগ হয়েছে!`);
+    }
+
+    function invRemoveProductRow(index) {
+      if (currentInvState.items.length <= 1) {
+        showToast('⚠️ কমপক্ষে ১টি পণ্য থাকতে হবে!');
+        return;
+      }
+      currentInvState.items.splice(index, 1);
+      invRenderProductsForm();
+      invHandleCalculations();
+    }
+
+    function invHandleCalculations() {
+      let subtotal = 0;
+      currentInvState.items.forEach(item => {
+        subtotal += (Number(item.qty || 1) * Number(item.unitPrice || 0));
+      });
+      currentInvState.subtotal = subtotal;
+
+      const deliveryFee = parseFloat(document.getElementById('inv-fee-delivery')?.value || 0) || 0;
+      const discount = parseFloat(document.getElementById('inv-fee-discount')?.value || 0) || 0;
+      const paidAmount = parseFloat(document.getElementById('inv-fee-paid')?.value || 0) || 0;
+
+      currentInvState.deliveryFee = deliveryFee;
+      currentInvState.discount = discount;
+      const totalAmount = Math.max(0, subtotal + deliveryFee - discount);
+      currentInvState.totalAmount = totalAmount;
+      currentInvState.paidAmount = paidAmount;
+      const dueAmount = Math.max(0, totalAmount - paidAmount);
+      currentInvState.dueAmount = dueAmount;
+
+      let status = 'Unpaid';
+      if (dueAmount === 0 && totalAmount > 0) status = 'Paid';
+      else if (paidAmount > 0 && dueAmount > 0) status = 'Partially Paid';
+      currentInvState.paymentStatus = status;
+
+      document.querySelectorAll('input[name="inv-pay-status"]').forEach(r => {
+        r.checked = (r.value === status);
+      });
+
+      document.getElementById('inv-form-calc-subtotal').textContent = `৳ ${formatBDT(subtotal)}`;
+      document.getElementById('inv-form-calc-delivery').textContent = `+ ৳ ${formatBDT(deliveryFee)}`;
+      document.getElementById('inv-form-calc-discount').textContent = `- ৳ ${formatBDT(discount)}`;
+      document.getElementById('inv-form-calc-total').textContent = `৳ ${formatBDT(totalAmount)}`;
+      document.getElementById('inv-form-calc-paid').textContent = `৳ ${formatBDT(paidAmount)}`;
+      document.getElementById('inv-form-calc-due').textContent = `৳ ${formatBDT(dueAmount)}`;
+
+      invUpdatePreview();
+    }
+
+    function invUpdatePreview() {
+      const elNum = document.getElementById('inv-prev-number');
+      if (!elNum) return;
+
+      elNum.textContent = currentInvState.invoiceNumber || 'OE-2026-1001';
+
+      let formattedDate = currentInvState.date || '';
+      try {
+        const parts = formattedDate.split('-');
+        if (parts.length === 3) {
+          const dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+          formattedDate = dt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+      } catch (e) {}
+      document.getElementById('inv-prev-date').textContent = formattedDate;
+
+      document.getElementById('inv-prev-cust-name').textContent = (currentInvState.customerName || '').trim() || 'Customer Name';
+      document.getElementById('inv-prev-cust-phone').textContent = (currentInvState.customerPhone || '').trim() || '01XXXXXXXXX';
+      document.getElementById('inv-prev-cust-address').textContent = (currentInvState.customerAddress || '').trim() || 'Delivery Address';
+      document.getElementById('inv-prev-pay-method').textContent = currentInvState.paymentMethod || 'Cash on Delivery (COD)';
+      document.getElementById('inv-prev-delivery-zone').textContent = currentInvState.deliveryZone || 'Standard Delivery';
+
+      const status = currentInvState.paymentStatus || 'Unpaid';
+      document.getElementById('inv-prev-status-text').textContent = status.toUpperCase();
+      const stamp = document.getElementById('inv-prev-status-stamp');
+      stamp.className = 'inv-status-stamp ' + (status === 'Paid' ? 'paid' : (status === 'Partially Paid' ? 'partial' : 'unpaid'));
+
+      const tbody = document.getElementById('inv-prev-products-body');
+      tbody.innerHTML = '';
+      currentInvState.items.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight: 600; color: #64748b;">${idx + 1}</td>
+          <td><div class="inv-doc-item-name">${escapeHtml(item.name || '-')}</div></td>
+          <td><span class="inv-doc-size-badge">${escapeHtml(item.size || '-')}</span></td>
+          <td style="font-weight: 600;">${item.qty}</td>
+          <td>৳ ${formatBDT(item.unitPrice)}</td>
+          <td class="text-right" style="font-weight: 700; color: #0f172a;">৳ ${formatBDT(item.qty * item.unitPrice)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('inv-prev-subtotal').textContent = `৳ ${formatBDT(currentInvState.subtotal)}`;
+      document.getElementById('inv-prev-delivery').textContent = `+ ৳ ${formatBDT(currentInvState.deliveryFee)}`;
+
+      const discRow = document.getElementById('inv-prev-discount-row');
+      if (currentInvState.discount > 0) {
+        discRow.style.display = 'table-row';
+        document.getElementById('inv-prev-discount').textContent = `- ৳ ${formatBDT(currentInvState.discount)}`;
+      } else {
+        discRow.style.display = 'none';
+      }
+
+      document.getElementById('inv-prev-total').textContent = `৳ ${formatBDT(currentInvState.totalAmount)}`;
+      document.getElementById('inv-prev-paid').textContent = `৳ ${formatBDT(currentInvState.paidAmount)}`;
+      document.getElementById('inv-prev-due').textContent = `৳ ${formatBDT(currentInvState.dueAmount)}`;
+
+      const sumMethod = document.getElementById('inv-prev-sum-method');
+      const sumStatus = document.getElementById('inv-prev-sum-status');
+      const sumPaid = document.getElementById('inv-prev-sum-paid');
+      const sumDue = document.getElementById('inv-prev-sum-due-alt');
+
+      if (sumMethod) sumMethod.textContent = currentInvState.paymentMethod;
+      if (sumStatus) {
+        sumStatus.textContent = status;
+        sumStatus.style.color = (status === 'Paid') ? '#059669' : ((status === 'Partially Paid') ? '#d97706' : '#dc2626');
+      }
+      if (sumPaid) sumPaid.textContent = `৳ ${formatBDT(currentInvState.paidAmount)}`;
+      if (sumDue) sumDue.textContent = `৳ ${formatBDT(currentInvState.dueAmount)}`;
+    }
+
+    async function invSaveCurrent(showNotice = true) {
+      const name = (currentInvState.customerName || '').trim();
+      if (!name) {
+        showToast('⚠️ সেভ করার আগে কাস্টমারের নাম লিখুন!');
+        document.getElementById('inv-cust-name')?.focus();
+        return false;
+      }
+
+      if (!currentInvState.id) {
+        // Check if invoiceNumber already exists; otherwise create fresh numeric ID
+        const existing = allSavedInvoices.find(i => i.invoiceNumber === currentInvState.invoiceNumber);
+        currentInvState.id = existing ? existing.id : Date.now();
+        currentInvState.createdAt = existing ? (existing.createdAt || Date.now()) : Date.now();
+      }
+      currentInvState.updatedAt = Date.now();
+
+      const invoiceObj = JSON.parse(JSON.stringify(currentInvState));
+
+      if (rtdb) {
+        try {
+          await rtdb.ref('invoices/' + invoiceObj.id).set(invoiceObj);
+        } catch (err) {
+          console.warn('Firebase invoice save error:', err);
+        }
+      }
+
+      const idx = allSavedInvoices.findIndex(i => Number(i.id) === Number(invoiceObj.id));
+      if (idx !== -1) {
+        allSavedInvoices[idx] = invoiceObj;
+      } else {
+        allSavedInvoices.unshift(invoiceObj);
+      }
+      saveInvoicesToLocalStorage(allSavedInvoices);
+      invUpdateCountsAndKPIs();
+      invRenderSavedTable();
+
+      if (showNotice) {
+        showToast(`✅ ইনভয়েস #${invoiceObj.invoiceNumber} ক্লাউড ডাটাবেজে সফলভাবে সেভ হয়েছে!`);
+      }
+      return true;
+    }
+
+    function invResetForm(confirmPrompt = true) {
+      if (confirmPrompt && !confirm('আপনি কি বর্তমান ফর্ম খালি করে নতুন একটি ইনভয়েস তৈরি করতে চান?')) {
+        return;
+      }
+
+      const nextNum = 'OE-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+      currentInvState = {
+        id: null,
+        invoiceNumber: nextNum,
+        date: formatLocalDateISO(new Date()),
+        customerName: '',
+        customerPhone: '',
+        customerAddress: '',
+        deliveryZone: 'Inside Dhaka',
+        deliveryFee: 60,
+        discount: 0,
+        items: [
+          { name: 'Oversized Heavyweight Tee', size: 'L', qty: 1, unitPrice: 750, total: 750 }
+        ],
+        subtotal: 750,
+        totalAmount: 810,
+        paidAmount: 0,
+        dueAmount: 810,
+        paymentMethod: 'Cash on Delivery (COD)',
+        paymentStatus: 'Unpaid',
+        createdAt: Date.now()
+      };
+
+      invInitForm(true);
+      showToast('🆕 নতুন ইনভয়েসের জন্য ফর্ম প্রস্তুত!');
+    }
+
+    function invLoadIntoEditor(id) {
+      const found = allSavedInvoices.find(i => Number(i.id) === Number(id));
+      if (!found) return;
+      currentInvState = JSON.parse(JSON.stringify(found));
+      invInitForm(true);
+      invSwitchSubTab('builder');
+      showToast(`✏️ ইনভয়েস #${found.invoiceNumber} এডিটর ও প্রিভিউতে লোড হয়েছে!`);
+    }
+
+    async function invDeleteSaved(id) {
+      const targetId = Number(id);
+      const found = allSavedInvoices.find(i => Number(i.id) === targetId);
+      if (!found) return;
+
+      if (!confirm(`আপনি কি নিশ্চিত যে ইনভয়েস #${found.invoiceNumber} (${found.customerName})-কে ডাটাবেজ থেকে মুছে ফেলতে চান?`)) {
+        return;
+      }
+
+      if (rtdb) {
+        try {
+          await rtdb.ref('invoices/' + targetId).remove();
+        } catch (err) {
+          console.warn('Firebase invoice delete error:', err);
+        }
+      }
+
+      allSavedInvoices = allSavedInvoices.filter(i => Number(i.id) !== targetId);
+      saveInvoicesToLocalStorage(allSavedInvoices);
+      invUpdateCountsAndKPIs();
+      invRenderSavedTable();
+      showToast(`🗑️ ইনভয়েস #${found.invoiceNumber} মুছে ফেলা হয়েছে`);
+    }
+
+    // Create fixed-width offscreen A4 clone so PNG & PDF look razor-sharp on BOTH mobile phones & desktops
+    function invCreateCaptureClone() {
+      const src = document.getElementById('inv-preview-container');
+      const wrap = document.createElement('div');
+      wrap.style.position = 'fixed';
+      wrap.style.left = '-99999px';
+      wrap.style.top = '0';
+      wrap.style.width = '794px';
+      wrap.style.background = '#ffffff';
+      wrap.style.zIndex = '-1';
+
+      const clone = src.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.style.width = '794px';
+      clone.style.maxWidth = '794px';
+      clone.style.boxShadow = 'none';
+      clone.style.borderRadius = '0';
+      wrap.appendChild(clone);
+      document.body.appendChild(wrap);
+      return { wrap, clone };
+    }
+
+    function invDownloadPDF() {
+      const safeName = (currentInvState.invoiceNumber || 'OE-INVOICE').replace(/[^a-zA-Z0-9_-]/g, '-');
+      showToast('📄 হাই-কোয়ালিটি PDF তৈরি হচ্ছে... একটু অপেক্ষা করুন');
+
+      if (!window.html2pdf) {
+        showToast('ℹ️ প্রিন্ট উইন্ডো খুলছে (Save as PDF নির্বাচন করুন)');
+        invPrintDoc();
+        return;
+      }
+
+      const { wrap, clone } = invCreateCaptureClone();
+      const opt = {
+        margin: [4, 4, 4, 4],
+        filename: `OFFSIDE-EXPORTS-Invoice-${safeName}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff', windowWidth: 794 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      window.html2pdf().set(opt).from(clone).save().then(() => {
+        wrap.remove();
+        showToast('✅ ইনভয়েস PDF ডাউনলোড সম্পন্ন হয়েছে!');
+      }).catch(err => {
+        console.error(err);
+        wrap.remove();
+        invPrintDoc();
+      });
+    }
+
+    function invDownloadPNG() {
+      const safeName = (currentInvState.invoiceNumber || 'OE-INVOICE').replace(/[^a-zA-Z0-9_-]/g, '-');
+      showToast('🖼️ হাই-রেজোলিউশন PNG ছবি তৈরি হচ্ছে...');
+
+      if (!window.html2canvas) {
+        showToast('⚠️ ইন্টারনেট সংযোগ না থাকায় প্রিন্ট উইন্ডো ব্যবহার করুন');
+        invPrintDoc();
+        return;
+      }
+
+      const { wrap, clone } = invCreateCaptureClone();
+      window.html2canvas(clone, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        windowWidth: 794
+      }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = `OFFSIDE-EXPORTS-Invoice-${safeName}.png`;
+        link.href = imgData;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        wrap.remove();
+        showToast('✅ ইনভয়েস PNG ছবি ডাউনলোড হয়েছে! এখন কাস্টমারকে পাঠাতে পারেন।');
+      }).catch(err => {
+        console.error(err);
+        wrap.remove();
+        showToast('⚠️ ছবি তৈরি করতে সমস্যা হয়েছে, প্রিন্ট অপশন ব্যবহার করুন।');
+      });
+    }
+
+    function invPrintDoc() {
+      const container = document.getElementById('inv-preview-container');
+      if (!container) return;
+      const win = window.open('', '_blank', 'width=850,height=950');
+      if (!win) {
+        window.print();
+        return;
+      }
+
+      const styleTags = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+        .map(el => el.outerHTML)
+        .join('\n');
+
+      win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice #${escapeHtml(currentInvState.invoiceNumber || 'OE-INVOICE')} - OFFSIDE EXPORTS</title>
+  ${styleTags}
+  <style>
+    body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; color: #0f172a !important; }
+    #inv-preview-container { box-shadow: none !important; margin: 0 auto !important; max-width: 794px !important; width: 100% !important; min-height: auto !important; }
+    @page { size: A4 portrait; margin: 6mm; }
+  </style>
+</head>
+<body>
+  ${container.outerHTML}
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 350);
+    };
+  <\/script>
+</body>
+</html>`);
+      win.document.close();
+    }
+
+    function invShareWhatsApp() {
+      const custName = (currentInvState.customerName || 'Sir/Ma\'am').trim();
+      let rawPhone = (currentInvState.customerPhone || '').replace(/[^0-9]/g, '');
+
+      const itemsLines = currentInvState.items
+        .map((it, i) => `${i + 1}. ${it.name} (${it.size}) × ${it.qty} = ৳${formatBDT(it.qty * it.unitPrice)}`)
+        .join('\n');
+
+      const msg =
+`আসসালামু আলাইকুম ${custName} ভাই/আপি! 🤝
+OFFSIDE EXPORTS থেকে আপনার অর্ডার ইনভয়েস বিবরণী:
+
+🧾 Invoice No: ${currentInvState.invoiceNumber}
+📅 Date: ${currentInvState.date}
+📍 Address: ${currentInvState.customerAddress || '-'}
+
+👕 অর্ডারকৃত পণ্যসমূহ:
+${itemsLines}
+
+🚚 Delivery Charge: ৳${formatBDT(currentInvState.deliveryFee)}
+${currentInvState.discount > 0 ? `🎁 Discount: -৳${formatBDT(currentInvState.discount)}\n` : ''}💰 Total Amount: ৳${formatBDT(currentInvState.totalAmount)}
+✅ Paid Amount: ৳${formatBDT(currentInvState.paidAmount)}
+📌 Due Amount: ৳${formatBDT(currentInvState.dueAmount)} (${currentInvState.paymentStatus})
+
+💳 পেমেন্ট মাধ্যম:
+• bKash: 01834093932
+• Rocket: 018927170930
+
+আমাদের সাথে কেনাকাটার জন্য ধন্যবাদ! ❤️
+— OFFSIDE EXPORTS (ESTD 2026)`;
+
+      let url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      if (rawPhone) {
+        if (rawPhone.startsWith('0')) rawPhone = '88' + rawPhone;
+        else if (!rawPhone.startsWith('880')) rawPhone = '880' + rawPhone;
+        url = `https://wa.me/${rawPhone}?text=${encodeURIComponent(msg)}`;
+      }
+      window.open(url, '_blank');
+      showToast(`💬 কাস্টমারের জন্য WhatsApp ইনভয়েস মেসেজ খোলা হয়েছে!`);
+    }
+
+    function invSetSavedFilter(val, btn) {
+      currentInvFilter = val;
+      document.querySelectorAll('#inv-subview-saved .filter-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      invRenderSavedTable();
+    }
+
+    function invUpdateCountsAndKPIs() {
+      const count = allSavedInvoices.length;
+      const badgeHeader = document.getElementById('nav-badge-invoice-count');
+      if (badgeHeader) badgeHeader.textContent = count;
+      const badgeSub = document.getElementById('inv-saved-tab-count');
+      if (badgeSub) badgeSub.textContent = count;
+
+      let totVal = 0, totPaid = 0, totDue = 0;
+      allSavedInvoices.forEach(inv => {
+        totVal += parseFloat(inv.totalAmount || 0);
+        totPaid += parseFloat(inv.paidAmount || 0);
+        totDue += parseFloat(inv.dueAmount || 0);
+      });
+
+      const elC = document.getElementById('inv-kpi-count');
+      if (elC) elC.textContent = count;
+      const elT = document.getElementById('inv-kpi-total');
+      if (elT) elT.textContent = formatBDT(totVal);
+      const elP = document.getElementById('inv-kpi-paid');
+      if (elP) elP.textContent = formatBDT(totPaid);
+      const elD = document.getElementById('inv-kpi-due');
+      if (elD) elD.textContent = formatBDT(totDue);
+    }
+
+    function invRenderSavedTable() {
+      const tbody = document.getElementById('inv-saved-table-body');
+      const emptyEl = document.getElementById('inv-saved-empty');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const q = (document.getElementById('inv-saved-search')?.value || '').trim().toLowerCase();
+
+      const filtered = allSavedInvoices.filter(inv => {
+        if (currentInvFilter !== 'all' && inv.paymentStatus !== currentInvFilter) return false;
+        if (q) {
+          const hit = (inv.invoiceNumber || '').toLowerCase().includes(q)
+            || (inv.customerName || '').toLowerCase().includes(q)
+            || (inv.customerPhone || '').toLowerCase().includes(q)
+            || (inv.customerAddress || '').toLowerCase().includes(q);
+          if (!hit) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        if (emptyEl) emptyEl.style.display = 'block';
+        return;
+      }
+      if (emptyEl) emptyEl.style.display = 'none';
+
+      filtered.forEach((inv, idx) => {
+        const status = inv.paymentStatus || 'Unpaid';
+        let statusBadge = '<span class="badge-status due">Unpaid</span>';
+        if (status === 'Paid') statusBadge = '<span class="badge-status paid">Paid</span>';
+        else if (status === 'Partially Paid') statusBadge = '<span class="badge-status partial">Partially Paid</span>';
+
+        const itemSummary = Array.isArray(inv.items)
+          ? inv.items.map(i => `${i.name} (${i.size}×${i.qty})`).join(', ')
+          : '-';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="text-center" style="color: var(--text-dim); font-size: 0.78rem;">${idx + 1}</td>
+          <td style="font-family: 'Outfit', sans-serif; font-weight: 700; color: var(--accent-blue); white-space: nowrap;">${escapeHtml(inv.invoiceNumber)}</td>
+          <td style="white-space: nowrap; font-size: 0.82rem; color: var(--text-table-head);">${formatDateDisplay(inv.date)}</td>
+          <td>
+            <div class="client-cell">
+              <span>${escapeHtml(inv.customerName || '-')}</span>
+              ${inv.customerPhone ? `<span class="client-sub"><i class="fa-solid fa-phone" style="font-size: 0.65rem;"></i> ${escapeHtml(inv.customerPhone)}</span>` : ''}
+            </div>
+          </td>
+          <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; color: var(--text-muted);" title="${escapeHtml(itemSummary)}">
+            ${escapeHtml(itemSummary)}
+          </td>
+          <td class="text-right amount-val">৳ ${formatBDT(inv.totalAmount)}</td>
+          <td class="text-right amount-val" style="color: var(--accent-green);">৳ ${formatBDT(inv.paidAmount)}</td>
+          <td class="text-right">
+            <span class="amount-due-highlight ${Number(inv.dueAmount || 0) <= 0 ? 'cleared' : ''}">
+              ৳ ${formatBDT(inv.dueAmount)}
+            </span>
+          </td>
+          <td class="text-center">${statusBadge}</td>
+          <td class="text-center">
+            <div class="row-actions" style="justify-content: center;">
+              <button class="action-btn" onclick="invLoadIntoEditor(${inv.id})" title="খুলুন, এডিট ও ডাউনলোড করুন">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              <button class="action-btn wa" onclick="invLoadIntoEditor(${inv.id}); setTimeout(invShareWhatsApp, 150);" title="কাস্টমারকে WhatsApp দিন">
+                <i class="fa-brands fa-whatsapp"></i>
+              </button>
+              <button class="action-btn del" onclick="invDeleteSaved(${inv.id})" title="মুছে ফেলুন">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function invExportSavedJSON() {
+      if (allSavedInvoices.length === 0) {
+        alert('এক্সপোর্ট করার মতো কোনো সেভ করা ইনভয়েস পাওয়া যায়নি।');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(allSavedInvoices, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Offside_Exports_Invoices_${formatLocalDateISO(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('💾 সব সেভ করা ইনভয়েস JSON ব্যাকআপ ডাউনলোড হয়েছে');
+    }
+
+    // ==========================================================================
     // THEME SWITCHER (DARK MODE <-> LIGHT / WHITE MODE)
     // ==========================================================================
     const THEME_STORAGE_KEY = 'offside_theme_v1';
@@ -6181,6 +8175,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
       initCashbookRealtime();
       initExpenseRealtime();
       initPartnerRealtime();
+      initInvoiceRealtime();
     });
   </script>
 </body>

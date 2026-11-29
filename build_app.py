@@ -2190,6 +2190,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     }
     .inv-doc-table tbody td.text-right {
       text-align: right;
+      white-space: nowrap;
     }
     .inv-doc-item-name {
       font-weight: 700;
@@ -3766,12 +3767,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                     <table class="inv-doc-table">
                       <thead>
                         <tr>
-                          <th style="width: 7%;">#</th>
-                          <th style="width: 45%;">Item Description</th>
-                          <th style="width: 14%;">Size</th>
-                          <th style="width: 10%;">Qty</th>
-                          <th style="width: 12%;">Unit Price</th>
-                          <th style="width: 12%;">Total</th>
+                          <th style="width: 6%;">#</th>
+                          <th style="width: 43%;">Item Description</th>
+                          <th style="width: 12%;">Size</th>
+                          <th style="width: 9%;">Qty</th>
+                          <th style="width: 15%;">Unit Price</th>
+                          <th style="width: 15%;">Total</th>
                         </tr>
                       </thead>
                       <tbody id="inv-prev-products-body"></tbody>

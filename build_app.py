@@ -3273,7 +3273,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <img src="__LOGO_DATA__" alt="Offside Exports Logo" class="auth-nav-logo">
           <div>
             <div class="auth-nav-title">OFFSIDE EXPORTS</div>
-            <div class="auth-nav-sub">ESTD 2026 &bull; Wear Confidence, Wear Exports</div>
+            <div class="auth-nav-sub">ESTD 2026 &bull; Wear Confidence, Wear Offside</div>
           </div>
         </div>
 
@@ -3297,7 +3297,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <span class="auth-live-dot"></span>
           <span>OFFSIDE EXPORTS &bull; ESTD 2026</span>
         </div>
-        <h1 class="auth-hero-headline">Wear Confidence, Wear Exports.</h1>
+        <h1 class="auth-hero-headline">Wear Confidence, Wear Offside.</h1>
         <p class="auth-hero-tagline">
           Export-grade streetwear &amp; signature apparel — heavyweight oversized tees, drop shoulders, pique polos, hoodies &amp; denim crafted by Offside Exports.
         </p>
@@ -3321,7 +3321,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <span class="auth-mini-glass-chip"><i class="fa-solid fa-bolt"></i> Rocket: 018927170930</span>
           <a href="https://wa.me/8801892717093" target="_blank" class="auth-mini-glass-chip" style="text-decoration: none;"><i class="fa-brands fa-whatsapp" style="color: #25d366;"></i> WhatsApp: 01892717093</a>
         </div>
-        <div>OFFSIDE EXPORTS &bull; Wear Confidence, Wear Exports</div>
+        <div>OFFSIDE EXPORTS &bull; Wear Confidence, Wear Offside</div>
       </footer>
     </div>
 
@@ -9518,7 +9518,7 @@ Thank you for shopping with us!
 
       const hubs = [
         { name: 'WEAR CONFIDENCE', lat: 0.38, lon: 0.0 },
-        { name: 'WEAR EXPORTS', lat: 0.34, lon: -1.25 },
+        { name: 'WEAR OFFSIDE', lat: 0.34, lon: -1.25 },
         { name: 'OVERSIZED TEES', lat: 0.36, lon: 0.16 },
         { name: 'DROP SHOULDERS', lat: 0.22, lon: 0.96 },
         { name: 'OFFSIDE EXPORTS', lat: 0.20, lon: 1.58 },

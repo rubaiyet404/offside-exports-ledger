@@ -2559,150 +2559,319 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       width: 100%;
       position: relative;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 28px 18px;
-      background:
-        radial-gradient(circle at 12% 15%, rgba(37, 99, 235, 0.2) 0%, transparent 42%),
-        radial-gradient(circle at 88% 82%, rgba(212, 175, 55, 0.13) 0%, transparent 45%),
-        var(--bg-dark);
-    }
-    .auth-top-controls {
-      position: fixed;
-      top: 18px;
-      right: 18px;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .auth-portal-shell {
-      width: 100%;
-      max-width: 1020px;
-      display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow: var(--shadow-modal);
-    }
-    @media (max-width: 900px) {
-      .auth-portal-shell {
-        grid-template-columns: 1fr;
-        max-width: 500px;
-      }
-      .auth-showcase {
-        padding: 28px 24px !important;
-      }
-      .auth-card-panel {
-        padding: 28px 24px !important;
-      }
-    }
-    .auth-showcase {
-      background: linear-gradient(155deg, #061024 0%, #0d1e3e 55%, #122852 100%);
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+      background: #030712;
       color: #f8fafc;
-      padding: 44px 38px;
+    }
+
+    /* Full-Screen 60fps International Ambient Cinema Video Canvas */
+    #auth-cinema-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .auth-video-atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(37, 99, 235, 0.22) 0%, transparent 52%),
+        radial-gradient(ellipse at 82% 78%, rgba(212, 175, 55, 0.16) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, transparent 32%, rgba(2, 6, 23, 0.72) 100%);
+    }
+    .auth-video-scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 4px;
+    }
+
+    /* Floating International Header Navigation over Cinema Video */
+    .auth-stage-wrapper {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 28px 34px 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      position: relative;
-      border-right: 1px solid var(--border-subtle);
     }
-    .auth-showcase-brand {
+    .auth-stage-navbar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 14px;
-      margin-bottom: 24px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      border-radius: 18px;
+      background: rgba(8, 16, 36, 0.52);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-    .auth-showcase-logo {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      border: 2px solid rgba(212, 175, 55, 0.65);
+    .auth-nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .auth-nav-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(212, 175, 55, 0.7);
       object-fit: cover;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
     }
-    .auth-showcase-title {
+    .auth-nav-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 1.55rem;
+      font-size: 1.18rem;
       font-weight: 800;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       color: #ffffff;
-      margin: 0;
-      line-height: 1.15;
+      line-height: 1.1;
     }
-    .auth-showcase-sub {
-      font-size: 0.82rem;
+    .auth-nav-sub {
+      font-size: 0.72rem;
       color: #93c5fd;
       font-weight: 600;
-      margin-top: 4px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
-    .auth-hero-copy {
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.35rem;
-      font-weight: 700;
-      line-height: 1.35;
-      color: #ffffff;
-      margin-bottom: 10px;
-    }
-    .auth-hero-desc {
-      font-size: 0.88rem;
-      line-height: 1.55;
-      color: #cbd5e1;
-      margin-bottom: 24px;
-    }
-    .auth-feature-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 26px;
-    }
-    @media (max-width: 540px) {
-      .auth-feature-list {
-        grid-template-columns: 1fr;
-      }
-    }
-    .auth-feature-chip {
+    .auth-nav-controls {
       display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #e2e8f0;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .auth-feature-chip i {
-      color: #fbbf24;
-      font-size: 0.9rem;
+    .auth-nav-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
     }
-    .auth-security-seal {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 14px 16px;
-      border-radius: 12px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      font-size: 0.78rem;
-      line-height: 1.45;
-      color: #a7f3d0;
+    .auth-nav-trigger-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
     }
-    .auth-security-seal i {
-      color: #34d399;
-      font-size: 1.15rem;
-      margin-top: 2px;
+    .auth-nav-trigger-btn.primary {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border-color: rgba(96, 165, 250, 0.55);
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45);
+    }
+    .auth-nav-trigger-btn.primary:hover {
+      box-shadow: 0 6px 22px rgba(59, 130, 246, 0.6);
     }
 
-    .auth-card-panel {
-      padding: 38px 38px;
+    /* Atmospheric Hero Showcase behind Popup */
+    .auth-hero-center {
+      max-width: 680px;
+      margin: auto;
+      text-align: center;
+      padding: 36px 16px;
+    }
+    .auth-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .auth-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulseBeacon 1.6s infinite;
+    }
+    @keyframes pulseBeacon {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.65; }
+    }
+    .auth-hero-headline {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #ffffff 15%, #93c5fd 60%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .auth-hero-tagline {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 26px;
+    }
+    .auth-hero-cta-row {
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: center;
-      background: var(--bg-surface);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .auth-stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+    .auth-stage-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .auth-mini-glass-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+    }
+    .auth-mini-glass-chip i {
+      color: #fbbf24;
+    }
+
+    /* Elevated Frosted-Glass Login Pop-Up Modal over Video Backdrop */
+    .auth-popup-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(2, 6, 23, 0.34);
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
+    }
+    .auth-popup-overlay.active {
+      display: flex;
+    }
+    .auth-popup-card {
+      width: 100%;
+      max-width: 468px;
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      position: relative;
+      border-radius: 24px;
+      padding: 26px 28px 24px 28px;
+      background: rgba(9, 19, 39, 0.84);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      box-shadow:
+        0 30px 70px -12px rgba(0, 0, 0, 0.75),
+        0 0 42px rgba(37, 99, 235, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      animation: authPopupSpring 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .auth-popup-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #d4af37, transparent);
+    }
+    @keyframes authPopupSpring {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .auth-popup-card::-webkit-scrollbar {
+      width: 5px;
+    }
+    .auth-popup-card::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+    }
+    .auth-popup-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .auth-popup-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .auth-popup-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(212, 175, 55, 0.7);
+      object-fit: cover;
+    }
+    .auth-popup-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .auth-popup-close:hover {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--accent-red);
+      border-color: rgba(239, 68, 68, 0.4);
     }
     .auth-tabs {
       display: grid;
@@ -2712,16 +2881,16 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .auth-tab-btn {
-      padding: 10px 14px;
+      padding: 9px 14px;
       border: none;
       border-radius: 9px;
       background: transparent;
       color: var(--text-muted);
       font-family: 'Outfit', sans-serif;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -2733,25 +2902,25 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     }
     .auth-panel-heading {
       font-family: 'Outfit', sans-serif;
-      font-size: 1.4rem;
+      font-size: 1.32rem;
       font-weight: 800;
       color: var(--text-strong);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .auth-panel-sub {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
     .auth-alert {
       display: none;
       align-items: flex-start;
       gap: 10px;
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       line-height: 1.45;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       border: 1px solid transparent;
     }
     .auth-alert.show { display: flex; }
@@ -2784,7 +2953,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       position: absolute;
       left: 13px;
       color: var(--text-dim);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       pointer-events: none;
     }
     .auth-eye-btn {
@@ -2795,7 +2964,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       color: var(--text-muted);
       cursor: pointer;
       padding: 6px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
     .auth-eye-btn:hover {
       color: var(--text-strong);
@@ -2805,25 +2974,25 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       margin-top: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .pwd-strength-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       margin-bottom: 6px;
       color: var(--text-muted);
     }
     .pwd-strength-track {
-      height: 6px;
+      height: 5px;
       border-radius: 999px;
       background: var(--progress-track-bg);
       overflow: hidden;
-      margin-bottom: 9px;
+      margin-bottom: 8px;
     }
     .pwd-strength-fill {
       height: 100%;
@@ -2834,13 +3003,13 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     .pwd-rules-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5px 10px;
+      gap: 4px 10px;
     }
     .pwd-rule-item {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-dim);
       transition: color 0.2s ease;
     }
@@ -2854,8 +3023,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     .auth-submit-btn {
       width: 100%;
       justify-content: center;
-      padding: 12px 16px;
-      font-size: 0.94rem;
+      padding: 11px 16px;
+      font-size: 0.92rem;
       font-weight: 700;
       margin-top: 4px;
     }
@@ -2863,9 +3032,9 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       display: flex;
       align-items: center;
       gap: 12px;
-      margin: 16px 0;
+      margin: 14px 0;
       color: var(--text-dim);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -2883,12 +3052,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 11px 16px;
+      padding: 10px 16px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
       background: var(--bg-card);
       color: var(--text-strong);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -2902,15 +3071,15 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 6px 0 14px 0;
-      font-size: 0.8rem;
+      margin: 6px 0 12px 0;
+      font-size: 0.78rem;
     }
     .auth-link-btn {
       border: none;
       background: transparent;
       color: var(--accent-blue);
       font-weight: 600;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
       padding: 0;
     }
@@ -2921,19 +3090,19 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
-      padding: 20px;
+      padding: 18px;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .auth-status-badge-icon {
-      width: 56px;
-      height: 56px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.45rem;
-      margin-bottom: 12px;
+      font-size: 1.35rem;
+      margin-bottom: 10px;
     }
     .auth-status-badge-icon.verify {
       background: rgba(56, 189, 248, 0.14);
@@ -2944,6 +3113,16 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       background: rgba(245, 158, 11, 0.14);
       color: var(--accent-amber);
       border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    @media (max-width: 600px) {
+      .auth-stage-wrapper {
+        padding: 14px 14px 20px 14px;
+      }
+      .auth-popup-card {
+        padding: 20px 18px;
+        border-radius: 18px;
+      }
     }
 
     /* Team Access Modal cards */
@@ -2998,14 +3177,60 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       text-align: center;
     }
 
-    :root[data-theme="light"] .auth-portal-shell {
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
-    }
     :root[data-theme="light"] #auth-gate-screen {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    :root[data-theme="light"] .auth-video-atmosphere {
       background:
-        radial-gradient(circle at 12% 15%, rgba(37, 99, 235, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 88% 82%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
-        var(--bg-dark);
+        radial-gradient(ellipse at 20% 20%, rgba(37, 99, 235, 0.14) 0%, transparent 52%),
+        radial-gradient(ellipse at 82% 78%, rgba(212, 175, 55, 0.14) 0%, transparent 50%),
+        linear-gradient(180deg, rgba(241, 245, 249, 0.45) 0%, rgba(226, 232, 240, 0.65) 100%);
+    }
+    :root[data-theme="light"] .auth-stage-navbar {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(148, 163, 184, 0.4);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    :root[data-theme="light"] .auth-nav-title {
+      color: #0f172a;
+    }
+    :root[data-theme="light"] .auth-nav-sub {
+      color: #1d4ed8;
+    }
+    :root[data-theme="light"] .auth-nav-trigger-btn {
+      color: #0f172a;
+      background: rgba(248, 250, 252, 0.9);
+      border-color: #cbd5e1;
+    }
+    :root[data-theme="light"] .auth-nav-trigger-btn.primary {
+      color: #ffffff;
+    }
+    :root[data-theme="light"] .auth-hero-headline {
+      background: linear-gradient(135deg, #0f172a 15%, #1d4ed8 65%, #b45309 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    :root[data-theme="light"] .auth-hero-tagline {
+      color: #334155;
+    }
+    :root[data-theme="light"] .auth-live-pill {
+      background: rgba(5, 150, 105, 0.12);
+      border-color: rgba(5, 150, 105, 0.35);
+      color: #047857;
+    }
+    :root[data-theme="light"] .auth-mini-glass-chip {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
+    :root[data-theme="light"] .auth-popup-overlay {
+      background: rgba(15, 23, 42, 0.34);
+    }
+    :root[data-theme="light"] .auth-popup-card {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(37, 99, 235, 0.25);
+      box-shadow: 0 28px 65px -10px rgba(15, 23, 42, 0.22);
     }
 
   </style>
@@ -3029,49 +3254,90 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     <div style="font-size: 0.82rem; color: var(--text-muted);">Offside Exports Cloud Security Gate</div>
   </div>
 
-  <!-- Member-Only Authentication Gate Screen -->
+  <!-- Member-Only Authentication Gate Screen with International Cinema Video Backdrop + Pop-Up -->
   <section id="auth-gate-screen" style="display: none;">
-    <div class="auth-top-controls">
-      <button type="button" class="theme-toggle-btn" id="auth-theme-toggle-btn" onclick="toggleTheme()" title="Switch Light / Dark Mode" aria-label="Toggle Light or Dark theme">
-        <i class="fa-solid fa-sun" id="auth-theme-toggle-icon"></i>
-      </button>
-    </div>
+    <!-- 60fps International Ambient Motion Video Backdrop -->
+    <canvas id="auth-cinema-canvas" aria-hidden="true"></canvas>
+    <div class="auth-video-atmosphere" aria-hidden="true"></div>
+    <div class="auth-video-scanlines" aria-hidden="true"></div>
 
-    <div class="auth-portal-shell">
-      <!-- Left Showcase Column -->
-      <div class="auth-showcase">
-        <div>
-          <div class="auth-showcase-brand">
-            <img src="__LOGO_DATA__" alt="Offside Exports Logo" class="auth-showcase-logo">
-            <div>
-              <h2 class="auth-showcase-title">OFFSIDE EXPORTS</h2>
-              <div class="auth-showcase-sub">ESTD 2026 &bull; Member Financial Suite</div>
-            </div>
-          </div>
-
-          <h3 class="auth-hero-copy">Private Team Ledger, Cash Register &amp; Invoice Studio</h3>
-          <p class="auth-hero-desc">
-            Centralized accounting and billing portal exclusively for verified Offside Exports team members and partners.
-          </p>
-
-          <div class="auth-feature-list">
-            <div class="auth-feature-chip"><i class="fa-solid fa-users-rectangle"></i><span>Customer Ledger</span></div>
-            <div class="auth-feature-chip"><i class="fa-solid fa-wallet"></i><span>Cash &amp; bKash</span></div>
-            <div class="auth-feature-chip"><i class="fa-solid fa-handshake"></i><span>4 Partners Fund</span></div>
-            <div class="auth-feature-chip"><i class="fa-solid fa-file-invoice-dollar"></i><span>Invoice Studio</span></div>
+    <!-- Ambient Stage Behind Pop-Up -->
+    <div class="auth-stage-wrapper">
+      <nav class="auth-stage-navbar">
+        <div class="auth-nav-brand">
+          <img src="__LOGO_DATA__" alt="Offside Exports Logo" class="auth-nav-logo">
+          <div>
+            <div class="auth-nav-title">OFFSIDE EXPORTS</div>
+            <div class="auth-nav-sub">ESTD 2026 &bull; International Apparel &amp; Finance Hub</div>
           </div>
         </div>
 
-        <div class="auth-security-seal">
-          <i class="fa-solid fa-shield-halved"></i>
-          <div>
-            <strong>Server-Enforced Security:</strong> Business data stays locked on Firebase until your email is verified and approved by the Super Admin.
-          </div>
+        <div class="auth-nav-controls">
+          <button type="button" class="theme-toggle-btn" id="auth-theme-toggle-btn" onclick="toggleTheme()" title="Switch Light / Dark Mode" aria-label="Toggle Light or Dark theme">
+            <i class="fa-solid fa-sun" id="auth-theme-toggle-icon"></i>
+          </button>
+          <button type="button" class="auth-nav-trigger-btn primary" onclick="openAuthPopup('signin')">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Sign In</span>
+          </button>
+          <button type="button" class="auth-nav-trigger-btn" onclick="openAuthPopup('signup')">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Sign Up</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="auth-hero-center">
+        <div class="auth-live-pill">
+          <span class="auth-live-dot"></span>
+          <span>Server-Enforced Security Portal</span>
+        </div>
+        <h1 class="auth-hero-headline">Global Trade Ledger &amp; Invoice Studio</h1>
+        <p class="auth-hero-tagline">
+          Real-time accounting, Cash &amp; bKash treasury, Partner fund tracking, and automated A4 invoicing built for Offside Exports.
+        </p>
+        <div class="auth-hero-cta-row">
+          <button type="button" class="auth-nav-trigger-btn primary" style="padding: 13px 26px; font-size: 0.94rem;" onclick="openAuthPopup('signin')">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Open Member Sign In</span>
+          </button>
+          <button type="button" class="auth-nav-trigger-btn" style="padding: 13px 24px; font-size: 0.94rem;" onclick="openAuthPopup('signup')">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Request Team Access</span>
+          </button>
         </div>
       </div>
 
-      <!-- Right Auth Interactive Card -->
-      <div class="auth-card-panel">
+      <footer class="auth-stage-footer">
+        <div class="auth-stage-badges">
+          <span class="auth-mini-glass-chip"><i class="fa-solid fa-users-rectangle"></i> Customer Ledger</span>
+          <span class="auth-mini-glass-chip"><i class="fa-solid fa-wallet"></i> Cash &amp; bKash</span>
+          <span class="auth-mini-glass-chip"><i class="fa-solid fa-handshake"></i> 4 Partners Fund</span>
+          <span class="auth-mini-glass-chip"><i class="fa-solid fa-file-invoice-dollar"></i> Invoice Studio</span>
+        </div>
+        <div>Protected by Firebase Authentication &amp; Admin Approval</div>
+      </footer>
+    </div>
+
+    <!-- Frosted-Glass Floating Pop-Up Modal -->
+    <div class="auth-popup-overlay active" id="auth-popup-overlay" onclick="handleAuthBackdropClick(event)">
+      <div class="auth-popup-card" role="dialog" aria-modal="true" aria-labelledby="auth-popup-title">
+        <div class="auth-popup-topbar">
+          <div class="auth-popup-brand">
+            <img src="__LOGO_DATA__" alt="Offside Exports" class="auth-popup-logo">
+            <div>
+              <div id="auth-popup-title" style="font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 0.95rem; color: var(--text-strong); line-height: 1.15;">OFFSIDE EXPORTS</div>
+              <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">Member Security Gateway</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" class="auth-popup-close" id="popup-theme-toggle-btn" onclick="toggleTheme()" title="Switch Light / Dark Mode" aria-label="Toggle Light or Dark theme" style="font-size: 0.88rem;">
+              <i class="fa-solid fa-sun" id="popup-theme-toggle-icon"></i>
+            </button>
+            <button type="button" class="auth-popup-close" id="auth-popup-close-btn" onclick="closeAuthPopup()" title="Minimize to view showcase">&times;</button>
+          </div>
+        </div>
+
         <div class="auth-tabs" id="auth-mode-tabs">
           <button type="button" class="auth-tab-btn active" id="auth-tab-signin" onclick="switchAuthView('signin')">Sign In</button>
           <button type="button" class="auth-tab-btn" id="auth-tab-signup" onclick="switchAuthView('signup')">Sign Up</button>
@@ -3088,7 +3354,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <p class="auth-panel-sub">Sign in with your approved Offside Exports member account.</p>
 
           <form id="auth-signin-form" onsubmit="handleSignInSubmit(event)">
-            <div class="form-group" style="margin-bottom: 14px;">
+            <div class="form-group" style="margin-bottom: 12px;">
               <label class="form-label">Email Address <span class="req">*</span></label>
               <div class="auth-input-wrap">
                 <i class="fa-solid fa-envelope auth-input-icon"></i>
@@ -3108,7 +3374,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             </div>
 
             <div class="auth-row-between">
-              <span style="color: var(--text-dim); font-size: 0.76rem;">Min. 8 chars enforced</span>
+              <span style="color: var(--text-dim); font-size: 0.74rem;">Min. 8 chars enforced</span>
               <button type="button" class="auth-link-btn" onclick="switchAuthView('forgot')">Forgot Password?</button>
             </div>
 
@@ -3125,7 +3391,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             <span>Continue with Google</span>
           </button>
 
-          <div style="text-align: center; margin-top: 16px; font-size: 0.82rem; color: var(--text-muted);">
+          <div style="text-align: center; margin-top: 14px; font-size: 0.8rem; color: var(--text-muted);">
             New team member? <button type="button" class="auth-link-btn" onclick="switchAuthView('signup')">Create an account</button>
           </div>
         </div>
@@ -3136,7 +3402,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <p class="auth-panel-sub">Create a strong account. Access unlocks after verification &amp; Admin approval.</p>
 
           <form id="auth-signup-form" onsubmit="handleSignUpSubmit(event)">
-            <div class="form-grid" style="gap: 12px; margin-bottom: 10px;">
+            <div class="form-grid" style="gap: 10px; margin-bottom: 10px;">
               <div class="form-group">
                 <label class="form-label">Full Name <span class="req">*</span></label>
                 <div class="auth-input-wrap">
@@ -3153,7 +3419,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               </div>
             </div>
 
-            <div class="form-group" style="margin-bottom: 12px;">
+            <div class="form-group" style="margin-bottom: 10px;">
               <label class="form-label">Email Address <span class="req">*</span></label>
               <div class="auth-input-wrap">
                 <i class="fa-solid fa-envelope auth-input-icon"></i>
@@ -3189,7 +3455,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               </div>
             </div>
 
-            <div class="form-group" style="margin-bottom: 14px;">
+            <div class="form-group" style="margin-bottom: 12px;">
               <label class="form-label">Confirm Password <span class="req">*</span></label>
               <div class="auth-input-wrap">
                 <i class="fa-solid fa-shield-check auth-input-icon"></i>
@@ -3198,7 +3464,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                   <i class="fa-regular fa-eye"></i>
                 </button>
               </div>
-              <div id="pwd-match-hint" style="font-size: 0.74rem; margin-top: 5px; min-height: 16px;"></div>
+              <div id="pwd-match-hint" style="font-size: 0.72rem; margin-top: 4px; min-height: 15px;"></div>
             </div>
 
             <button type="submit" class="btn btn-primary auth-submit-btn" id="btn-auth-signup">
@@ -3235,7 +3501,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             </button>
           </form>
 
-          <div style="text-align: center; margin-top: 18px;">
+          <div style="text-align: center; margin-top: 16px;">
             <button type="button" class="auth-link-btn" onclick="switchAuthView('signin')">
               <i class="fa-solid fa-arrow-left"></i> Back to Sign In
             </button>
@@ -3249,21 +3515,21 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               <i class="fa-solid fa-envelope-circle-check"></i>
             </div>
             <h2 class="auth-panel-heading" style="margin-bottom: 6px;">Verify Your Email</h2>
-            <p class="auth-panel-sub" style="margin-bottom: 12px;">
+            <p class="auth-panel-sub" style="margin-bottom: 10px;">
               We sent a verification link to:<br>
               <strong id="verify-email-display" style="color: var(--text-strong);"></strong>
             </p>
-            <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 0;">
+            <p style="font-size: 0.76rem; color: var(--text-dim); margin-bottom: 0;">
               Open your inbox or spam folder, click the verification link, then click Continue below.
             </p>
           </div>
 
-          <button type="button" class="btn btn-primary auth-submit-btn" onclick="checkEmailVerificationNow()" style="margin-bottom: 10px;">
+          <button type="button" class="btn btn-primary auth-submit-btn" onclick="checkEmailVerificationNow()" style="margin-bottom: 9px;">
             <i class="fa-solid fa-rotate"></i>
             <span>I Verified My Email &mdash; Continue</span>
           </button>
 
-          <button type="button" class="btn btn-outline auth-submit-btn" onclick="resendVerificationEmail()" style="margin-bottom: 10px;">
+          <button type="button" class="btn btn-outline auth-submit-btn" onclick="resendVerificationEmail()" style="margin-bottom: 9px;">
             <i class="fa-solid fa-paper-plane"></i>
             <span>Resend Verification Email</span>
           </button>
@@ -3285,12 +3551,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               Your email is verified, but access requires Super Admin approval for:<br>
               <strong id="pending-email-display" style="color: var(--text-strong);"></strong>
             </p>
-            <div style="font-size: 0.76rem; color: var(--text-dim);">
+            <div style="font-size: 0.75rem; color: var(--text-dim);">
               Your access request has been queued. Once approved in Team Access, this portal unlocks automatically.
             </div>
           </div>
 
-          <button type="button" class="btn btn-primary auth-submit-btn" onclick="refreshApprovalStatusNow()" style="margin-bottom: 10px;">
+          <button type="button" class="btn btn-primary auth-submit-btn" onclick="refreshApprovalStatusNow()" style="margin-bottom: 9px;">
             <i class="fa-solid fa-arrows-rotate"></i>
             <span>Check Approval Status</span>
           </button>
@@ -4400,9 +4666,9 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 <div class="form-group">
                   <label class="form-label">Delivery Zone</label>
                   <select id="inv-delivery-zone" class="form-control" onchange="invHandleZoneChange()">
-                    <option value="60">Inside Dhaka (৳60)</option>
-                    <option value="120">Outside Dhaka (৳120)</option>
-                    <option value="100">Sub-Dhaka / Savar (৳100)</option>
+                    <option value="80">Inside Dhaka (৳80)</option>
+                    <option value="140">Outside Dhaka (৳140)</option>
+                    <option value="120">Sub-Urban / Savar (৳120)</option>
                     <option value="0">Free Delivery (৳0)</option>
                     <option value="custom">Custom Amount</option>
                   </select>
@@ -4457,7 +4723,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               <div class="inv-form-row">
                 <div class="form-group">
                   <label class="form-label">Delivery Charge (৳)</label>
-                  <input type="number" id="inv-fee-delivery" class="form-control" value="60" min="0" oninput="invHandleCalculations()">
+                  <input type="number" id="inv-fee-delivery" class="form-control" value="80" min="0" oninput="invHandleCalculations()">
                 </div>
                 <div class="form-group">
                   <label class="form-label">Discount (৳)</label>
@@ -4524,7 +4790,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 </div>
                 <div class="inv-calc-line">
                   <span>Delivery Charge:</span>
-                  <span id="inv-form-calc-delivery">+ ৳ 60</span>
+                  <span id="inv-form-calc-delivery">+ ৳ 80</span>
                 </div>
                 <div class="inv-calc-line">
                   <span>Discount:</span>
@@ -4532,7 +4798,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 </div>
                 <div class="inv-calc-line total">
                   <span>Total Amount:</span>
-                  <span id="inv-form-calc-total" style="color: var(--accent-blue);">৳ 60</span>
+                  <span id="inv-form-calc-total" style="color: var(--accent-blue);">৳ 80</span>
                 </div>
                 <div class="inv-calc-line">
                   <span>Paid Amount:</span>
@@ -4540,7 +4806,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 </div>
                 <div class="inv-calc-line due">
                   <span>Due Amount:</span>
-                  <span id="inv-form-calc-due">৳ 60</span>
+                  <span id="inv-form-calc-due">৳ 80</span>
                 </div>
               </div>
 
@@ -4693,7 +4959,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                         </tr>
                         <tr>
                           <td>Delivery Charge:</td>
-                          <td class="val" id="inv-prev-delivery">+ ৳ 60</td>
+                          <td class="val" id="inv-prev-delivery">+ ৳ 80</td>
                         </tr>
                         <tr id="inv-prev-discount-row" style="display: none;">
                           <td>Discount:</td>
@@ -4701,7 +4967,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                         </tr>
                         <tr class="total-row">
                           <td>Total Amount:</td>
-                          <td class="val" id="inv-prev-total">৳ 60</td>
+                          <td class="val" id="inv-prev-total">৳ 80</td>
                         </tr>
                         <tr>
                           <td>Paid Amount:</td>
@@ -4709,7 +4975,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                         </tr>
                         <tr class="due-row">
                           <td>Due Amount:</td>
-                          <td class="val" id="inv-prev-due">৳ 60</td>
+                          <td class="val" id="inv-prev-due">৳ 80</td>
                         </tr>
                       </table>
                     </div>
@@ -8311,15 +8577,15 @@ Thank you!
       customerPhone: '01892717093',
       customerAddress: 'House 12, Road 5, Dhanmondi, Dhaka',
       deliveryZone: 'Inside Dhaka',
-      deliveryFee: 60,
+      deliveryFee: 80,
       discount: 0,
       items: [
         { name: 'Oversized Heavyweight T-Shirt', size: 'L', qty: 2, unitPrice: 750, total: 1500 }
       ],
       subtotal: 1500,
-      totalAmount: 1560,
+      totalAmount: 1580,
       paidAmount: 1000,
-      dueAmount: 560,
+      dueAmount: 580,
       paymentMethod: 'Cash on Delivery (COD)',
       paymentStatus: 'Partially Paid',
       createdAt: Date.now()
@@ -8408,15 +8674,17 @@ Thank you!
       document.getElementById('inv-cust-name').value = currentInvState.customerName || '';
       document.getElementById('inv-cust-phone').value = currentInvState.customerPhone || '';
       document.getElementById('inv-cust-address').value = currentInvState.customerAddress || '';
-      document.getElementById('inv-fee-delivery').value = currentInvState.deliveryFee !== undefined ? currentInvState.deliveryFee : 60;
+      document.getElementById('inv-fee-delivery').value = currentInvState.deliveryFee !== undefined ? currentInvState.deliveryFee : 80;
       document.getElementById('inv-fee-discount').value = currentInvState.discount || 0;
       document.getElementById('inv-fee-paid').value = currentInvState.paidAmount || 0;
 
       // Sync Delivery Zone select cleanly
       const zoneSel = document.getElementById('inv-delivery-zone');
       if (zoneSel) {
-        const feeStr = String(currentInvState.deliveryFee !== undefined ? currentInvState.deliveryFee : 60);
-        const matchOpt = Array.from(zoneSel.options).find(o => o.value === feeStr && (currentInvState.deliveryZone || '').toLowerCase().includes(o.text.split('(')[0].trim().toLowerCase()));
+        const feeStr = String(currentInvState.deliveryFee !== undefined ? currentInvState.deliveryFee : 80);
+        const matchOpt =
+          Array.from(zoneSel.options).find(o => o.value === feeStr && (currentInvState.deliveryZone || '').toLowerCase().includes(o.text.split('(')[0].trim().toLowerCase())) ||
+          Array.from(zoneSel.options).find(o => o.value === feeStr && o.value !== 'custom');
         zoneSel.value = matchOpt ? matchOpt.value : 'custom';
       }
 
@@ -8728,15 +8996,15 @@ Thank you!
         customerPhone: '',
         customerAddress: '',
         deliveryZone: 'Inside Dhaka',
-        deliveryFee: 60,
+        deliveryFee: 80,
         discount: 0,
         items: [
           { name: 'Oversized Heavyweight Tee', size: 'L', qty: 1, unitPrice: 750, total: 750 }
         ],
         subtotal: 750,
-        totalAmount: 810,
+        totalAmount: 830,
         paidAmount: 0,
-        dueAmount: 810,
+        dueAmount: 830,
         paymentMethod: 'Cash on Delivery (COD)',
         paymentStatus: 'Unpaid',
         createdAt: Date.now()
@@ -9101,6 +9369,18 @@ Thank you for shopping with us!
         }
       }
 
+      const popupIcon = document.getElementById('popup-theme-toggle-icon');
+      const popupBtn = document.getElementById('popup-theme-toggle-btn');
+      if (popupIcon && popupBtn) {
+        if (normalized === 'light') {
+          popupIcon.className = 'fa-solid fa-moon';
+          popupBtn.title = 'Switch to Dark Mode';
+        } else {
+          popupIcon.className = 'fa-solid fa-sun';
+          popupBtn.title = 'Switch to Light Mode';
+        }
+      }
+
       if (showFeedback && typeof showToast === 'function') {
         showToast(normalized === 'light'
           ? '☀️ Light Mode enabled!'
@@ -9194,6 +9474,242 @@ Thank you for shopping with us!
       } catch (e) {}
     }
 
+    // International Cinema Backdrop Video Engine (60fps Globe, Flight Arcs, Studio Beams & Bokeh)
+    let authCinemaRafId = null;
+    let currentAuthGateView = 'signin';
+
+    function startAuthCinemaLoop() {
+      const canvas = document.getElementById('auth-cinema-canvas');
+      if (!canvas) return;
+      if (authCinemaRafId !== null) return;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let w = 0;
+      let h = 0;
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Ambient bokeh studio particles + international trade hubs
+      const particles = Array.from({ length: 42 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.5 + (i % 5) * 1.4,
+        vx: (Math.random() - 0.5) * 0.00025,
+        vy: -0.00012 - Math.random() * 0.00022,
+        phase: Math.random() * Math.PI * 2,
+        gold: i % 4 === 0
+      }));
+
+      const hubs = [
+        { name: 'LONDON', lat: 0.38, lon: 0.0 },
+        { name: 'NEW YORK', lat: 0.34, lon: -1.25 },
+        { name: 'MILAN', lat: 0.36, lon: 0.16 },
+        { name: 'DUBAI', lat: 0.22, lon: 0.96 },
+        { name: 'DHAKA', lat: 0.20, lon: 1.58 },
+        { name: 'SINGAPORE', lat: 0.02, lon: 1.81 },
+        { name: 'TOKYO', lat: 0.31, lon: 2.44 }
+      ];
+
+      const routes = [
+        [4, 0], [4, 3], [4, 5], [0, 1], [3, 2], [5, 6]
+      ];
+
+      let startTs = performance.now();
+
+      const drawFrame = (now) => {
+        const gate = document.getElementById('auth-gate-screen');
+        if (!gate || gate.style.display === 'none') {
+          authCinemaRafId = null;
+          window.removeEventListener('resize', resize);
+          return;
+        }
+
+        const t = (now - startTs) * 0.001;
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+        // 1. Cinema gradient sweep background
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        if (isLight) {
+          bgGrad.addColorStop(0, '#eef4ff');
+          bgGrad.addColorStop(0.5, '#e2ecfb');
+          bgGrad.addColorStop(1, '#dde6f5');
+        } else {
+          bgGrad.addColorStop(0, '#020612');
+          bgGrad.addColorStop(0.55, '#07132c');
+          bgGrad.addColorStop(1, '#030816');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Anamorphic diagonal studio light ribbons (cinema motion feel)
+        ctx.save();
+        for (let b = 0; b < 3; b++) {
+          const drift = Math.sin(t * (0.28 + b * 0.11) + b * 2.1) * (w * 0.16);
+          const bx = w * (0.25 + b * 0.28) + drift;
+          const beam = ctx.createLinearGradient(bx - 160, 0, bx + 220, h);
+          if (isLight) {
+            beam.addColorStop(0, 'rgba(37, 99, 235, 0)');
+            beam.addColorStop(0.5, b === 1 ? 'rgba(180, 83, 9, 0.09)' : 'rgba(37, 99, 235, 0.08)');
+            beam.addColorStop(1, 'rgba(37, 99, 235, 0)');
+          } else {
+            beam.addColorStop(0, 'rgba(37, 99, 235, 0)');
+            beam.addColorStop(0.5, b === 1 ? 'rgba(212, 175, 55, 0.09)' : 'rgba(56, 189, 248, 0.08)');
+            beam.addColorStop(1, 'rgba(37, 99, 235, 0)');
+          }
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(bx - 140, 0);
+          ctx.lineTo(bx + 120, 0);
+          ctx.lineTo(bx + 320, h);
+          ctx.lineTo(bx - 20, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 3. Rotating 3D Perspective Global Logistics Globe + Illuminated Export Arcs
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const radius = Math.min(w, h) * 0.44;
+        const rot = t * 0.24;
+
+        const project = (lat, lon) => {
+          const aLon = lon + rot;
+          const x3 = Math.cos(lat) * Math.sin(aLon);
+          const y3 = -Math.sin(lat);
+          const z3 = Math.cos(lat) * Math.cos(aLon);
+          return {
+            x: cx + x3 * radius,
+            y: cy + y3 * radius * 0.92,
+            z: z3
+          };
+        };
+
+        // Globe latitude / longitude rings
+        ctx.lineWidth = 1.1;
+        for (let latIdx = -2; latIdx <= 2; latIdx++) {
+          const lat = latIdx * 0.36;
+          ctx.beginPath();
+          for (let s = 0; s <= 48; s++) {
+            const p = project(lat, (s / 48) * Math.PI * 2);
+            if (s === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.strokeStyle = isLight ? 'rgba(37, 99, 235, 0.22)' : 'rgba(96, 165, 250, 0.24)';
+          ctx.stroke();
+        }
+        for (let m = 0; m < 6; m++) {
+          const lon = (m / 6) * Math.PI;
+          ctx.beginPath();
+          for (let s = 0; s <= 48; s++) {
+            const p = project(((s / 48) - 0.5) * Math.PI, lon);
+            if (s === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.strokeStyle = isLight ? 'rgba(37, 99, 235, 0.16)' : 'rgba(56, 189, 248, 0.18)';
+          ctx.stroke();
+        }
+
+        // Trade flight arcs & pulsing global hub beacons
+        const projectedHubs = hubs.map(hb => ({ ...hb, p: project(hb.lat, hb.lon) }));
+
+        routes.forEach(([iA, iB], rIdx) => {
+          const a = projectedHubs[iA].p;
+          const b = projectedHubs[iB].p;
+          if (a.z < -0.35 && b.z < -0.35) return;
+
+          const midX = (a.x + b.x) * 0.5;
+          const midY = (a.y + b.y) * 0.5 - 65;
+
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.quadraticCurveTo(midX, midY, b.x, b.y);
+          ctx.strokeStyle = isLight ? 'rgba(180, 83, 9, 0.42)' : 'rgba(212, 175, 55, 0.52)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // Traveling courier pulse dot along route arc
+          const u = (t * 0.35 + rIdx * 0.19) % 1;
+          const inv = 1 - u;
+          const px = inv * inv * a.x + 2 * inv * u * midX + u * u * b.x;
+          const py = inv * inv * a.y + 2 * inv * u * midY + u * u * b.y;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+          ctx.fillStyle = isLight ? '#2563eb' : '#fde68a';
+          ctx.fill();
+        });
+
+        projectedHubs.forEach(hb => {
+          if (hb.p.z <= -0.1) return;
+          const alpha = Math.min(1, (hb.p.z + 0.1) * 1.1);
+          ctx.beginPath();
+          ctx.arc(hb.p.x, hb.p.y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = isLight ? `rgba(37, 99, 235, ${alpha})` : `rgba(56, 189, 248, ${alpha})`;
+          ctx.fill();
+
+          ctx.font = '600 10px Outfit, sans-serif';
+          ctx.fillStyle = isLight ? `rgba(15, 23, 42, ${alpha * 0.55})` : `rgba(226, 232, 240, ${alpha * 0.55})`;
+          ctx.fillText(hb.name, hb.p.x + 7, hb.p.y + 3);
+        });
+
+        // 4. Floating out-of-focus bokeh embers
+        particles.forEach(pt => {
+          pt.x = (pt.x + pt.vx + 1) % 1;
+          pt.y = (pt.y + pt.vy + 1) % 1;
+          const x = pt.x * w;
+          const y = pt.y * h;
+          const pulse = 0.35 + 0.45 * Math.sin(t * 1.4 + pt.phase);
+          ctx.beginPath();
+          ctx.arc(x, y, pt.r, 0, Math.PI * 2);
+          if (pt.gold) {
+            ctx.fillStyle = isLight ? `rgba(180, 83, 9, ${pulse * 0.45})` : `rgba(251, 191, 36, ${pulse * 0.55})`;
+          } else {
+            ctx.fillStyle = isLight ? `rgba(37, 99, 235, ${pulse * 0.38})` : `rgba(96, 165, 250, ${pulse * 0.45})`;
+          }
+          ctx.fill();
+        });
+
+        authCinemaRafId = requestAnimationFrame(drawFrame);
+      };
+
+      authCinemaRafId = requestAnimationFrame(drawFrame);
+    }
+
+    function stopAuthCinemaLoop() {
+      if (authCinemaRafId !== null) {
+        cancelAnimationFrame(authCinemaRafId);
+        authCinemaRafId = null;
+      }
+    }
+
+    function openAuthPopup(view = 'signin') {
+      const overlay = document.getElementById('auth-popup-overlay');
+      if (overlay) overlay.classList.add('active');
+      if (view) switchAuthView(view);
+    }
+
+    function closeAuthPopup() {
+      if (currentAuthGateView === 'verify' || currentAuthGateView === 'pending') return;
+      const overlay = document.getElementById('auth-popup-overlay');
+      if (overlay) overlay.classList.remove('active');
+    }
+
+    function handleAuthBackdropClick(e) {
+      if (e.target && e.target.id === 'auth-popup-overlay') {
+        closeAuthPopup();
+      }
+    }
+
     function lockToAuthScreen(view = 'signin') {
       activeUnlockedUid = null;
       activeIsSuperAdmin = false;
@@ -9209,7 +9725,8 @@ Thank you for shopping with us!
       if (shell) shell.style.display = 'none';
       if (gate) gate.style.display = 'flex';
 
-      switchAuthView(view);
+      openAuthPopup(view);
+      startAuthCinemaLoop();
     }
 
     function handleRealtimePermissionError(err) {
@@ -9238,6 +9755,11 @@ Thank you for shopping with us!
     }
 
     function switchAuthView(view) {
+      currentAuthGateView = view;
+      const closeBtn = document.getElementById('auth-popup-close-btn');
+      if (closeBtn) {
+        closeBtn.style.display = (view === 'verify' || view === 'pending') ? 'none' : 'inline-flex';
+      }
       clearAuthAlert();
       const panels = ['signin', 'signup', 'forgot', 'verify', 'pending'];
       panels.forEach(p => {
@@ -9615,6 +10137,7 @@ Thank you for shopping with us!
       const gate = document.getElementById('auth-gate-screen');
       const shell = document.getElementById('app-protected-shell');
       if (gate) gate.style.display = 'none';
+      stopAuthCinemaLoop();
       if (shell) shell.style.display = 'block';
 
       if (activeUnlockedUid === user.uid) {

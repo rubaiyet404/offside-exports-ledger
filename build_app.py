@@ -2873,6 +2873,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       color: var(--accent-red);
       border-color: rgba(239, 68, 68, 0.4);
     }
+    #popup-theme-toggle-btn:hover {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--gold-primary);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -3268,7 +3273,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <img src="__LOGO_DATA__" alt="Offside Exports Logo" class="auth-nav-logo">
           <div>
             <div class="auth-nav-title">OFFSIDE EXPORTS</div>
-            <div class="auth-nav-sub">ESTD 2026 &bull; International Apparel &amp; Finance Hub</div>
+            <div class="auth-nav-sub">ESTD 2026 &bull; Wear Confidence, Wear Exports</div>
           </div>
         </div>
 
@@ -3290,32 +3295,33 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       <div class="auth-hero-center">
         <div class="auth-live-pill">
           <span class="auth-live-dot"></span>
-          <span>Server-Enforced Security Portal</span>
+          <span>OFFSIDE EXPORTS &bull; ESTD 2026</span>
         </div>
-        <h1 class="auth-hero-headline">Global Trade Ledger &amp; Invoice Studio</h1>
+        <h1 class="auth-hero-headline">Wear Confidence, Wear Exports.</h1>
         <p class="auth-hero-tagline">
-          Real-time accounting, Cash &amp; bKash treasury, Partner fund tracking, and automated A4 invoicing built for Offside Exports.
+          Export-grade streetwear &amp; signature apparel — heavyweight oversized tees, drop shoulders, pique polos, hoodies &amp; denim crafted by Offside Exports.
         </p>
         <div class="auth-hero-cta-row">
           <button type="button" class="auth-nav-trigger-btn primary" style="padding: 13px 26px; font-size: 0.94rem;" onclick="openAuthPopup('signin')">
-            <i class="fa-solid fa-shield-halved"></i>
-            <span>Open Member Sign In</span>
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Member Sign In</span>
           </button>
           <button type="button" class="auth-nav-trigger-btn" style="padding: 13px 24px; font-size: 0.94rem;" onclick="openAuthPopup('signup')">
             <i class="fa-solid fa-user-plus"></i>
-            <span>Request Team Access</span>
+            <span>Join Team / Sign Up</span>
           </button>
         </div>
       </div>
 
       <footer class="auth-stage-footer">
         <div class="auth-stage-badges">
-          <span class="auth-mini-glass-chip"><i class="fa-solid fa-users-rectangle"></i> Customer Ledger</span>
-          <span class="auth-mini-glass-chip"><i class="fa-solid fa-wallet"></i> Cash &amp; bKash</span>
-          <span class="auth-mini-glass-chip"><i class="fa-solid fa-handshake"></i> 4 Partners Fund</span>
-          <span class="auth-mini-glass-chip"><i class="fa-solid fa-file-invoice-dollar"></i> Invoice Studio</span>
+          <span class="auth-mini-glass-chip"><i class="fa-solid fa-shirt"></i> Oversized Tees &amp; Drop Shoulders</span>
+          <span class="auth-mini-glass-chip"><i class="fa-solid fa-tags"></i> Polos, Hoodies &amp; Denim</span>
+          <span class="auth-mini-glass-chip"><i class="fa-solid fa-mobile-screen"></i> bKash: 01834093932</span>
+          <span class="auth-mini-glass-chip"><i class="fa-solid fa-bolt"></i> Rocket: 018927170930</span>
+          <a href="https://wa.me/8801892717093" target="_blank" class="auth-mini-glass-chip" style="text-decoration: none;"><i class="fa-brands fa-whatsapp" style="color: #25d366;"></i> WhatsApp: 01892717093</a>
         </div>
-        <div>Protected by Firebase Authentication &amp; Admin Approval</div>
+        <div>OFFSIDE EXPORTS &bull; Wear Confidence, Wear Exports</div>
       </footer>
     </div>
 
@@ -9511,13 +9517,13 @@ Thank you for shopping with us!
       }));
 
       const hubs = [
-        { name: 'LONDON', lat: 0.38, lon: 0.0 },
-        { name: 'NEW YORK', lat: 0.34, lon: -1.25 },
-        { name: 'MILAN', lat: 0.36, lon: 0.16 },
-        { name: 'DUBAI', lat: 0.22, lon: 0.96 },
-        { name: 'DHAKA', lat: 0.20, lon: 1.58 },
-        { name: 'SINGAPORE', lat: 0.02, lon: 1.81 },
-        { name: 'TOKYO', lat: 0.31, lon: 2.44 }
+        { name: 'WEAR CONFIDENCE', lat: 0.38, lon: 0.0 },
+        { name: 'WEAR EXPORTS', lat: 0.34, lon: -1.25 },
+        { name: 'OVERSIZED TEES', lat: 0.36, lon: 0.16 },
+        { name: 'DROP SHOULDERS', lat: 0.22, lon: 0.96 },
+        { name: 'OFFSIDE EXPORTS', lat: 0.20, lon: 1.58 },
+        { name: 'PIQUE POLOS', lat: 0.02, lon: 1.81 },
+        { name: 'ESTD 2026', lat: 0.31, lon: 2.44 }
       ];
 
       const routes = [

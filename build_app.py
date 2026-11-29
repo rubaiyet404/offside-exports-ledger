@@ -13,17 +13,17 @@ if os.path.exists('logo_base64.txt'):
         logo_base64 = f.read().strip()
 
 HTML_CONTENT = r'''<!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OFFSIDE EXPORTS | কাস্টমার পেমেন্ট ও বাকি হিসাব (Customer Ledger & Accounts)</title>
+  <title>OFFSIDE EXPORTS | Customer Ledger, Cash Register & Invoice Studio</title>
   <link rel="icon" type="image/jpeg" href="__LOGO_DATA__">
 
-  <!-- Google Fonts: Outfit & Plus Jakarta Sans & Hind Siliguri for Bengali -->
+  <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Font Awesome 6 Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -185,7 +185,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg-dark);
       background-image: 
         radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.12) 0%, transparent 40%),
@@ -1995,7 +1995,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       padding: 36px 38px;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
       border-radius: 6px;
-      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -2430,6 +2430,584 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
     }
 
+
+    /* ==========================================================================
+       SECURITY GATE, AUTHENTICATION PORTAL & TEAM ACCESS ADMIN UI
+       ========================================================================== */
+    .header-user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px 6px 8px;
+      font-size: 0.78rem;
+      color: var(--text-strong);
+      max-width: 210px;
+    }
+    .header-user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .header-user-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .header-role-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-primary);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .btn-admin-team {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-admin-team:hover {
+      background: rgba(212, 175, 55, 0.22);
+      transform: translateY(-1px);
+    }
+    .admin-pending-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .btn-signout-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.08);
+      color: var(--accent-red);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-signout-header:hover {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+
+    #auth-loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: var(--bg-dark);
+      color: var(--text-strong);
+      text-align: center;
+      padding: 24px;
+    }
+    .auth-spinner-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 3px solid rgba(56, 189, 248, 0.2);
+      border-top-color: var(--blue-glow);
+      border-right-color: var(--gold-primary);
+      animation: authSpin 0.85s linear infinite;
+    }
+    @keyframes authSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    #auth-gate-screen {
+      min-height: 100vh;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(37, 99, 235, 0.2) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(212, 175, 55, 0.13) 0%, transparent 45%),
+        var(--bg-dark);
+    }
+    .auth-top-controls {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .auth-portal-shell {
+      width: 100%;
+      max-width: 1020px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow-modal);
+    }
+    @media (max-width: 900px) {
+      .auth-portal-shell {
+        grid-template-columns: 1fr;
+        max-width: 500px;
+      }
+      .auth-showcase {
+        padding: 28px 24px !important;
+      }
+      .auth-card-panel {
+        padding: 28px 24px !important;
+      }
+    }
+    .auth-showcase {
+      background: linear-gradient(155deg, #061024 0%, #0d1e3e 55%, #122852 100%);
+      color: #f8fafc;
+      padding: 44px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      border-right: 1px solid var(--border-subtle);
+    }
+    .auth-showcase-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .auth-showcase-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      border: 2px solid rgba(212, 175, 55, 0.65);
+      object-fit: cover;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+    .auth-showcase-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      margin: 0;
+      line-height: 1.15;
+    }
+    .auth-showcase-sub {
+      font-size: 0.82rem;
+      color: #93c5fd;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .auth-hero-copy {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+    .auth-hero-desc {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+      margin-bottom: 24px;
+    }
+    .auth-feature-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    @media (max-width: 540px) {
+      .auth-feature-list {
+        grid-template-columns: 1fr;
+      }
+    }
+    .auth-feature-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .auth-feature-chip i {
+      color: #fbbf24;
+      font-size: 0.9rem;
+    }
+    .auth-security-seal {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #a7f3d0;
+    }
+    .auth-security-seal i {
+      color: #34d399;
+      font-size: 1.15rem;
+      margin-top: 2px;
+    }
+
+    .auth-card-panel {
+      padding: 38px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--bg-surface);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .auth-tab-btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .auth-tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .auth-panel-heading {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-strong);
+      margin-bottom: 4px;
+    }
+    .auth-panel-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+    .auth-alert {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+    .auth-alert.show { display: flex; }
+    .auth-alert.error {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--accent-red);
+    }
+    .auth-alert.success {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--accent-green);
+    }
+    .auth-alert.info {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent-cyan);
+    }
+    .auth-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .auth-input-wrap .form-control {
+      padding-left: 38px;
+      padding-right: 40px;
+      width: 100%;
+    }
+    .auth-input-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--text-dim);
+      font-size: 0.88rem;
+      pointer-events: none;
+    }
+    .auth-eye-btn {
+      position: absolute;
+      right: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      font-size: 0.88rem;
+    }
+    .auth-eye-btn:hover {
+      color: var(--text-strong);
+    }
+
+    .pwd-policy-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      margin-bottom: 12px;
+    }
+    .pwd-strength-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+    .pwd-strength-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--progress-track-bg);
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+    .pwd-strength-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .pwd-rules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 10px;
+    }
+    .pwd-rule-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      transition: color 0.2s ease;
+    }
+    .pwd-rule-item.valid {
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+    .pwd-rule-item.invalid {
+      color: var(--text-dim);
+    }
+    .auth-submit-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 12px 16px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0;
+      color: var(--text-dim);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--divider-hairline);
+    }
+    .auth-google-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-strong);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .auth-google-btn:hover {
+      border-color: var(--blue-accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+    .auth-row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 0 14px 0;
+      font-size: 0.8rem;
+    }
+    .auth-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent-blue);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      padding: 0;
+    }
+    .auth-link-btn:hover {
+      text-decoration: underline;
+    }
+    .auth-status-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .auth-status-badge-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      margin-bottom: 12px;
+    }
+    .auth-status-badge-icon.verify {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .auth-status-badge-icon.pending {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    /* Team Access Modal cards */
+    .team-section-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 14px 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .team-member-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+    .team-member-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 200px;
+    }
+    .team-member-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-strong);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .team-member-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .team-empty-note {
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px dashed var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    :root[data-theme="light"] .auth-portal-shell {
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+    }
+    :root[data-theme="light"] #auth-gate-screen {
+      background:
+        radial-gradient(circle at 12% 15%, rgba(37, 99, 235, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+        var(--bg-dark);
+    }
+
   </style>
   <script>
     (function() {
@@ -2443,6 +3021,292 @@ HTML_CONTENT = r'''<!DOCTYPE html>
   </script>
 </head>
 <body>
+
+  <!-- Security Session Loading Screen -->
+  <div id="auth-loading-overlay">
+    <div class="auth-spinner-ring"></div>
+    <div style="font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 700;">Verifying Member Access...</div>
+    <div style="font-size: 0.82rem; color: var(--text-muted);">Offside Exports Cloud Security Gate</div>
+  </div>
+
+  <!-- Member-Only Authentication Gate Screen -->
+  <section id="auth-gate-screen" style="display: none;">
+    <div class="auth-top-controls">
+      <button type="button" class="theme-toggle-btn" id="auth-theme-toggle-btn" onclick="toggleTheme()" title="Switch Light / Dark Mode" aria-label="Toggle Light or Dark theme">
+        <i class="fa-solid fa-sun" id="auth-theme-toggle-icon"></i>
+      </button>
+    </div>
+
+    <div class="auth-portal-shell">
+      <!-- Left Showcase Column -->
+      <div class="auth-showcase">
+        <div>
+          <div class="auth-showcase-brand">
+            <img src="__LOGO_DATA__" alt="Offside Exports Logo" class="auth-showcase-logo">
+            <div>
+              <h2 class="auth-showcase-title">OFFSIDE EXPORTS</h2>
+              <div class="auth-showcase-sub">ESTD 2026 &bull; Member Financial Suite</div>
+            </div>
+          </div>
+
+          <h3 class="auth-hero-copy">Private Team Ledger, Cash Register &amp; Invoice Studio</h3>
+          <p class="auth-hero-desc">
+            Centralized accounting and billing portal exclusively for verified Offside Exports team members and partners.
+          </p>
+
+          <div class="auth-feature-list">
+            <div class="auth-feature-chip"><i class="fa-solid fa-users-rectangle"></i><span>Customer Ledger</span></div>
+            <div class="auth-feature-chip"><i class="fa-solid fa-wallet"></i><span>Cash &amp; bKash</span></div>
+            <div class="auth-feature-chip"><i class="fa-solid fa-handshake"></i><span>4 Partners Fund</span></div>
+            <div class="auth-feature-chip"><i class="fa-solid fa-file-invoice-dollar"></i><span>Invoice Studio</span></div>
+          </div>
+        </div>
+
+        <div class="auth-security-seal">
+          <i class="fa-solid fa-shield-halved"></i>
+          <div>
+            <strong>Server-Enforced Security:</strong> Business data stays locked on Firebase until your email is verified and approved by the Super Admin.
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Auth Interactive Card -->
+      <div class="auth-card-panel">
+        <div class="auth-tabs" id="auth-mode-tabs">
+          <button type="button" class="auth-tab-btn active" id="auth-tab-signin" onclick="switchAuthView('signin')">Sign In</button>
+          <button type="button" class="auth-tab-btn" id="auth-tab-signup" onclick="switchAuthView('signup')">Sign Up</button>
+        </div>
+
+        <div class="auth-alert" id="auth-alert-box">
+          <i class="fa-solid fa-circle-info" id="auth-alert-icon"></i>
+          <span id="auth-alert-text"></span>
+        </div>
+
+        <!-- PANEL 1: SIGN IN -->
+        <div id="auth-panel-signin">
+          <h2 class="auth-panel-heading">Welcome Back</h2>
+          <p class="auth-panel-sub">Sign in with your approved Offside Exports member account.</p>
+
+          <form id="auth-signin-form" onsubmit="handleSignInSubmit(event)">
+            <div class="form-group" style="margin-bottom: 14px;">
+              <label class="form-label">Email Address <span class="req">*</span></label>
+              <div class="auth-input-wrap">
+                <i class="fa-solid fa-envelope auth-input-icon"></i>
+                <input type="email" id="login-email" class="form-control" placeholder="name@example.com" required autocomplete="email">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 6px;">
+              <label class="form-label">Password <span class="req">*</span></label>
+              <div class="auth-input-wrap">
+                <i class="fa-solid fa-lock auth-input-icon"></i>
+                <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+                <button type="button" class="auth-eye-btn" onclick="togglePasswordVisibility('login-password', this)" aria-label="Show or hide password">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="auth-row-between">
+              <span style="color: var(--text-dim); font-size: 0.76rem;">Min. 8 chars enforced</span>
+              <button type="button" class="auth-link-btn" onclick="switchAuthView('forgot')">Forgot Password?</button>
+            </div>
+
+            <button type="submit" class="btn btn-primary auth-submit-btn" id="btn-auth-signin">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              <span>Sign In</span>
+            </button>
+          </form>
+
+          <div class="auth-divider">or continue with</div>
+
+          <button type="button" class="auth-google-btn" onclick="handleGoogleSignIn()">
+            <i class="fa-brands fa-google" style="color: #ea4335;"></i>
+            <span>Continue with Google</span>
+          </button>
+
+          <div style="text-align: center; margin-top: 16px; font-size: 0.82rem; color: var(--text-muted);">
+            New team member? <button type="button" class="auth-link-btn" onclick="switchAuthView('signup')">Create an account</button>
+          </div>
+        </div>
+
+        <!-- PANEL 2: SIGN UP -->
+        <div id="auth-panel-signup" style="display: none;">
+          <h2 class="auth-panel-heading">Request Member Access</h2>
+          <p class="auth-panel-sub">Create a strong account. Access unlocks after verification &amp; Admin approval.</p>
+
+          <form id="auth-signup-form" onsubmit="handleSignUpSubmit(event)">
+            <div class="form-grid" style="gap: 12px; margin-bottom: 10px;">
+              <div class="form-group">
+                <label class="form-label">Full Name <span class="req">*</span></label>
+                <div class="auth-input-wrap">
+                  <i class="fa-solid fa-user auth-input-icon"></i>
+                  <input type="text" id="signup-name" class="form-control" placeholder="e.g. Ratul Ahmed" required autocomplete="name" style="padding-right: 12px;">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone / WhatsApp <span class="req">*</span></label>
+                <div class="auth-input-wrap">
+                  <i class="fa-solid fa-phone auth-input-icon"></i>
+                  <input type="tel" id="signup-phone" class="form-control" placeholder="018XXXXXXXX" required autocomplete="tel" style="padding-right: 12px;">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 12px;">
+              <label class="form-label">Email Address <span class="req">*</span></label>
+              <div class="auth-input-wrap">
+                <i class="fa-solid fa-envelope auth-input-icon"></i>
+                <input type="email" id="signup-email" class="form-control" placeholder="member@example.com" required autocomplete="email" style="padding-right: 12px;">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 4px;">
+              <label class="form-label">Strong Password <span class="req">*</span></label>
+              <div class="auth-input-wrap">
+                <i class="fa-solid fa-key auth-input-icon"></i>
+                <input type="password" id="signup-password" class="form-control" placeholder="Min 8 chars (A-Z, a-z, 0-9, symbol)" required autocomplete="new-password" oninput="evaluateSignupPassword()">
+                <button type="button" class="auth-eye-btn" onclick="togglePasswordVisibility('signup-password', this)" aria-label="Show or hide password">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="pwd-policy-box">
+              <div class="pwd-strength-header">
+                <span>Password Strength</span>
+                <span id="pwd-strength-label">Enter password</span>
+              </div>
+              <div class="pwd-strength-track">
+                <div class="pwd-strength-fill" id="pwd-strength-bar"></div>
+              </div>
+              <div class="pwd-rules-grid">
+                <div class="pwd-rule-item" id="rule-len"><i class="fa-regular fa-circle"></i> 8+ Characters</div>
+                <div class="pwd-rule-item" id="rule-upper"><i class="fa-regular fa-circle"></i> Uppercase (A-Z)</div>
+                <div class="pwd-rule-item" id="rule-lower"><i class="fa-regular fa-circle"></i> Lowercase (a-z)</div>
+                <div class="pwd-rule-item" id="rule-digit"><i class="fa-regular fa-circle"></i> Number (0-9)</div>
+                <div class="pwd-rule-item" id="rule-special" style="grid-column: span 2;"><i class="fa-regular fa-circle"></i> Special Character (!@#$%^&amp;*)</div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 14px;">
+              <label class="form-label">Confirm Password <span class="req">*</span></label>
+              <div class="auth-input-wrap">
+                <i class="fa-solid fa-shield-check auth-input-icon"></i>
+                <input type="password" id="signup-confirm" class="form-control" placeholder="Re-enter password" required autocomplete="new-password" oninput="evaluateSignupPassword()">
+                <button type="button" class="auth-eye-btn" onclick="togglePasswordVisibility('signup-confirm', this)" aria-label="Show or hide password">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+              <div id="pwd-match-hint" style="font-size: 0.74rem; margin-top: 5px; min-height: 16px;"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary auth-submit-btn" id="btn-auth-signup">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Create Member Account</span>
+            </button>
+          </form>
+
+          <div class="auth-divider">or sign up with</div>
+
+          <button type="button" class="auth-google-btn" onclick="handleGoogleSignIn()">
+            <i class="fa-brands fa-google" style="color: #ea4335;"></i>
+            <span>Continue with Google</span>
+          </button>
+        </div>
+
+        <!-- PANEL 3: FORGOT PASSWORD -->
+        <div id="auth-panel-forgot" style="display: none;">
+          <h2 class="auth-panel-heading">Reset Password</h2>
+          <p class="auth-panel-sub">Enter your registered email and we will send a password reset link.</p>
+
+          <form id="auth-forgot-form" onsubmit="handleForgotPasswordSubmit(event)">
+            <div class="form-group" style="margin-bottom: 16px;">
+              <label class="form-label">Registered Email Address <span class="req">*</span></label>
+              <div class="auth-input-wrap">
+                <i class="fa-solid fa-envelope auth-input-icon"></i>
+                <input type="email" id="forgot-email" class="form-control" placeholder="member@example.com" required autocomplete="email" style="padding-right: 12px;">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary auth-submit-btn" id="btn-auth-forgot">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Send Reset Link</span>
+            </button>
+          </form>
+
+          <div style="text-align: center; margin-top: 18px;">
+            <button type="button" class="auth-link-btn" onclick="switchAuthView('signin')">
+              <i class="fa-solid fa-arrow-left"></i> Back to Sign In
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL 4: EMAIL VERIFICATION GATE -->
+        <div id="auth-panel-verify" style="display: none;">
+          <div class="auth-status-card">
+            <div class="auth-status-badge-icon verify">
+              <i class="fa-solid fa-envelope-circle-check"></i>
+            </div>
+            <h2 class="auth-panel-heading" style="margin-bottom: 6px;">Verify Your Email</h2>
+            <p class="auth-panel-sub" style="margin-bottom: 12px;">
+              We sent a verification link to:<br>
+              <strong id="verify-email-display" style="color: var(--text-strong);"></strong>
+            </p>
+            <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 0;">
+              Open your inbox or spam folder, click the verification link, then click Continue below.
+            </p>
+          </div>
+
+          <button type="button" class="btn btn-primary auth-submit-btn" onclick="checkEmailVerificationNow()" style="margin-bottom: 10px;">
+            <i class="fa-solid fa-rotate"></i>
+            <span>I Verified My Email &mdash; Continue</span>
+          </button>
+
+          <button type="button" class="btn btn-outline auth-submit-btn" onclick="resendVerificationEmail()" style="margin-bottom: 10px;">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Resend Verification Email</span>
+          </button>
+
+          <button type="button" class="btn btn-outline auth-submit-btn" onclick="handleSignOut()" style="border-color: rgba(239, 68, 68, 0.35); color: var(--accent-red);">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Sign Out</span>
+          </button>
+        </div>
+
+        <!-- PANEL 5: PENDING SUPER ADMIN APPROVAL GATE -->
+        <div id="auth-panel-pending" style="display: none;">
+          <div class="auth-status-card">
+            <div class="auth-status-badge-icon pending">
+              <i class="fa-solid fa-user-clock"></i>
+            </div>
+            <h2 class="auth-panel-heading" style="margin-bottom: 6px;">Pending Admin Approval</h2>
+            <p class="auth-panel-sub" style="margin-bottom: 10px;">
+              Your email is verified, but access requires Super Admin approval for:<br>
+              <strong id="pending-email-display" style="color: var(--text-strong);"></strong>
+            </p>
+            <div style="font-size: 0.76rem; color: var(--text-dim);">
+              Your access request has been queued. Once approved in Team Access, this portal unlocks automatically.
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary auth-submit-btn" onclick="refreshApprovalStatusNow()" style="margin-bottom: 10px;">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span>Check Approval Status</span>
+          </button>
+
+          <button type="button" class="btn btn-outline auth-submit-btn" onclick="handleSignOut()" style="border-color: rgba(239, 68, 68, 0.35); color: var(--accent-red);">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Sign Out</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Protected Application Shell (Remains hidden until Firebase Auth & Approval pass) -->
+  <div id="app-protected-shell" style="display: none;">
 
   <!-- ==========================================================================
        1. TOP BRANDING & PAYMENT CHANNELS HEADER
@@ -2459,51 +3323,68 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <h1>OFFSIDE EXPORTS</h1>
           <div class="brand-subtitle">
             <span class="estd-badge">ESTD 2026</span>
-            <span>কাস্টমার পেমেন্ট ও বাকি খাতা</span>
+            <span>Customer Ledger & Accounts</span>
           </div>
         </div>
       </a>
 
       <!-- User's Requested Payment Numbers Bar (Click to Copy) -->
       <div class="payment-pills-bar">
-        <div class="pay-pill bkash" onclick="copyPaymentNumber('01834093932', 'bKash')" title="ক্লিক করে bKash নাম্বার কপি করুন">
+        <div class="pay-pill bkash" onclick="copyPaymentNumber('01834093932', 'bKash')" title="Click to copy bKash number">
           <i class="fa-solid fa-mobile-screen"></i>
           <span>bKash: <strong>01834093932</strong></span>
-          <span class="copy-chip"><i class="fa-regular fa-copy"></i> কপি</span>
+          <span class="copy-chip"><i class="fa-regular fa-copy"></i> Copy</span>
         </div>
 
-        <div class="pay-pill rocket" onclick="copyPaymentNumber('018927170930', 'Rocket')" title="ক্লিক করে Rocket নাম্বার কপি করুন">
+        <div class="pay-pill rocket" onclick="copyPaymentNumber('018927170930', 'Rocket')" title="Click to copy Rocket number">
           <i class="fa-solid fa-bolt"></i>
           <span>Rocket: <strong>018927170930</strong></span>
-          <span class="copy-chip"><i class="fa-regular fa-copy"></i> কপি</span>
+          <span class="copy-chip"><i class="fa-regular fa-copy"></i> Copy</span>
         </div>
 
-        <a href="https://wa.me/8801892717093" target="_blank" class="pay-pill whatsapp" title="WhatsApp এ মেসেজ পাঠান">
+        <a href="https://wa.me/8801892717093" target="_blank" class="pay-pill whatsapp" title="Message on WhatsApp">
           <i class="fa-brands fa-whatsapp"></i>
           <span>WhatsApp: <strong>01892717093</strong></span>
         </a>
 
-        <button type="button" class="pay-pill invoice-nav-pill" id="header-btn-invoice" onclick="switchMainTab('invoice')" title="কাস্টমারের জন্য অফসাইড এক্সপোর্টস ইনভয়েস তৈরি ও ডাউনলোড করুন">
+        <button type="button" class="pay-pill invoice-nav-pill" id="header-btn-invoice" onclick="switchMainTab('invoice')" title="Create & download an Offside Exports customer invoice">
           <i class="fa-solid fa-file-invoice-dollar"></i>
-          <span>ইনভয়েস জেনারেটর</span>
+          <span>Invoice Studio</span>
           <span class="copy-chip" id="nav-badge-invoice-count">0</span>
         </button>
       </div>
 
       <!-- Database Status, Theme Switcher & New Customer Button -->
       <div class="header-actions">
-        <div class="db-status-pill" id="db-status-indicator" title="ডাটাবেজ কানেকশন স্ট্যাটাস">
+        <div class="db-status-pill" id="db-status-indicator" title="Database Connection Status">
           <span class="status-dot-pulse"></span>
           <span id="db-status-text">SQLite Database Connected</span>
         </div>
 
-        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="লাইট / ডার্ক মোড পরিবর্তন করুন" aria-label="Toggle Light or Dark theme">
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Switch Light / Dark theme" aria-label="Toggle Light or Dark theme">
           <i class="fa-solid fa-sun" id="theme-toggle-icon"></i>
         </button>
 
         <button class="btn btn-primary" onclick="openAddModal()">
           <i class="fa-solid fa-user-plus"></i>
-          <span>হিসাব যোগ করুন</span>
+          <span>Add Record</span>
+        </button>
+
+        <div class="header-user-chip" id="header-user-chip" style="display: none;">
+          <span class="header-user-avatar" id="header-user-avatar">U</span>
+          <span class="header-user-name" id="header-user-name">Member</span>
+          <span class="header-role-tag" id="header-user-role" style="display: none;">Admin</span>
+        </div>
+
+        <button type="button" class="btn-admin-team" id="btn-team-access" onclick="openTeamAccessModal()" style="display: none;" title="Approve or manage member access">
+          <i class="fa-solid fa-user-shield"></i>
+          <span>Team Access</span>
+          <span class="admin-pending-badge" id="admin-pending-badge" style="display: none;">0</span>
+        </button>
+
+        <button type="button" class="btn-signout-header" id="btn-sign-out" onclick="handleSignOut()" title="Sign Out & Lock Dashboard">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Sign Out</span>
         </button>
       </div>
 
@@ -2513,36 +3394,36 @@ HTML_CONTENT = r'''<!DOCTYPE html>
   <main class="container">
 
     <!-- ==========================================================================
-         MASTER TABS: 1. কাস্টমার বাকি খাতা  |  2. ক্যাশ ও বিকাশ ক্যাশ খাতা
+         MASTER TABS: 1. Customer Ledger  |  2. Cash & bKash Register
          ========================================================================== -->
     <section class="master-nav-section">
       <div class="master-nav-tabs">
         <button class="master-tab-btn active" id="tab-btn-customer" onclick="switchMainTab('customer')">
           <i class="fa-solid fa-users-rectangle"></i>
-          <span>কাস্টমার বাকি খাতা (Customer Ledger)</span>
-          <span class="master-tab-badge" id="nav-badge-customer-count">0 জন</span>
+          <span>Customer Ledger</span>
+          <span class="master-tab-badge" id="nav-badge-customer-count">0 Clients</span>
         </button>
         <button class="master-tab-btn" id="tab-btn-cashbook" onclick="switchMainTab('cashbook')">
           <i class="fa-solid fa-wallet"></i>
-          <span>ক্যাশ ও বিকাশ খাতা (Cash & bKash Register)</span>
-          <span class="master-tab-badge green" id="nav-badge-cash-net">ক্যাশ: ৳ 0</span>
-          <span class="master-tab-badge pink" id="nav-badge-bkash-net">বিকাশ: ৳ 0</span>
+          <span>Cash & bKash Register</span>
+          <span class="master-tab-badge green" id="nav-badge-cash-net">Cash: ৳ 0</span>
+          <span class="master-tab-badge pink" id="nav-badge-bkash-net">bKash: ৳ 0</span>
         </button>
         <button class="master-tab-btn" id="tab-btn-expense" onclick="switchMainTab('expense')">
           <i class="fa-solid fa-receipt"></i>
-          <span>দৈনিক খরচ খাতা (Expense Tracker)</span>
-          <span class="master-tab-badge red" id="nav-badge-expense-total">খরচ: ৳ 0</span>
+          <span>Expense Tracker</span>
+          <span class="master-tab-badge red" id="nav-badge-expense-total">Expense: ৳ 0</span>
         </button>
         <button class="master-tab-btn" id="tab-btn-partner" onclick="switchMainTab('partner')">
           <i class="fa-solid fa-handshake"></i>
-          <span>৪ পার্টনারের শুক্রবারের তহবিল (Partners Fund)</span>
-          <span class="master-tab-badge purple" id="nav-badge-partner-balance">ফান্ড: ৳ 0</span>
+          <span>4 Partners Friday Fund</span>
+          <span class="master-tab-badge purple" id="nav-badge-partner-balance">Fund: ৳ 0</span>
         </button>
       </div>
     </section>
 
     <!-- ==========================================================================
-         VIEW 1: CUSTOMER LEDGER (কাস্টমার বাকি খাতা)
+         VIEW 1: CUSTOMER LEDGER
          ========================================================================== -->
     <div id="view-customer-ledger">
     <!-- ==========================================================================
@@ -2554,25 +3435,25 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         <!-- Total Bill -->
         <div class="kpi-card bill">
           <div class="kpi-header">
-            <span class="kpi-title">মোট বিক্রি (Total Bill)</span>
+            <span class="kpi-title">Total Bill</span>
             <div class="kpi-icon-wrap"><i class="fa-solid fa-file-invoice-dollar"></i></div>
           </div>
           <div class="kpi-value">৳ <span id="kpi-total-bill">0</span></div>
           <div class="kpi-meta">
             <i class="fa-solid fa-arrow-trend-up"></i>
-            <span>সকল অর্ডারের সমন্বিত মূল্য</span>
+            <span>Combined value of all orders</span>
           </div>
         </div>
 
         <!-- Total Received -->
         <div class="kpi-card received">
           <div class="kpi-header">
-            <span class="kpi-title">মোট আদায় (Received)</span>
+            <span class="kpi-title">Total Received</span>
             <div class="kpi-icon-wrap"><i class="fa-solid fa-money-bill-trend-up"></i></div>
           </div>
           <div class="kpi-value">৳ <span id="kpi-total-received">0</span></div>
           <div class="kpi-meta">
-            <span>আদায় হার: <strong id="kpi-collection-rate">0%</strong></span>
+            <span>Collection Rate: <strong id="kpi-collection-rate">0%</strong></span>
           </div>
           <div class="progress-bar-bg">
             <div class="progress-bar-fill" id="kpi-progress-bar" style="width: 0%;"></div>
@@ -2582,27 +3463,27 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         <!-- Total Receivable / Due -->
         <div class="kpi-card due">
           <div class="kpi-header">
-            <span class="kpi-title">মোট বাকি (Receivable / Due)</span>
+            <span class="kpi-title">Total Receivable (Due)</span>
             <div class="kpi-icon-wrap"><i class="fa-solid fa-hand-holding-dollar"></i></div>
           </div>
           <div class="kpi-value">৳ <span id="kpi-total-due">0</span></div>
           <div class="kpi-meta">
             <i class="fa-solid fa-triangle-exclamation" style="color: var(--accent-red);"></i>
-            <span>গ্রাহকদের কাছে পাওনা বাকি টাকা</span>
+            <span>Outstanding balance from clients</span>
           </div>
         </div>
 
         <!-- Customer Summary Breakdown -->
         <div class="kpi-card clients">
           <div class="kpi-header">
-            <span class="kpi-title">কাস্টমার সামারি</span>
+            <span class="kpi-title">Customer Summary</span>
             <div class="kpi-icon-wrap"><i class="fa-solid fa-users"></i></div>
           </div>
-          <div class="kpi-value"><span id="kpi-total-clients">0</span> <span style="font-size: 1rem; font-weight: normal; color: var(--text-muted);">জন</span></div>
+          <div class="kpi-value"><span id="kpi-total-clients">0</span> <span style="font-size: 1rem; font-weight: normal; color: var(--text-muted);">Clients</span></div>
           <div class="kpi-meta" style="flex-wrap: wrap; gap: 8px;">
-            <span style="color: var(--accent-green);"><i class="fa-solid fa-circle-check"></i> পরিশোধ: <strong id="kpi-paid-count">0</strong></span>
-            <span style="color: var(--accent-amber);"><i class="fa-solid fa-circle-half-stroke"></i> আংশিক: <strong id="kpi-partial-count">0</strong></span>
-            <span style="color: var(--accent-red);"><i class="fa-solid fa-circle-xmark"></i> বাকি: <strong id="kpi-due-count">0</strong></span>
+            <span style="color: var(--accent-green);"><i class="fa-solid fa-circle-check"></i> Paid: <strong id="kpi-paid-count">0</strong></span>
+            <span style="color: var(--accent-amber);"><i class="fa-solid fa-circle-half-stroke"></i> Partial: <strong id="kpi-partial-count">0</strong></span>
+            <span style="color: var(--accent-red);"><i class="fa-solid fa-circle-xmark"></i> Due: <strong id="kpi-due-count">0</strong></span>
           </div>
         </div>
 
@@ -2619,28 +3500,28 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         <div class="toolbar-top-row">
           <div class="search-input-wrap">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="table-search-input" class="search-input" placeholder="কাস্টমারের নাম, ইনভয়েস নং বা ফোন দিয়ে খুঁজুন..." oninput="filterRecords()">
+            <input type="text" id="table-search-input" class="search-input" placeholder="Search by customer name, invoice no, or phone..." oninput="filterRecords()">
           </div>
 
           <div class="toolbar-actions">
-            <button class="btn btn-outline btn-sm" onclick="exportToExcelCSV()" title="এক্সেল ফাইল ডাউনলোড করুন">
+            <button class="btn btn-outline btn-sm" onclick="exportToExcelCSV()" title="Download Excel / CSV file">
               <i class="fa-solid fa-file-excel" style="color: #10b981;"></i>
               <span>Excel (CSV)</span>
             </button>
 
-            <button class="btn btn-outline btn-sm" onclick="printTableReport()" title="লেজার প্রিন্ট বা পিডিএফ করুন">
+            <button class="btn btn-outline btn-sm" onclick="printTableReport()" title="Print ledger or save as PDF">
               <i class="fa-solid fa-print"></i>
-              <span>প্রিন্ট / PDF</span>
+              <span>Print / PDF</span>
             </button>
 
-            <button class="btn btn-outline btn-sm" onclick="openBackupModal()" title="ডাটাবেজ ব্যাকআপ ও রিস্টোর">
+            <button class="btn btn-outline btn-sm" onclick="openBackupModal()" title="Database Backup & Restore">
               <i class="fa-solid fa-database" style="color: #38bdf8;"></i>
-              <span>ডাটাবেজ ব্যাকআপ</span>
+              <span>Database Backup</span>
             </button>
 
             <button class="btn btn-success btn-sm" onclick="openAddModal()">
               <i class="fa-solid fa-plus"></i>
-              <span>নতুন কাস্টমার</span>
+              <span>New Customer</span>
             </button>
           </div>
         </div>
@@ -2649,35 +3530,35 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         <div class="filter-tabs-row">
           <div class="status-filter-pills">
             <button class="filter-pill active" onclick="setStatusFilter('all', this)">
-              <i class="fa-solid fa-list-ul"></i> সব কাস্টমার <span class="count-tag" id="filter-count-all">0</span>
+              <i class="fa-solid fa-list-ul"></i> All Clients <span class="count-tag" id="filter-count-all">0</span>
             </button>
             <button class="filter-pill due-pill" onclick="setStatusFilter('due', this)">
-              <i class="fa-solid fa-circle-xmark" style="color: var(--accent-red);"></i> বাকি আছে <span class="count-tag" id="filter-count-due">0</span>
+              <i class="fa-solid fa-circle-xmark" style="color: var(--accent-red);"></i> Unpaid / Due <span class="count-tag" id="filter-count-due">0</span>
             </button>
             <button class="filter-pill partial-pill" onclick="setStatusFilter('partial', this)">
-              <i class="fa-solid fa-circle-half-stroke" style="color: var(--accent-amber);"></i> আংশিক পরিশোধ <span class="count-tag" id="filter-count-partial">0</span>
+              <i class="fa-solid fa-circle-half-stroke" style="color: var(--accent-amber);"></i> Partial Paid <span class="count-tag" id="filter-count-partial">0</span>
             </button>
             <button class="filter-pill paid-pill" onclick="setStatusFilter('paid', this)">
-              <i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i> সম্পূর্ণ পরিশোধ <span class="count-tag" id="filter-count-paid">0</span>
+              <i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i> Fully Paid <span class="count-tag" id="filter-count-paid">0</span>
             </button>
           </div>
 
           <div class="filter-dropdowns">
             <select id="method-filter-select" class="select-input" onchange="filterRecords()">
-              <option value="all">💳 সকল পেমেন্ট মাধ্যম</option>
+              <option value="all">All Payment Methods</option>
               <option value="bKash">bKash</option>
               <option value="Rocket">Rocket</option>
-              <option value="Cash">Cash (নগদ)</option>
+              <option value="Cash">Cash</option>
               <option value="Nagad">Nagad</option>
-              <option value="none">পেমেন্ট মেথড ছাড়া</option>
+              <option value="none">Unspecified Method</option>
             </select>
 
             <select id="sort-select" class="select-input" onchange="filterRecords()">
-              <option value="date-desc">তারিখ: নতুন আগে</option>
-              <option value="date-asc">তারিখ: পুরাতন আগে</option>
-              <option value="due-desc">বাকি টাকা: বেশি আগে</option>
-              <option value="bill-desc">মোট বিল: বেশি আগে</option>
-              <option value="name-asc">নাম: A - Z</option>
+              <option value="date-desc">Date: Newest First</option>
+              <option value="date-asc">Date: Oldest First</option>
+              <option value="due-desc">Due Amount: Highest First</option>
+              <option value="bill-desc">Total Bill: Highest First</option>
+              <option value="name-asc">Name: A - Z</option>
             </select>
           </div>
         </div>
@@ -2693,11 +3574,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         <div class="table-header-meta">
           <div class="table-title">
             <i class="fa-solid fa-table-list" style="color: var(--blue-glow);"></i>
-            <span>কাস্টমার রসিদ ও বাকি খাতা (Client Receipts & Receivables)</span>
+            <span>Client Receipts & Receivables Ledger</span>
           </div>
           <div class="table-sub-hint">
             <i class="fa-solid fa-shield-halved" style="color: #10b981;"></i>
-            <span>অটো-সেভ সক্রিয়: ওয়েবসাইট বন্ধ করলেও ডাটা সংরক্ষিত থাকবে</span>
+            <span>Auto-Save Active: Protected in Firebase Cloud Database</span>
           </div>
         </div>
 
@@ -2706,17 +3587,17 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             <thead>
               <tr>
                 <th style="width: 40px;" class="text-center">#</th>
-                <th style="min-width: 105px;">তারিখ (Date)</th>
-                <th style="min-width: 160px;">কাস্টমারের নাম (Client Name)</th>
-                <th style="min-width: 100px;">অর্ডার / ইনভয়েস নং</th>
-                <th class="text-right" style="min-width: 110px;">মোট বিল (BDT)</th>
-                <th class="text-right" style="min-width: 110px;">জমা দিয়েছে (Received)</th>
-                <th class="text-right" style="min-width: 120px;">বাকি আছে (Due)</th>
-                <th style="min-width: 110px;">পেমেন্ট মেথড</th>
-                <th style="min-width: 110px;">পরিশোধের তারিখ</th>
-                <th class="text-center" style="min-width: 90px;">স্ট্যাটাস</th>
-                <th style="min-width: 140px;">নোটস</th>
-                <th class="text-right" style="min-width: 140px;">অ্যাকশন</th>
+                <th style="min-width: 105px;">Date</th>
+                <th style="min-width: 160px;">Client Name</th>
+                <th style="min-width: 100px;">Order / Invoice #</th>
+                <th class="text-right" style="min-width: 110px;">Total Bill (BDT)</th>
+                <th class="text-right" style="min-width: 110px;">Received (BDT)</th>
+                <th class="text-right" style="min-width: 120px;">Receivable (Due)</th>
+                <th style="min-width: 110px;">Payment Method</th>
+                <th style="min-width: 110px;">Due / Pay Date</th>
+                <th class="text-center" style="min-width: 90px;">Status</th>
+                <th style="min-width: 140px;">Notes</th>
+                <th class="text-right" style="min-width: 140px;">Actions</th>
               </tr>
             </thead>
             <tbody id="ledger-table-body">
@@ -2727,8 +3608,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
         <div id="table-empty-placeholder" class="empty-state" style="display: none;">
           <i class="fa-solid fa-folder-open"></i>
-          <h3>কোনো রেকর্ড পাওয়া যায় নি</h3>
-          <p>আপনার সার্চ বা ফিল্টারের সাথে মিলে এমন কোনো কাস্টমার তথ্য নেই।</p>
+          <h3>No Records Found</h3>
+          <p>No customer records match your current search or filter criteria.</p>
         </div>
 
       </div>
@@ -2736,7 +3617,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     </div><!-- End of view-customer-ledger -->
 
     <!-- ==========================================================================
-         VIEW 2: CASH & BKASH REGISTER (ক্যাশ ও বিকাশ ক্যাশ খাতা)
+         VIEW 2: CASH & BKASH REGISTER
          ========================================================================== -->
     <div id="view-cash-register" style="display: none;">
 
@@ -2747,50 +3628,50 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <!-- Cash in Hand KPI -->
           <div class="kpi-card cash-fund">
             <div class="kpi-header">
-              <span class="kpi-title">নগদ ক্যাশ ফান্ড (Cash in Hand)</span>
+              <span class="kpi-title">Cash in Hand</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-money-bill-wave"></i></div>
             </div>
             <div class="kpi-value">৳ <span id="cash-net-total">0</span></div>
             <div class="kpi-meta" style="gap: 10px;">
-              <span style="color: var(--accent-green);"><i class="fa-solid fa-arrow-down"></i> মোট নগদ জমা: ৳<strong id="cash-in-total">0</strong></span>
+              <span style="color: var(--accent-green);"><i class="fa-solid fa-arrow-down"></i> Total Cash In: ৳<strong id="cash-in-total">0</strong></span>
             </div>
           </div>
 
           <!-- bKash Balance KPI -->
           <div class="kpi-card bkash-fund">
             <div class="kpi-header">
-              <span class="kpi-title">বিকাশ ব্যালেন্স (01834093932)</span>
+              <span class="kpi-title">bKash Balance (01834093932)</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-mobile-screen-button"></i></div>
             </div>
             <div class="kpi-value">৳ <span id="bkash-net-total">0</span></div>
             <div class="kpi-meta" style="gap: 10px;">
-              <span style="color: var(--accent-bkash);"><i class="fa-solid fa-arrow-down"></i> মোট বিকাশ জমা: ৳<strong id="bkash-in-total">0</strong></span>
+              <span style="color: var(--accent-bkash);"><i class="fa-solid fa-arrow-down"></i> Total bKash In: ৳<strong id="bkash-in-total">0</strong></span>
             </div>
           </div>
 
           <!-- Rocket Balance KPI -->
           <div class="kpi-card rocket-fund">
             <div class="kpi-header">
-              <span class="kpi-title">রকেট ব্যালেন্স (018927170930)</span>
+              <span class="kpi-title">Rocket Balance (018927170930)</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-bolt"></i></div>
             </div>
             <div class="kpi-value">৳ <span id="rocket-net-total">0</span></div>
             <div class="kpi-meta" style="gap: 10px;">
-              <span style="color: var(--accent-rocket);"><i class="fa-solid fa-arrow-down"></i> মোট রকেট জমা: ৳<strong id="rocket-in-total">0</strong></span>
+              <span style="color: var(--accent-rocket);"><i class="fa-solid fa-arrow-down"></i> Total Rocket In: ৳<strong id="rocket-in-total">0</strong></span>
             </div>
           </div>
 
           <!-- Total Combined Vault KPI -->
           <div class="kpi-card total-vault">
             <div class="kpi-header">
-              <span class="kpi-title">সর্বমোট চলতি তহবিল (Total Funds)</span>
+              <span class="kpi-title">Total Net Funds</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-vault"></i></div>
             </div>
             <div class="kpi-value">৳ <span id="grand-net-fund">0</span></div>
             <div class="kpi-meta" style="flex-wrap: wrap; gap: 8px;">
-              <span style="color: var(--accent-green);"><i class="fa-solid fa-circle-plus"></i> মোট জমা: ৳<strong id="grand-gross-in">0</strong></span>
-              <span style="color: var(--accent-red);"><i class="fa-solid fa-circle-minus"></i> মোট খরচ: ৳<strong id="grand-total-exp">0</strong></span>
-              <span>• আজকের জমা: ৳<strong id="today-cash-collection" style="color: var(--accent-green);">0</strong></span>
+              <span style="color: var(--accent-green);"><i class="fa-solid fa-circle-plus"></i> Total In: ৳<strong id="grand-gross-in">0</strong></span>
+              <span style="color: var(--accent-red);"><i class="fa-solid fa-circle-minus"></i> Total Expenses: ৳<strong id="grand-total-exp">0</strong></span>
+              <span>• Today Inflow: ৳<strong id="today-cash-collection" style="color: var(--accent-green);">0</strong></span>
             </div>
           </div>
 
@@ -2804,33 +3685,33 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <div class="toolbar-top-row">
             <div class="search-input-wrap">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="text" id="cash-search-input" class="search-input" placeholder="বিবরণ, উৎস, ট্রানজেকশন আইডি দিয়ে খুঁজুন..." oninput="filterCashbook()">
+              <input type="text" id="cash-search-input" class="search-input" placeholder="Search by description, source, or TrxID..." oninput="filterCashbook()">
             </div>
 
             <div class="toolbar-actions">
-              <button class="btn btn-outline btn-sm" onclick="exportCashbookCSV()" title="ক্যাশ ও বিকাশ খাতা এক্সেল ডাউনলোড">
+              <button class="btn btn-outline btn-sm" onclick="exportCashbookCSV()" title="Download Cash & bKash Excel / CSV">
                 <i class="fa-solid fa-file-excel" style="color: #10b981;"></i>
                 <span>Excel (CSV)</span>
               </button>
 
-              <button class="btn btn-outline btn-sm" onclick="window.print()" title="ক্যাশ খাতা প্রিন্ট করুন">
+              <button class="btn btn-outline btn-sm" onclick="window.print()" title="Print Cash Register">
                 <i class="fa-solid fa-print"></i>
-                <span>প্রিন্ট / PDF</span>
+                <span>Print / PDF</span>
               </button>
 
-              <button class="btn btn-success btn-sm" onclick="openCashModal('Cash', 'in')" title="ক্যাশ টাকা জমা এন্ট্রি">
+              <button class="btn btn-success btn-sm" onclick="openCashModal('Cash', 'in')" title="Record Cash Inflow">
                 <i class="fa-solid fa-money-bill-wave"></i>
-                <span>+ ক্যাশ জমা</span>
+                <span>+ Cash In</span>
               </button>
 
-              <button class="btn btn-primary btn-sm" onclick="openCashModal('bKash', 'in')" style="background: linear-gradient(135deg, #e2136e, #be0e5b); box-shadow: 0 4px 14px rgba(226, 19, 110, 0.4);" title="বিকাশ টাকা জমা এন্ট্রি">
+              <button class="btn btn-primary btn-sm" onclick="openCashModal('bKash', 'in')" style="background: linear-gradient(135deg, #e2136e, #be0e5b); box-shadow: 0 4px 14px rgba(226, 19, 110, 0.4);" title="Record bKash Inflow">
                 <i class="fa-solid fa-mobile-screen-button"></i>
-                <span>+ বিকাশ জমা</span>
+                <span>+ bKash In</span>
               </button>
 
-              <button class="btn btn-outline btn-sm" onclick="openCashModal('Total Fund', 'out')" style="border-color: rgba(239, 68, 68, 0.4); color: var(--accent-red);" title="সর্বমোট চলতি তহবিল থেকে খরচ এন্ট্রি">
+              <button class="btn btn-outline btn-sm" onclick="openCashModal('Total Fund', 'out')" style="border-color: rgba(239, 68, 68, 0.4); color: var(--accent-red);" title="Record Expense from Total Funds">
                 <i class="fa-solid fa-arrow-up-from-bracket"></i>
-                <span>- খরচ / ড্র</span>
+                <span>- Expense / Draw</span>
               </button>
             </div>
           </div>
@@ -2839,28 +3720,28 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <div class="filter-tabs-row">
             <div class="status-filter-pills">
               <button class="filter-pill active" onclick="setCashFilter('all', this)">
-                <i class="fa-solid fa-list-ul"></i> সব লেনদেন <span class="count-tag" id="cash-filter-count-all">0</span>
+                <i class="fa-solid fa-list-ul"></i> All Transactions <span class="count-tag" id="cash-filter-count-all">0</span>
               </button>
               <button class="filter-pill paid-pill" onclick="setCashFilter('in', this)">
-                <i class="fa-solid fa-circle-down" style="color: var(--accent-green);"></i> শুধু জমা (In) <span class="count-tag" id="cash-filter-count-in">0</span>
+                <i class="fa-solid fa-circle-down" style="color: var(--accent-green);"></i> Inflows Only <span class="count-tag" id="cash-filter-count-in">0</span>
               </button>
               <button class="filter-pill due-pill" onclick="setCashFilter('out', this)">
-                <i class="fa-solid fa-circle-up" style="color: var(--accent-red);"></i> শুধু খরচ (Out) <span class="count-tag" id="cash-filter-count-out">0</span>
+                <i class="fa-solid fa-circle-up" style="color: var(--accent-red);"></i> Expenses Only <span class="count-tag" id="cash-filter-count-out">0</span>
               </button>
               <button class="filter-pill" onclick="setCashFilter('Cash', this)" style="border-color: rgba(16, 185, 129, 0.4);">
-                <i class="fa-solid fa-money-bill-wave" style="color: var(--accent-green);"></i> নগদ ক্যাশ <span class="count-tag" id="cash-filter-count-cash">0</span>
+                <i class="fa-solid fa-money-bill-wave" style="color: var(--accent-green);"></i> Cash Only <span class="count-tag" id="cash-filter-count-cash">0</span>
               </button>
               <button class="filter-pill" onclick="setCashFilter('bKash', this)" style="border-color: rgba(226, 19, 110, 0.4);">
-                <i class="fa-solid fa-mobile-screen" style="color: var(--accent-bkash);"></i> বিকাশ <span class="count-tag" id="cash-filter-count-bkash">0</span>
+                <i class="fa-solid fa-mobile-screen" style="color: var(--accent-bkash);"></i> bKash Only <span class="count-tag" id="cash-filter-count-bkash">0</span>
               </button>
             </div>
 
             <div class="filter-dropdowns">
               <select id="cash-sort-select" class="select-input" onchange="filterCashbook()">
-                <option value="date-desc">তারিখ: নতুন আগে</option>
-                <option value="date-asc">তারিখ: পুরাতন আগে</option>
-                <option value="amount-desc">টাকার অংক: বেশি আগে</option>
-                <option value="amount-asc">টাকার অংক: কম আগে</option>
+                <option value="date-desc">Date: Newest First</option>
+                <option value="date-asc">Date: Oldest First</option>
+                <option value="amount-desc">Amount: Highest First</option>
+                <option value="amount-asc">Amount: Lowest First</option>
               </select>
             </div>
           </div>
@@ -2874,11 +3755,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <div class="table-header-meta">
             <div class="table-title">
               <i class="fa-solid fa-cash-register" style="color: var(--blue-glow);"></i>
-              <span>দৈনিক ক্যাশ ও বিকাশ খাতা (Daily Cash & bKash Register)</span>
+              <span>Daily Cash & bKash Register</span>
             </div>
             <div class="table-sub-hint">
               <i class="fa-solid fa-cloud" style="color: #10b981;"></i>
-              <span>ক্লাউড লাইভ সিঙ্ক: সকল ডিভাইসে রিয়েল-টাইমে আপডেট হবে</span>
+              <span>Cloud Live Sync: Updates in real time across authorized devices</span>
             </div>
           </div>
 
@@ -2887,14 +3768,14 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               <thead>
                 <tr>
                   <th style="width: 40px;" class="text-center">#</th>
-                  <th style="width: 120px;">তারিখ</th>
-                  <th style="width: 130px;">মাধ্যম</th>
-                  <th style="width: 110px;" class="text-center">ধরন</th>
-                  <th>বিবরণ / উৎস / কার থেকে</th>
-                  <th style="width: 130px;">রেফারেন্স / TrxID</th>
-                  <th style="width: 120px;" class="text-right">জমা (In BDT)</th>
-                  <th style="width: 120px;" class="text-right">খরচ (Out BDT)</th>
-                  <th style="width: 90px;" class="text-center">অ্যাকশন</th>
+                  <th style="width: 120px;">Date</th>
+                  <th style="width: 130px;">Account</th>
+                  <th style="width: 110px;" class="text-center">Type</th>
+                  <th>Source / Description</th>
+                  <th style="width: 130px;">Reference / TrxID</th>
+                  <th style="width: 120px;" class="text-right">Inflow (BDT)</th>
+                  <th style="width: 120px;" class="text-right">Outflow (BDT)</th>
+                  <th style="width: 90px;" class="text-center">Actions</th>
                 </tr>
               </thead>
               <tbody id="cashbook-table-body">
@@ -2905,8 +3786,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
           <div id="cashbook-empty-placeholder" class="empty-state" style="display: none;">
             <i class="fa-solid fa-wallet"></i>
-            <h3>কোনো ক্যাশ বা বিকাশ হিসাব নেই</h3>
-            <p>নতুন ক্যাশ বা বিকাশ এন্ট্রি দিতে উপরে "+ ক্যাশ জমা" বা "+ বিকাশ জমা" বাটনে ক্লিক করুন।</p>
+            <h3>No Cash or bKash Entries Yet</h3>
+            <p>Click "+ Cash In" or "+ bKash In" above to record a new transaction.</p>
           </div>
 
         </div>
@@ -2915,7 +3796,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     </div><!-- End of view-cash-register -->
 
     <!-- ==========================================================================
-         VIEW 3: EXPENSE TRACKER (দৈনিক ব্যবসা খরচ খাতা)
+         VIEW 3: EXPENSE TRACKER
          ========================================================================== -->
     <div id="view-expense-tracker" style="display: none;">
 
@@ -2926,52 +3807,52 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <!-- Total Expense KPI -->
           <div class="kpi-card exp-total">
             <div class="kpi-header">
-              <span class="kpi-title">সর্বমোট খরচ (Total Expenses)</span>
+              <span class="kpi-title">Total Expenses</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-receipt"></i></div>
             </div>
             <div class="kpi-value" style="color: var(--accent-red);">৳ <span id="exp-total-amount">0</span></div>
             <div class="kpi-meta">
               <i class="fa-solid fa-chart-line" style="color: var(--accent-red);"></i>
-              <span>মোট খরচ ভাউচার: <strong id="exp-total-count" style="color: var(--text-strong);">0</strong> টি</span>
+              <span>Total Entries: <strong id="exp-total-count" style="color: var(--text-strong);">0</strong></span>
             </div>
           </div>
 
           <!-- This Month Expense KPI -->
           <div class="kpi-card exp-month">
             <div class="kpi-header">
-              <span class="kpi-title">চলতি মাসের খরচ (This Month)</span>
+              <span class="kpi-title">This Month Expenses</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-calendar-days"></i></div>
             </div>
             <div class="kpi-value" style="color: var(--accent-amber);">৳ <span id="exp-month-amount">0</span></div>
             <div class="kpi-meta">
               <i class="fa-regular fa-calendar-check" style="color: var(--accent-amber);"></i>
-              <span>বর্তমান চলতি মাসের মোট ব্যয়</span>
+              <span>All expenses recorded this month</span>
             </div>
           </div>
 
           <!-- Today Expense KPI -->
           <div class="kpi-card exp-today">
             <div class="kpi-header">
-              <span class="kpi-title">আজকের মোট খরচ (Today)</span>
+              <span class="kpi-title">Today's Expenses</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-fire"></i></div>
             </div>
             <div class="kpi-value" style="color: var(--accent-rose);">৳ <span id="exp-today-amount">0</span></div>
             <div class="kpi-meta">
               <i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-rose);"></i>
-              <span>আজকের দিনে ব্যয়িত টাকা</span>
+              <span>Total spent today</span>
             </div>
           </div>
 
           <!-- Top Category KPI -->
           <div class="kpi-card exp-top">
             <div class="kpi-header">
-              <span class="kpi-title">শীর্ষ খরচের খাত (Top Category)</span>
+              <span class="kpi-title">Top Expense Category</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-chart-pie"></i></div>
             </div>
-            <div class="kpi-value" style="font-size: 1.35rem; color: var(--accent-purple); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="exp-top-category">নেই</div>
+            <div class="kpi-value" style="font-size: 1.35rem; color: var(--accent-purple); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="exp-top-category">None</div>
             <div class="kpi-meta">
               <i class="fa-solid fa-tag" style="color: var(--accent-purple);"></i>
-              <span>ব্যয়: ৳ <strong id="exp-top-category-amount" style="color: var(--text-strong);">0</strong></span>
+              <span>Spent: ৳ <strong id="exp-top-category-amount" style="color: var(--text-strong);">0</strong></span>
             </div>
           </div>
 
@@ -2985,23 +3866,23 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <div class="toolbar-top-row">
             <div class="search-input-wrap">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="text" id="exp-search-input" class="search-input" placeholder="খরচের বিবরণ, খাত বা ভাউচার নং দিয়ে খুঁজুন..." oninput="filterExpenses()">
+              <input type="text" id="exp-search-input" class="search-input" placeholder="Search by expense details, category, or voucher..." oninput="filterExpenses()">
             </div>
 
             <div class="toolbar-actions">
-              <button class="btn btn-outline btn-sm" onclick="exportExpenseCSV()" title="খরচ খাতা এক্সেল ডাউনলোড">
+              <button class="btn btn-outline btn-sm" onclick="exportExpenseCSV()" title="Download Expense CSV">
                 <i class="fa-solid fa-file-excel" style="color: #10b981;"></i>
                 <span>Excel (CSV)</span>
               </button>
 
-              <button class="btn btn-outline btn-sm" onclick="window.print()" title="খরচ খাতা প্রিন্ট করুন">
+              <button class="btn btn-outline btn-sm" onclick="window.print()" title="Print Expense Ledger">
                 <i class="fa-solid fa-print"></i>
-                <span>প্রিন্ট / PDF</span>
+                <span>Print / PDF</span>
               </button>
 
-              <button class="btn btn-sm" onclick="openExpenseModal()" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: #ffffff; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);" title="নতুন খরচ যোগ করুন">
+              <button class="btn btn-sm" onclick="openExpenseModal()" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: #ffffff; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);" title="Add New Expense">
                 <i class="fa-solid fa-plus"></i>
-                <span>+ নতুন খরচ যোগ করুন</span>
+                <span>+ Add Expense</span>
               </button>
             </div>
           </div>
@@ -3010,34 +3891,34 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <div class="filter-tabs-row">
             <div class="status-filter-pills">
               <button class="filter-pill active" onclick="setExpenseFilter('all', this)">
-                <i class="fa-solid fa-list-ul"></i> সকল খরচ <span class="count-tag" id="exp-filter-count-all">0</span>
+                <i class="fa-solid fa-list-ul"></i> All Expenses <span class="count-tag" id="exp-filter-count-all">0</span>
               </button>
-              <button class="filter-pill" onclick="setExpenseFilter('প্যাকেজিং', this)" style="border-color: rgba(59, 130, 246, 0.4);">
-                <i class="fa-solid fa-box"></i> প্যাকেজিং
+              <button class="filter-pill" onclick="setExpenseFilter('Packaging', this)" style="border-color: rgba(59, 130, 246, 0.4);">
+                <i class="fa-solid fa-box"></i> Packaging
               </button>
-              <button class="filter-pill" onclick="setExpenseFilter('ডেলিভারি', this)" style="border-color: rgba(16, 185, 129, 0.4);">
-                <i class="fa-solid fa-truck-fast"></i> ডেলিভারি
+              <button class="filter-pill" onclick="setExpenseFilter('Delivery', this)" style="border-color: rgba(16, 185, 129, 0.4);">
+                <i class="fa-solid fa-truck-fast"></i> Delivery
               </button>
-              <button class="filter-pill" onclick="setExpenseFilter('মাল', this)" style="border-color: rgba(245, 158, 11, 0.4);">
-                <i class="fa-solid fa-bag-shopping"></i> মাল ক্রয়
+              <button class="filter-pill" onclick="setExpenseFilter('Stock', this)" style="border-color: rgba(245, 158, 11, 0.4);">
+                <i class="fa-solid fa-bag-shopping"></i> Stock / Fabric
               </button>
-              <button class="filter-pill" onclick="setExpenseFilter('বুস্টিং', this)" style="border-color: rgba(226, 19, 110, 0.4);">
-                <i class="fa-solid fa-bullhorn"></i> বুস্টিং / বিজ্ঞাপন
+              <button class="filter-pill" onclick="setExpenseFilter('Boosting', this)" style="border-color: rgba(226, 19, 110, 0.4);">
+                <i class="fa-solid fa-bullhorn"></i> Boosting / Ads
               </button>
               <button class="filter-pill" onclick="setExpenseFilter('Cash', this)">
-                <i class="fa-solid fa-money-bill-wave" style="color: var(--accent-green);"></i> ক্যাশ থেকে
+                <i class="fa-solid fa-money-bill-wave" style="color: var(--accent-green);"></i> Paid via Cash
               </button>
               <button class="filter-pill" onclick="setExpenseFilter('bKash', this)">
-                <i class="fa-solid fa-mobile-screen" style="color: var(--accent-bkash);"></i> বিকাশ থেকে
+                <i class="fa-solid fa-mobile-screen" style="color: var(--accent-bkash);"></i> Paid via bKash
               </button>
             </div>
 
             <div class="filter-dropdowns">
               <select id="exp-sort-select" class="select-input" onchange="filterExpenses()">
-                <option value="date-desc">তারিখ: নতুন আগে</option>
-                <option value="date-asc">তারিখ: পুরাতন আগে</option>
-                <option value="amount-desc">খরচের অংক: বেশি আগে</option>
-                <option value="amount-asc">খরচের অংক: কম আগে</option>
+                <option value="date-desc">Date: Newest First</option>
+                <option value="date-asc">Date: Oldest First</option>
+                <option value="amount-desc">Amount: Highest First</option>
+                <option value="amount-asc">Amount: Lowest First</option>
               </select>
             </div>
           </div>
@@ -3051,11 +3932,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <div class="table-header-meta">
             <div class="table-title">
               <i class="fa-solid fa-file-invoice-dollar" style="color: var(--accent-red);"></i>
-              <span>অফসাইড এক্সপোর্টস - দৈনিক ব্যবসা খরচ খাতা (Expense Ledger)</span>
+              <span>Offside Exports — Business Expense Ledger</span>
             </div>
             <div class="table-sub-hint">
               <i class="fa-solid fa-shield-check" style="color: #10b981;"></i>
-              <span>ক্লাউড লাইভ সিঙ্ক: সকল খরচের হিসাব সুরক্ষিতভাবে সংরক্ষিত</span>
+              <span>Cloud Live Sync: All business expenses securely tracked</span>
             </div>
           </div>
 
@@ -3064,13 +3945,13 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               <thead>
                 <tr>
                   <th style="width: 40px;" class="text-center">#</th>
-                  <th style="width: 120px;">তারিখ</th>
-                  <th style="width: 170px;">খরচের খাত</th>
-                  <th>খরচের বিবরণ (কী বাবদ খরচ)</th>
-                  <th style="width: 130px;">পরিশোধ মাধ্যম</th>
-                  <th style="width: 130px;">ভাউচার / মেমো</th>
-                  <th style="width: 130px;" class="text-right">পরিমাণ (BDT)</th>
-                  <th style="width: 90px;" class="text-center">অ্যাকশন</th>
+                  <th style="width: 120px;">Date</th>
+                  <th style="width: 170px;">Category</th>
+                  <th>Expense Description</th>
+                  <th style="width: 130px;">Paid From</th>
+                  <th style="width: 130px;">Voucher / Memo</th>
+                  <th style="width: 130px;" class="text-right">Amount (BDT)</th>
+                  <th style="width: 90px;" class="text-center">Actions</th>
                 </tr>
               </thead>
               <tbody id="expense-table-body">
@@ -3081,8 +3962,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
           <div id="expense-empty-placeholder" class="empty-state" style="display: none;">
             <i class="fa-solid fa-receipt"></i>
-            <h3>কোনো খরচের হিসাব পাওয়া যায়নি</h3>
-            <p>নতুন খরচের এন্ট্রি দিতে উপরে "+ নতুন খরচ যোগ করুন" বাটনে ক্লিক করুন।</p>
+            <h3>No Expenses Recorded</h3>
+            <p>Click "+ Add Expense" above to log a new business expense.</p>
           </div>
 
         </div>
@@ -3091,7 +3972,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     </div><!-- End of view-expense-tracker -->
 
     <!-- ==========================================================================
-         VIEW 4: PARTNER FUND (৪ পার্টনারের শুক্রবারের জমা ও খরচ তহবিল)
+         VIEW 4: 4 PARTNERS FRIDAY FUND
          ========================================================================== -->
     <div id="view-partner-fund" style="display: none;">
 
@@ -3102,52 +3983,52 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <!-- Total Fund Collected -->
           <div class="kpi-card partner-dep">
             <div class="kpi-header">
-              <span class="kpi-title">মোট জমা তহবিল (Total Deposits)</span>
+              <span class="kpi-title">Total Deposits</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-piggy-bank"></i></div>
             </div>
             <div class="kpi-value" style="color: var(--accent-purple);">৳ <span id="partner-kpi-total-deposit">0</span></div>
             <div class="kpi-meta">
               <i class="fa-solid fa-coins" style="color: var(--accent-purple);"></i>
-              <span>প্রতি শুক্রবার ২৫০৳ করে কিস্তি</span>
+              <span>৳250 weekly Friday contribution per partner</span>
             </div>
           </div>
 
           <!-- Total Spent from Fund -->
           <div class="kpi-card partner-spent">
             <div class="kpi-header">
-              <span class="kpi-title">ফান্ড থেকে মোট খরচ (Total Spent)</span>
+              <span class="kpi-title">Total Fund Spent</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-money-bill-transfer"></i></div>
             </div>
             <div class="kpi-value" style="color: var(--accent-red);">৳ <span id="partner-kpi-total-spent">0</span></div>
             <div class="kpi-meta">
               <i class="fa-solid fa-arrow-trend-down" style="color: var(--accent-red);"></i>
-              <span>পার্টনার ফান্ড থেকে ব্যয়িত টাকা</span>
+              <span>Expenses paid out from partner fund</span>
             </div>
           </div>
 
           <!-- Available Net Fund Balance -->
           <div class="kpi-card partner-bal">
             <div class="kpi-header">
-              <span class="kpi-title">বর্তমান ফান্ড ব্যালেন্স (Net Balance)</span>
+              <span class="kpi-title">Net Fund Balance</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-vault"></i></div>
             </div>
             <div class="kpi-value" style="color: var(--accent-green);">৳ <span id="partner-kpi-net-balance">0</span></div>
             <div class="kpi-meta">
               <i class="fa-solid fa-shield-halved" style="color: var(--accent-green);"></i>
-              <span>মোট জমা - মোট খরচ = অবশিষ্ট ফান্ড</span>
+              <span>Total Deposits - Total Spent = Available Fund</span>
             </div>
           </div>
 
           <!-- Friday Collection Status -->
           <div class="kpi-card partner-status">
             <div class="kpi-header">
-              <span class="kpi-title">এই সপ্তাহের স্থিতি (Friday Status)</span>
+              <span class="kpi-title">This Week's Friday Status</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-calendar-check"></i></div>
             </div>
-            <div class="kpi-value"><span id="partner-kpi-friday-status">0/4</span> <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">জন দিয়েছেন</span></div>
+            <div class="kpi-value"><span id="partner-kpi-friday-status">0/4</span> <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">Paid</span></div>
             <div class="kpi-meta">
               <i class="fa-regular fa-clock" style="color: var(--accent-blue);"></i>
-              <span id="partner-kpi-friday-date">বর্তমান সপ্তাহ</span>
+              <span id="partner-kpi-friday-date">Current Week</span>
             </div>
           </div>
 
@@ -3168,11 +4049,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 <div style="flex: 1; min-width: 0;">
                   <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 4px;">
                     <div>
-                      <div class="partner-name">Ifty (ইফতি)</div>
+                      <div class="partner-name">Ifty</div>
                       <div class="partner-role">Co-Founder / Partner</div>
                     </div>
-                    <div id="partner-phone-display-ifty" class="partner-phone-chip" onclick="openPartnerPhonesModal()" title="নাম্বার সেট / পরিবর্তন করুন">
-                      <i class="fa-brands fa-whatsapp"></i> <span id="partner-phone-val-ifty">+ নাম্বার দিন</span>
+                    <div id="partner-phone-display-ifty" class="partner-phone-chip" onclick="openPartnerPhonesModal()" title="Set or update WhatsApp number">
+                      <i class="fa-brands fa-whatsapp"></i> <span id="partner-phone-val-ifty">+ Add Number</span>
                     </div>
                   </div>
                 </div>
@@ -3180,20 +4061,20 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
               <!-- Friday Status Indicator -->
               <div id="partner-friday-badge-ifty" class="partner-friday-status-pill due">
-                <i class="fa-solid fa-clock"></i> <span>চলতি শুক্রবার: ২৫০৳ বাকি</span>
+                <i class="fa-solid fa-clock"></i> <span>This Friday: ৳250 Due</span>
               </div>
 
               <div class="partner-stats">
                 <div class="partner-stat-val" id="partner-stat-ifty-total">৳ 0</div>
-                <div class="partner-stat-sub">মোট জমা দিয়েছেন | শেষ জমা: <strong id="partner-stat-ifty-last">-</strong></div>
+                <div class="partner-stat-sub">Total Contributed | Last Paid: <strong id="partner-stat-ifty-last">-</strong></div>
               </div>
             </div>
             <div class="partner-card-actions">
               <button class="btn btn-outline btn-sm" onclick="openQuickPartnerDeposit('Ifty')" style="flex: 1; border-color: rgba(59, 130, 246, 0.4); color: var(--accent-blue);">
-                <i class="fa-solid fa-plus"></i> ২৫০৳ জমা
+                <i class="fa-solid fa-plus"></i> ৳250 Deposit
               </button>
-              <button class="btn-whatsapp-remind" id="partner-wa-btn-ifty" onclick="sendPartnerWhatsAppReminder('Ifty')" title="বৃহস্পতিবার WhatsApp রিমাইন্ডার পাঠান">
-                <i class="fa-brands fa-whatsapp"></i> রিমাইন্ডার
+              <button class="btn-whatsapp-remind" id="partner-wa-btn-ifty" onclick="sendPartnerWhatsAppReminder('Ifty')" title="Send Thursday WhatsApp Reminder">
+                <i class="fa-brands fa-whatsapp"></i> Remind
               </button>
             </div>
           </div>
@@ -3208,11 +4089,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 <div style="flex: 1; min-width: 0;">
                   <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 4px;">
                     <div>
-                      <div class="partner-name">Ratul (রাতুল)</div>
+                      <div class="partner-name">Ratul</div>
                       <div class="partner-role">Co-Founder / Partner</div>
                     </div>
-                    <div id="partner-phone-display-ratul" class="partner-phone-chip" onclick="openPartnerPhonesModal()" title="নাম্বার সেট / পরিবর্তন করুন">
-                      <i class="fa-brands fa-whatsapp"></i> <span id="partner-phone-val-ratul">+ নাম্বার দিন</span>
+                    <div id="partner-phone-display-ratul" class="partner-phone-chip" onclick="openPartnerPhonesModal()" title="Set or update WhatsApp number">
+                      <i class="fa-brands fa-whatsapp"></i> <span id="partner-phone-val-ratul">+ Add Number</span>
                     </div>
                   </div>
                 </div>
@@ -3220,20 +4101,20 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
               <!-- Friday Status Indicator -->
               <div id="partner-friday-badge-ratul" class="partner-friday-status-pill due">
-                <i class="fa-solid fa-clock"></i> <span>চলতি শুক্রবার: ২৫০৳ বাকি</span>
+                <i class="fa-solid fa-clock"></i> <span>This Friday: ৳250 Due</span>
               </div>
 
               <div class="partner-stats">
                 <div class="partner-stat-val" id="partner-stat-ratul-total">৳ 0</div>
-                <div class="partner-stat-sub">মোট জমা দিয়েছেন | শেষ জমা: <strong id="partner-stat-ratul-last">-</strong></div>
+                <div class="partner-stat-sub">Total Contributed | Last Paid: <strong id="partner-stat-ratul-last">-</strong></div>
               </div>
             </div>
             <div class="partner-card-actions">
               <button class="btn btn-outline btn-sm" onclick="openQuickPartnerDeposit('Ratul')" style="flex: 1; border-color: rgba(16, 185, 129, 0.4); color: var(--accent-green);">
-                <i class="fa-solid fa-plus"></i> ২৫০৳ জমা
+                <i class="fa-solid fa-plus"></i> ৳250 Deposit
               </button>
-              <button class="btn-whatsapp-remind" id="partner-wa-btn-ratul" onclick="sendPartnerWhatsAppReminder('Ratul')" title="বৃহস্পতিবার WhatsApp রিমাইন্ডার পাঠান">
-                <i class="fa-brands fa-whatsapp"></i> রিমাইন্ডার
+              <button class="btn-whatsapp-remind" id="partner-wa-btn-ratul" onclick="sendPartnerWhatsAppReminder('Ratul')" title="Send Thursday WhatsApp Reminder">
+                <i class="fa-brands fa-whatsapp"></i> Remind
               </button>
             </div>
           </div>
@@ -3248,11 +4129,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 <div style="flex: 1; min-width: 0;">
                   <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 4px;">
                     <div>
-                      <div class="partner-name">Hasib (হাসিব)</div>
+                      <div class="partner-name">Hasib</div>
                       <div class="partner-role">Co-Founder / Partner</div>
                     </div>
-                    <div id="partner-phone-display-hasib" class="partner-phone-chip" onclick="openPartnerPhonesModal()" title="নাম্বার সেট / পরিবর্তন করুন">
-                      <i class="fa-brands fa-whatsapp"></i> <span id="partner-phone-val-hasib">+ নাম্বার দিন</span>
+                    <div id="partner-phone-display-hasib" class="partner-phone-chip" onclick="openPartnerPhonesModal()" title="Set or update WhatsApp number">
+                      <i class="fa-brands fa-whatsapp"></i> <span id="partner-phone-val-hasib">+ Add Number</span>
                     </div>
                   </div>
                 </div>
@@ -3260,20 +4141,20 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
               <!-- Friday Status Indicator -->
               <div id="partner-friday-badge-hasib" class="partner-friday-status-pill due">
-                <i class="fa-solid fa-clock"></i> <span>চলতি শুক্রবার: ২৫০৳ বাকি</span>
+                <i class="fa-solid fa-clock"></i> <span>This Friday: ৳250 Due</span>
               </div>
 
               <div class="partner-stats">
                 <div class="partner-stat-val" id="partner-stat-hasib-total">৳ 0</div>
-                <div class="partner-stat-sub">মোট জমা দিয়েছেন | শেষ জমা: <strong id="partner-stat-hasib-last">-</strong></div>
+                <div class="partner-stat-sub">Total Contributed | Last Paid: <strong id="partner-stat-hasib-last">-</strong></div>
               </div>
             </div>
             <div class="partner-card-actions">
               <button class="btn btn-outline btn-sm" onclick="openQuickPartnerDeposit('Hasib')" style="flex: 1; border-color: rgba(245, 158, 11, 0.4); color: var(--accent-amber);">
-                <i class="fa-solid fa-plus"></i> ২৫০৳ জমা
+                <i class="fa-solid fa-plus"></i> ৳250 Deposit
               </button>
-              <button class="btn-whatsapp-remind" id="partner-wa-btn-hasib" onclick="sendPartnerWhatsAppReminder('Hasib')" title="বৃহস্পতিবার WhatsApp রিমাইন্ডার পাঠান">
-                <i class="fa-brands fa-whatsapp"></i> রিমাইন্ডার
+              <button class="btn-whatsapp-remind" id="partner-wa-btn-hasib" onclick="sendPartnerWhatsAppReminder('Hasib')" title="Send Thursday WhatsApp Reminder">
+                <i class="fa-brands fa-whatsapp"></i> Remind
               </button>
             </div>
           </div>
@@ -3288,11 +4169,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 <div style="flex: 1; min-width: 0;">
                   <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 4px;">
                     <div>
-                      <div class="partner-name">Tanjir (তানজির)</div>
+                      <div class="partner-name">Tanjir</div>
                       <div class="partner-role">Co-Founder / Partner</div>
                     </div>
-                    <div id="partner-phone-display-tanjir" class="partner-phone-chip" onclick="openPartnerPhonesModal()" title="নাম্বার সেট / পরিবর্তন করুন">
-                      <i class="fa-brands fa-whatsapp"></i> <span id="partner-phone-val-tanjir">+ নাম্বার দিন</span>
+                    <div id="partner-phone-display-tanjir" class="partner-phone-chip" onclick="openPartnerPhonesModal()" title="Set or update WhatsApp number">
+                      <i class="fa-brands fa-whatsapp"></i> <span id="partner-phone-val-tanjir">+ Add Number</span>
                     </div>
                   </div>
                 </div>
@@ -3300,20 +4181,20 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
               <!-- Friday Status Indicator -->
               <div id="partner-friday-badge-tanjir" class="partner-friday-status-pill due">
-                <i class="fa-solid fa-clock"></i> <span>চলতি শুক্রবার: ২৫০৳ বাকি</span>
+                <i class="fa-solid fa-clock"></i> <span>This Friday: ৳250 Due</span>
               </div>
 
               <div class="partner-stats">
                 <div class="partner-stat-val" id="partner-stat-tanjir-total">৳ 0</div>
-                <div class="partner-stat-sub">মোট জমা দিয়েছেন | শেষ জমা: <strong id="partner-stat-tanjir-last">-</strong></div>
+                <div class="partner-stat-sub">Total Contributed | Last Paid: <strong id="partner-stat-tanjir-last">-</strong></div>
               </div>
             </div>
             <div class="partner-card-actions">
               <button class="btn btn-outline btn-sm" onclick="openQuickPartnerDeposit('Tanjir')" style="flex: 1; border-color: rgba(226, 19, 110, 0.4); color: var(--accent-bkash);">
-                <i class="fa-solid fa-plus"></i> ২৫০৳ জমা
+                <i class="fa-solid fa-plus"></i> ৳250 Deposit
               </button>
-              <button class="btn-whatsapp-remind" id="partner-wa-btn-tanjir" onclick="sendPartnerWhatsAppReminder('Tanjir')" title="বৃহস্পতিবার WhatsApp রিমাইন্ডার পাঠান">
-                <i class="fa-brands fa-whatsapp"></i> রিমাইন্ডার
+              <button class="btn-whatsapp-remind" id="partner-wa-btn-tanjir" onclick="sendPartnerWhatsAppReminder('Tanjir')" title="Send Thursday WhatsApp Reminder">
+                <i class="fa-brands fa-whatsapp"></i> Remind
               </button>
             </div>
           </div>
@@ -3328,38 +4209,38 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <div class="toolbar-top-row">
             <div class="search-input-wrap">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="text" id="partner-search-input" class="search-input" placeholder="পার্টনারের নাম, বিবরণ, TrxID দিয়ে খুঁজুন..." oninput="filterPartnerFund()">
+              <input type="text" id="partner-search-input" class="search-input" placeholder="Search by partner name, notes, or TrxID..." oninput="filterPartnerFund()">
             </div>
 
             <div class="toolbar-actions">
-              <button class="btn btn-outline btn-sm" onclick="openPartnerPhonesModal()" title="পার্টনারদের WhatsApp নাম্বার সেট করুন">
+              <button class="btn btn-outline btn-sm" onclick="openPartnerPhonesModal()" title="Configure Partners WhatsApp Numbers">
                 <i class="fa-brands fa-whatsapp" style="color: #25D366;"></i>
-                <span>WhatsApp নাম্বার</span>
+                <span>WhatsApp Numbers</span>
               </button>
 
-              <button class="btn btn-sm btn-whatsapp-remind" onclick="sendAllDueWhatsAppReminders()" title="যাদের চলতি শুক্রবারের ২৫০৳ বাকি তাদের সবাইকে রিমাইন্ডার পাঠান">
+              <button class="btn btn-sm btn-whatsapp-remind" onclick="sendAllDueWhatsAppReminders()" title="Send Thursday WhatsApp reminders to partners with pending Friday dues">
                 <i class="fa-solid fa-paper-plane"></i>
-                <span>বাকিদের রিমাইন্ডার</span>
+                <span>Remind Unpaid</span>
               </button>
 
-              <button class="btn btn-outline btn-sm" onclick="exportPartnerFundCSV()" title="তহবিল খাতা এক্সেল ডাউনলোড">
+              <button class="btn btn-outline btn-sm" onclick="exportPartnerFundCSV()" title="Download Partners Fund CSV">
                 <i class="fa-solid fa-file-excel" style="color: #10b981;"></i>
                 <span>Excel (CSV)</span>
               </button>
 
-              <button class="btn btn-outline btn-sm" onclick="window.print()" title="তহবিল হিসাব প্রিন্ট করুন">
+              <button class="btn btn-outline btn-sm" onclick="window.print()" title="Print Partners Fund Ledger">
                 <i class="fa-solid fa-print"></i>
-                <span>প্রিন্ট / PDF</span>
+                <span>Print / PDF</span>
               </button>
 
-              <button class="btn btn-sm" onclick="openPartnerModal('deposit')" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #ffffff; box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);" title="শুক্রবারের ২৫০৳ জমা এন্ট্রি">
+              <button class="btn btn-sm" onclick="openPartnerModal('deposit')" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #ffffff; box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);" title="Record Friday ৳250 Deposit">
                 <i class="fa-solid fa-circle-down"></i>
-                <span>+ শুক্রবারের জমা এন্ট্রি</span>
+                <span>+ Friday Deposit</span>
               </button>
 
-              <button class="btn btn-outline btn-sm" onclick="openPartnerModal('expense')" style="border-color: rgba(239, 68, 68, 0.5); color: var(--accent-red);" title="পার্টনার ফান্ড থেকে খরচ">
+              <button class="btn btn-outline btn-sm" onclick="openPartnerModal('expense')" style="border-color: rgba(239, 68, 68, 0.5); color: var(--accent-red);" title="Record Partner Fund Expense">
                 <i class="fa-solid fa-circle-up"></i>
-                <span>- ফান্ড থেকে খরচ</span>
+                <span>- Fund Expense</span>
               </button>
             </div>
           </div>
@@ -3368,34 +4249,34 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <div class="filter-tabs-row">
             <div class="status-filter-pills">
               <button class="filter-pill active" onclick="setPartnerFilter('all', this)">
-                <i class="fa-solid fa-list-ul"></i> সকল লেনদেন <span class="count-tag" id="partner-filter-count-all">0</span>
+                <i class="fa-solid fa-list-ul"></i> All Entries <span class="count-tag" id="partner-filter-count-all">0</span>
               </button>
               <button class="filter-pill" onclick="setPartnerFilter('Ifty', this)" style="border-color: rgba(59, 130, 246, 0.4);">
-                <i class="fa-solid fa-user-tie" style="color: var(--accent-blue);"></i> Ifte (ইফতি)
+                <i class="fa-solid fa-user-tie" style="color: var(--accent-blue);"></i> Ifty
               </button>
               <button class="filter-pill" onclick="setPartnerFilter('Ratul', this)" style="border-color: rgba(16, 185, 129, 0.4);">
-                <i class="fa-solid fa-user-astronaut" style="color: var(--accent-green);"></i> Ratul (রাতুল)
+                <i class="fa-solid fa-user-astronaut" style="color: var(--accent-green);"></i> Ratul
               </button>
               <button class="filter-pill" onclick="setPartnerFilter('Hasib', this)" style="border-color: rgba(245, 158, 11, 0.4);">
-                <i class="fa-solid fa-user-ninja" style="color: var(--accent-amber);"></i> Hasib (হাসিব)
+                <i class="fa-solid fa-user-ninja" style="color: var(--accent-amber);"></i> Hasib
               </button>
               <button class="filter-pill" onclick="setPartnerFilter('Tanjir', this)" style="border-color: rgba(226, 19, 110, 0.4);">
-                <i class="fa-solid fa-user-gear" style="color: var(--accent-bkash);"></i> Tanjir (তানজির)
+                <i class="fa-solid fa-user-gear" style="color: var(--accent-bkash);"></i> Tanjir
               </button>
               <button class="filter-pill paid-pill" onclick="setPartnerFilter('deposit', this)">
-                <i class="fa-solid fa-circle-down"></i> শুধু জমা
+                <i class="fa-solid fa-circle-down"></i> Deposits Only
               </button>
               <button class="filter-pill due-pill" onclick="setPartnerFilter('expense', this)">
-                <i class="fa-solid fa-circle-up"></i> শুধু খরচ
+                <i class="fa-solid fa-circle-up"></i> Expenses Only
               </button>
             </div>
 
             <div class="filter-dropdowns">
               <select id="partner-sort-select" class="select-input" onchange="filterPartnerFund()">
-                <option value="date-desc">তারিখ: নতুন আগে</option>
-                <option value="date-asc">তারিখ: পুরাতন আগে</option>
-                <option value="amount-desc">টাকা: বেশি আগে</option>
-                <option value="amount-asc">টাকা: কম আগে</option>
+                <option value="date-desc">Date: Newest First</option>
+                <option value="date-asc">Date: Oldest First</option>
+                <option value="amount-desc">Amount: Highest First</option>
+                <option value="amount-asc">Amount: Lowest First</option>
               </select>
             </div>
           </div>
@@ -3409,11 +4290,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <div class="table-header-meta">
             <div class="table-title">
               <i class="fa-solid fa-handshake-angle" style="color: var(--accent-purple);"></i>
-              <span>৪ পার্টনারের শুক্রবারের জমা ও খরচ খাতা (4 Partners Fund Ledger)</span>
+              <span>4 Partners Friday Fund Ledger</span>
             </div>
             <div class="table-sub-hint">
               <i class="fa-solid fa-cloud" style="color: #10b981;"></i>
-              <span>ক্লাউড লাইভ সিঙ্ক: চারজনই নিজ নিজ ফোন থেকে লাইভ দেখতে পারবেন</span>
+              <span>Cloud Live Sync: All 4 partners see updates in real time</span>
             </div>
           </div>
 
@@ -3422,14 +4303,14 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               <thead>
                 <tr>
                   <th style="width: 40px;" class="text-center">#</th>
-                  <th style="width: 120px;">তারিখ</th>
-                  <th style="width: 150px;">পার্টনার / খাত</th>
-                  <th style="width: 120px;" class="text-center">ধরন</th>
-                  <th style="width: 130px;">মাধ্যম</th>
-                  <th>বিবরণ / নোটস</th>
-                  <th style="width: 120px;" class="text-right">জমা (In BDT)</th>
-                  <th style="width: 120px;" class="text-right">খরচ (Out BDT)</th>
-                  <th style="width: 90px;" class="text-center">অ্যাকশন</th>
+                  <th style="width: 120px;">Date</th>
+                  <th style="width: 150px;">Partner / Fund</th>
+                  <th style="width: 120px;" class="text-center">Type</th>
+                  <th style="width: 130px;">Account</th>
+                  <th>Description / Notes</th>
+                  <th style="width: 120px;" class="text-right">Inflow (BDT)</th>
+                  <th style="width: 120px;" class="text-right">Outflow (BDT)</th>
+                  <th style="width: 90px;" class="text-center">Actions</th>
                 </tr>
               </thead>
               <tbody id="partner-table-body">
@@ -3440,8 +4321,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
           <div id="partner-empty-placeholder" class="empty-state" style="display: none;">
             <i class="fa-solid fa-handshake"></i>
-            <h3>কোনো পার্টনার তহবিলের হিসাব নেই</h3>
-            <p>নতুন জমা দিতে উপরে "+ শুক্রবারের জমা এন্ট্রি" বাটনে ক্লিক করুন।</p>
+            <h3>No Partner Fund Entries Yet</h3>
+            <p>Click "+ Friday Deposit" above to log a weekly contribution.</p>
           </div>
 
         </div>
@@ -3451,7 +4332,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
 
     <!-- ==========================================================================
-         VIEW 5: OFFSIDE EXPORTS INVOICE GENERATOR (অর্ডার ইনভয়েস জেনারেটর)
+         VIEW 5: OFFSIDE EXPORTS INVOICE STUDIO
          ========================================================================== -->
     <div id="view-invoice-generator" style="display: none;">
 
@@ -3459,18 +4340,18 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       <div class="inv-studio-topbar">
         <div class="inv-studio-title">
           <i class="fa-solid fa-file-invoice-dollar"></i>
-          <span>OFFSIDE EXPORTS — অর্ডার ইনভয়েস জেনারেটর (Invoice Studio)</span>
+          <span>OFFSIDE EXPORTS — Order Invoice Studio</span>
         </div>
 
         <div class="inv-subtabs">
           <button type="button" class="filter-pill active" id="inv-subbtn-builder" onclick="invSwitchSubTab('builder')">
-            <i class="fa-solid fa-pen-ruler"></i> নতুন ইনভয়েস তৈরি ও প্রিভিউ
+            <i class="fa-solid fa-pen-ruler"></i> Create & Preview Invoice
           </button>
           <button type="button" class="filter-pill" id="inv-subbtn-saved" onclick="invSwitchSubTab('saved')">
-            <i class="fa-solid fa-folder-open"></i> সেভ করা ইনভয়েস <span class="count-tag" id="inv-saved-tab-count">0</span>
+            <i class="fa-solid fa-folder-open"></i> Saved Invoices <span class="count-tag" id="inv-saved-tab-count">0</span>
           </button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="switchMainTab('customer')" title="মূল খাতায় ফিরে যান">
-            <i class="fa-solid fa-arrow-left"></i> খাতায় ফিরুন
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchMainTab('customer')" title="Return to Customer Ledger">
+            <i class="fa-solid fa-arrow-left"></i> Back to Ledger
           </button>
         </div>
       </div>
@@ -3485,39 +4366,39 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             <!-- 1. Customer & Invoice Metadata -->
             <div class="inv-editor-card">
               <div class="inv-card-head">
-                <h3 class="inv-card-title"><i class="fa-solid fa-user-tag"></i> কাস্টমার ও ইনভয়েস তথ্য</h3>
-                <button type="button" class="btn btn-outline btn-sm" onclick="invRegenerateNumber()" title="নতুন ইনভয়েস নাম্বার তৈরি করুন">
+                <h3 class="inv-card-title"><i class="fa-solid fa-user-tag"></i> Customer & Invoice Details</h3>
+                <button type="button" class="btn btn-outline btn-sm" onclick="invRegenerateNumber()" title="Generate New Invoice Number">
                   <i class="fa-solid fa-arrows-rotate"></i> New #
                 </button>
               </div>
 
               <div class="inv-form-row">
                 <div class="form-group">
-                  <label class="form-label">কাস্টমার নাম (Customer Name) <span class="req">*</span></label>
-                  <input type="text" id="inv-cust-name" class="form-control" placeholder="যেমন: Rahim Ahmed" oninput="invHandleFieldChange()">
+                  <label class="form-label">Customer Name <span class="req">*</span></label>
+                  <input type="text" id="inv-cust-name" class="form-control" placeholder="e.g. Rahim Ahmed" oninput="invHandleFieldChange()">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">মোবাইল নাম্বার (Phone) <span class="req">*</span></label>
-                  <input type="tel" id="inv-cust-phone" class="form-control" placeholder="যেমন: 01892717093" oninput="invHandleFieldChange()">
+                  <label class="form-label">Phone Number <span class="req">*</span></label>
+                  <input type="tel" id="inv-cust-phone" class="form-control" placeholder="e.g. 01892717093" oninput="invHandleFieldChange()">
                 </div>
               </div>
 
               <div class="form-group" style="margin-bottom: 12px;">
-                <label class="form-label">ডেলিভারি ঠিকানা (Delivery Address) <span class="req">*</span></label>
-                <textarea id="inv-cust-address" class="form-control" rows="2" placeholder="বাসা, রোড, এলাকা, জেলা (যেমন: House 12, Road 5, Dhanmondi, Dhaka)" oninput="invHandleFieldChange()"></textarea>
+                <label class="form-label">Delivery Address <span class="req">*</span></label>
+                <textarea id="inv-cust-address" class="form-control" rows="2" placeholder="House, Road, Area, District (e.g. House 12, Road 5, Dhanmondi, Dhaka)" oninput="invHandleFieldChange()"></textarea>
               </div>
 
               <div class="inv-form-row" style="margin-bottom: 0;">
                 <div class="form-group">
-                  <label class="form-label">ইনভয়েস নং (Invoice #)</label>
+                  <label class="form-label">Invoice #</label>
                   <input type="text" id="inv-number-input" class="form-control" value="OE-2026-1001" oninput="invHandleFieldChange()">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">তারিখ (Invoice Date)</label>
+                  <label class="form-label">Invoice Date</label>
                   <input type="date" id="inv-date-input" class="form-control" oninput="invHandleFieldChange()">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">ডেলিভারি জোন (Delivery Zone)</label>
+                  <label class="form-label">Delivery Zone</label>
                   <select id="inv-delivery-zone" class="form-control" onchange="invHandleZoneChange()">
                     <option value="60">Inside Dhaka (৳60)</option>
                     <option value="120">Outside Dhaka (৳120)</option>
@@ -3532,13 +4413,13 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             <!-- 2. Products List -->
             <div class="inv-editor-card">
               <div class="inv-card-head">
-                <h3 class="inv-card-title"><i class="fa-solid fa-shirt"></i> পণ্যের বিবরণ (Order Items)</h3>
+                <h3 class="inv-card-title"><i class="fa-solid fa-shirt"></i> Order Items</h3>
                 <button type="button" class="btn btn-primary btn-sm" onclick="invAddProductRow()">
-                  <i class="fa-solid fa-plus"></i> পণ্য যোগ করুন
+                  <i class="fa-solid fa-plus"></i> Add Item
                 </button>
               </div>
 
-              <div style="font-size: 0.76rem; color: var(--text-muted);">কুইক অ্যাড (ক্লিক করলেই যুক্ত হবে):</div>
+              <div style="font-size: 0.76rem; color: var(--text-muted);">Quick Add (click to add):</div>
               <div class="inv-quick-chips">
                 <span class="inv-quick-chip" onclick="invQuickAddProduct('Oversized Heavyweight Tee', 'L', 1, 750)">+ Oversized Tee (৳750)</span>
                 <span class="inv-quick-chip" onclick="invQuickAddProduct('Acid Wash Drop Shoulder', 'XL', 1, 850)">+ Acid Wash (৳850)</span>
@@ -3569,27 +4450,27 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             <!-- 3. Payment & Download Actions -->
             <div class="inv-editor-card">
               <div class="inv-card-head">
-                <h3 class="inv-card-title"><i class="fa-solid fa-credit-card"></i> পেমেন্ট ও হিসাব</h3>
-                <span style="font-size: 0.75rem; color: var(--gold-primary); font-weight: 700;">সকল হিসাব টাকায় (BDT ৳)</span>
+                <h3 class="inv-card-title"><i class="fa-solid fa-credit-card"></i> Payment & Totals</h3>
+                <span style="font-size: 0.75rem; color: var(--gold-primary); font-weight: 700;">All amounts in BDT (৳)</span>
               </div>
 
               <div class="inv-form-row">
                 <div class="form-group">
-                  <label class="form-label">ডেলিভারি চার্জ (৳)</label>
+                  <label class="form-label">Delivery Charge (৳)</label>
                   <input type="number" id="inv-fee-delivery" class="form-control" value="60" min="0" oninput="invHandleCalculations()">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">ডিসকাউন্ট (৳)</label>
+                  <label class="form-label">Discount (৳)</label>
                   <input type="number" id="inv-fee-discount" class="form-control" value="0" min="0" oninput="invHandleCalculations()">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">পরিশোধ / জমা (Paid ৳)</label>
+                  <label class="form-label">Amount Paid (৳)</label>
                   <input type="number" id="inv-fee-paid" class="form-control" value="0" min="0" oninput="invHandleCalculations()">
                 </div>
               </div>
 
               <div class="form-group" style="margin-bottom: 12px;">
-                <label class="form-label">পেমেন্ট মাধ্যম (Payment Method)</label>
+                <label class="form-label">Payment Method</label>
                 <div class="inv-pills-group">
                   <label class="inv-pill-radio">
                     <input type="radio" name="inv-pay-method" value="Cash on Delivery (COD)" checked onchange="invHandlePaymentChange()">
@@ -3619,7 +4500,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               </div>
 
               <div class="form-group">
-                <label class="form-label">পেমেন্ট স্ট্যাটাস (Payment Status)</label>
+                <label class="form-label">Payment Status</label>
                 <div class="inv-pills-group">
                   <label class="inv-pill-radio red">
                     <input type="radio" name="inv-pay-status" value="Unpaid" onchange="invHandleStatusChange()">
@@ -3638,49 +4519,49 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
               <div class="inv-calc-box">
                 <div class="inv-calc-line">
-                  <span>সাবটোটাল (Items Subtotal):</span>
+                  <span>Items Subtotal:</span>
                   <span id="inv-form-calc-subtotal">৳ 0</span>
                 </div>
                 <div class="inv-calc-line">
-                  <span>ডেলিভারি চার্জ (Delivery):</span>
+                  <span>Delivery Charge:</span>
                   <span id="inv-form-calc-delivery">+ ৳ 60</span>
                 </div>
                 <div class="inv-calc-line">
-                  <span>ডিসকাউন্ট (Discount):</span>
+                  <span>Discount:</span>
                   <span id="inv-form-calc-discount" style="color: var(--accent-green);">- ৳ 0</span>
                 </div>
                 <div class="inv-calc-line total">
-                  <span>সর্বমোট বিল (Total Amount):</span>
+                  <span>Total Amount:</span>
                   <span id="inv-form-calc-total" style="color: var(--accent-blue);">৳ 60</span>
                 </div>
                 <div class="inv-calc-line">
-                  <span>পরিশোধিত (Paid Amount):</span>
+                  <span>Paid Amount:</span>
                   <span id="inv-form-calc-paid" style="color: var(--accent-green);">৳ 0</span>
                 </div>
                 <div class="inv-calc-line due">
-                  <span>বাকি আছে (Due Amount):</span>
+                  <span>Due Amount:</span>
                   <span id="inv-form-calc-due">৳ 60</span>
                 </div>
               </div>
 
               <div class="inv-action-bar">
-                <button type="button" class="btn btn-gold" onclick="invSaveCurrent(true)" title="Firebase ক্লাউড ডাটাবেজে সংরক্ষণ করুন">
-                  <i class="fa-solid fa-floppy-disk"></i> ডাটাবেজে সেভ
+                <button type="button" class="btn btn-gold" onclick="invSaveCurrent(true)" title="Save invoice to Firebase Cloud Database">
+                  <i class="fa-solid fa-floppy-disk"></i> Save Invoice
                 </button>
-                <button type="button" class="btn btn-primary" onclick="invDownloadPDF()" title="A4 PDF ডাউনলোড করুন">
-                  <i class="fa-solid fa-file-pdf"></i> PDF ডাউনলোড
+                <button type="button" class="btn btn-primary" onclick="invDownloadPDF()" title="Download A4 PDF">
+                  <i class="fa-solid fa-file-pdf"></i> Download PDF
                 </button>
-                <button type="button" class="btn btn-success" onclick="invDownloadPNG()" title="হাই-কোয়ালিটি PNG ছবি ডাউনলোড করুন">
-                  <i class="fa-solid fa-image"></i> PNG ডাউনলোড
+                <button type="button" class="btn btn-success" onclick="invDownloadPNG()" title="Download High-Res PNG Image">
+                  <i class="fa-solid fa-image"></i> Download PNG
                 </button>
-                <button type="button" class="btn btn-outline" onclick="invPrintDoc()" title="A4 পেপারে প্রিন্ট করুন">
-                  <i class="fa-solid fa-print"></i> প্রিন্ট
+                <button type="button" class="btn btn-outline" onclick="invPrintDoc()" title="Print A4 Invoice">
+                  <i class="fa-solid fa-print"></i> Print
                 </button>
-                <button type="button" class="btn btn-whatsapp-remind" onclick="invShareWhatsApp()" title="কাস্টমারকে WhatsApp এ ইনভয়েস তথ্য পাঠান">
-                  <i class="fa-brands fa-whatsapp"></i> WhatsApp-এ দিন
+                <button type="button" class="btn btn-whatsapp-remind" onclick="invShareWhatsApp()" title="Send invoice summary to customer on WhatsApp">
+                  <i class="fa-brands fa-whatsapp"></i> Send WhatsApp
                 </button>
-                <button type="button" class="btn btn-outline btn-sm" style="border-color: rgba(239, 68, 68, 0.4); color: var(--accent-red);" onclick="invResetForm(true)" title="ফর্ম খালি করে নতুন ইনভয়েস শুরু করুন">
-                  <i class="fa-solid fa-rotate-left"></i> রিসেট
+                <button type="button" class="btn btn-outline btn-sm" style="border-color: rgba(239, 68, 68, 0.4); color: var(--accent-red);" onclick="invResetForm(true)" title="Reset form and start a blank invoice">
+                  <i class="fa-solid fa-rotate-left"></i> Reset
                 </button>
               </div>
             </div>
@@ -3692,7 +4573,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             <div class="inv-preview-sticky">
               <div class="inv-preview-controls">
                 <div class="inv-preview-controls-title">
-                  <i class="fa-solid fa-eye"></i> লাইভ A4 ইনভয়েস প্রিভিউ (Customer Copy)
+                  <i class="fa-solid fa-eye"></i> Live A4 Invoice Preview (Customer Copy)
                 </div>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                   <button type="button" class="btn btn-gold btn-sm" onclick="invSaveCurrent(true)"><i class="fa-solid fa-floppy-disk"></i> Save</button>
@@ -3883,38 +4764,38 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <div class="kpi-grid">
             <div class="kpi-card bill">
               <div class="kpi-header">
-                <span class="kpi-title">মোট সেভ ইনভয়েস (Total Invoices)</span>
+                <span class="kpi-title">Total Saved Invoices</span>
                 <div class="kpi-icon-wrap"><i class="fa-solid fa-file-invoice"></i></div>
               </div>
-              <div class="kpi-value"><span id="inv-kpi-count">0</span> <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">টি</span></div>
-              <div class="kpi-meta"><i class="fa-solid fa-cloud" style="color: var(--accent-green);"></i> <span>ক্লাউড ডাটাবেজে সংরক্ষিত</span></div>
+              <div class="kpi-value"><span id="inv-kpi-count">0</span> <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">Invoices</span></div>
+              <div class="kpi-meta"><i class="fa-solid fa-cloud" style="color: var(--accent-green);"></i> <span>Stored in Firebase Cloud Database</span></div>
             </div>
 
             <div class="kpi-card clients">
               <div class="kpi-header">
-                <span class="kpi-title">মোট ইনভয়েস বিল (Total Value)</span>
+                <span class="kpi-title">Total Invoiced Value</span>
                 <div class="kpi-icon-wrap"><i class="fa-solid fa-coins"></i></div>
               </div>
               <div class="kpi-value">৳ <span id="inv-kpi-total">0</span></div>
-              <div class="kpi-meta"><i class="fa-solid fa-bag-shopping"></i> <span>সব ইনভয়েসের সমন্বিত মূল্য</span></div>
+              <div class="kpi-meta"><i class="fa-solid fa-bag-shopping"></i> <span>Combined value of saved invoices</span></div>
             </div>
 
             <div class="kpi-card received">
               <div class="kpi-header">
-                <span class="kpi-title">মোট আদায় (Total Paid)</span>
+                <span class="kpi-title">Total Collected</span>
                 <div class="kpi-icon-wrap"><i class="fa-solid fa-circle-check"></i></div>
               </div>
               <div class="kpi-value">৳ <span id="inv-kpi-paid">0</span></div>
-              <div class="kpi-meta"><i class="fa-solid fa-wallet" style="color: var(--accent-green);"></i> <span>ইনভয়েস বাবদ জমা টাকা</span></div>
+              <div class="kpi-meta"><i class="fa-solid fa-wallet" style="color: var(--accent-green);"></i> <span>Total collected across invoices</span></div>
             </div>
 
             <div class="kpi-card due">
               <div class="kpi-header">
-                <span class="kpi-title">মোট বাকি (Total Due)</span>
+                <span class="kpi-title">Total Receivable (Due)</span>
                 <div class="kpi-icon-wrap"><i class="fa-solid fa-clock"></i></div>
               </div>
               <div class="kpi-value">৳ <span id="inv-kpi-due">0</span></div>
-              <div class="kpi-meta"><i class="fa-solid fa-truck-ramp-box" style="color: var(--accent-red);"></i> <span>COD বা ডেলিভারি বাকি</span></div>
+              <div class="kpi-meta"><i class="fa-solid fa-truck-ramp-box" style="color: var(--accent-red);"></i> <span>Pending COD / balance due</span></div>
             </div>
           </div>
         </section>
@@ -3925,21 +4806,21 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             <div class="toolbar-top-row">
               <div class="search-input-wrap">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="inv-saved-search" class="search-input" placeholder="ইনভয়েস নং, কাস্টমার নাম, ফোন বা ঠিকানা দিয়ে খুঁজুন..." oninput="invRenderSavedTable()">
+                <input type="text" id="inv-saved-search" class="search-input" placeholder="Search by invoice #, customer name, phone, or address..." oninput="invRenderSavedTable()">
               </div>
               <div class="toolbar-actions">
                 <button type="button" class="btn btn-outline btn-sm" onclick="invExportSavedJSON()">
                   <i class="fa-solid fa-download" style="color: var(--accent-blue);"></i> Backup JSON
                 </button>
                 <button type="button" class="btn btn-primary btn-sm" onclick="invResetForm(false); invSwitchSubTab('builder');">
-                  <i class="fa-solid fa-plus"></i> + নতুন ইনভয়েস
+                  <i class="fa-solid fa-plus"></i> New Invoice
                 </button>
               </div>
             </div>
 
             <div class="filter-tabs-row">
               <div class="status-filter-pills">
-                <button type="button" class="filter-pill active" onclick="invSetSavedFilter('all', this)">সব ইনভয়েস</button>
+                <button type="button" class="filter-pill active" onclick="invSetSavedFilter('all', this)">All Invoices</button>
                 <button type="button" class="filter-pill paid-pill" onclick="invSetSavedFilter('Paid', this)">Paid</button>
                 <button type="button" class="filter-pill partial-pill" onclick="invSetSavedFilter('Partially Paid', this)">Partially Paid</button>
                 <button type="button" class="filter-pill due-pill" onclick="invSetSavedFilter('Unpaid', this)">Unpaid</button>
@@ -3953,11 +4834,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             <div class="table-header-meta">
               <div class="table-title">
                 <i class="fa-solid fa-folder-tree" style="color: var(--gold-primary);"></i>
-                <span>অফসাইড এক্সপোর্টস — সেভ করা ইনভয়েস ডাটাবেজ (Saved Invoices)</span>
+                <span>Offside Exports — Saved Invoices Database</span>
               </div>
               <div class="table-sub-hint">
                 <i class="fa-solid fa-cloud" style="color: var(--accent-green);"></i>
-                <span>সকল ডিভাইস থেকে ইনভয়েস দেখা, এডিট ও ডাউনলোড করা যাবে</span>
+                <span>View, edit & export invoices from any authorized device</span>
               </div>
             </div>
 
@@ -3966,15 +4847,15 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 <thead>
                   <tr>
                     <th style="width: 40px;" class="text-center">#</th>
-                    <th>ইনভয়েস নং</th>
-                    <th>তারিখ</th>
-                    <th>কাস্টমার ও ফোন</th>
-                    <th>পণ্য / জোন</th>
-                    <th class="text-right">মোট বিল</th>
-                    <th class="text-right">পেইড</th>
-                    <th class="text-right">বাকি (Due)</th>
-                    <th class="text-center">স্ট্যাটাস</th>
-                    <th class="text-center">অ্যাকশন</th>
+                    <th>Invoice #</th>
+                    <th>Date</th>
+                    <th>Customer & Phone</th>
+                    <th>Items / Zone</th>
+                    <th class="text-right">Total Bill</th>
+                    <th class="text-right">Paid</th>
+                    <th class="text-right">Due</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="inv-saved-table-body"></tbody>
@@ -3983,8 +4864,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
             <div id="inv-saved-empty" class="empty-state" style="display: none;">
               <i class="fa-solid fa-file-circle-question"></i>
-              <h3>কোনো সেভ করা ইনভয়েস পাওয়া যায়নি</h3>
-              <p>নতুন ইনভয়েস তৈরি করে "ডাটাবেজে সেভ" বাটনে ক্লিক করুন।</p>
+              <h3>No Saved Invoices Found</h3>
+              <p>Create an invoice in the builder and click "Save Invoice".</p>
             </div>
           </div>
         </section>
@@ -4002,7 +4883,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       <div class="modal-header">
         <h3 class="modal-title" id="record-modal-title">
           <i class="fa-solid fa-user-pen" style="color: var(--blue-glow);"></i>
-          <span>কাস্টমার হিসাব যোগ / পরিবর্তন</span>
+          <span>Add / Edit Customer Record</span>
         </h3>
         <button class="modal-close-btn" onclick="closeRecordModal()">&times;</button>
       </div>
@@ -4015,36 +4896,36 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
             <!-- Client Name -->
             <div class="form-group full-width">
-              <label class="form-label">কাস্টমারের নাম (Client Name) <span class="req">*</span></label>
-              <input type="text" id="form-client-name" class="form-control" placeholder="যেমন: Mehedy Vai, Jagadeesh, Aziz..." required>
+              <label class="form-label">Client Name <span class="req">*</span></label>
+              <input type="text" id="form-client-name" class="form-control" placeholder="e.g. Mehedy Vai, Jagadeesh, Aziz..." required>
             </div>
 
             <!-- Phone Number -->
             <div class="form-group">
-              <label class="form-label">মোবাইল / WhatsApp নং</label>
-              <input type="tel" id="form-phone" class="form-control" placeholder="যেমন: 018XXXXXXXX">
+              <label class="form-label">Phone / WhatsApp Number</label>
+              <input type="tel" id="form-phone" class="form-control" placeholder="e.g. 018XXXXXXXX">
             </div>
 
             <!-- Order / Invoice No -->
             <div class="form-group">
-              <label class="form-label">ইনভয়েস / অর্ডার নং</label>
-              <input type="text" id="form-invoice-no" class="form-control" placeholder="যেমন: INV-027">
+              <label class="form-label">Invoice / Order #</label>
+              <input type="text" id="form-invoice-no" class="form-control" placeholder="e.g. INV-027">
             </div>
 
             <!-- Date -->
             <div class="form-group">
-              <label class="form-label">তারিখ (Date) <span class="req">*</span></label>
+              <label class="form-label">Date <span class="req">*</span></label>
               <input type="date" id="form-date" class="form-control" required>
             </div>
 
             <!-- Payment Method -->
             <div class="form-group">
-              <label class="form-label">পেমেন্ট মেথড</label>
+              <label class="form-label">Payment Method</label>
               <select id="form-payment-method" class="form-control">
-                <option value="">-- নির্বাচন করুন --</option>
+                <option value="">-- Select Method --</option>
                 <option value="bKash">bKash (01834093932)</option>
                 <option value="Rocket">Rocket (018927170930)</option>
-                <option value="Cash">Cash (নগদ)</option>
+                <option value="Cash">Cash</option>
                 <option value="Nagad">Nagad</option>
                 <option value="Bank">Bank Transfer</option>
               </select>
@@ -4052,51 +4933,51 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
             <!-- Total Bill -->
             <div class="form-group">
-              <label class="form-label">মোট বিল (Total Bill BDT) <span class="req">*</span></label>
+              <label class="form-label">Total Bill (BDT) <span class="req">*</span></label>
               <input type="number" step="any" min="0" id="form-total-bill" class="form-control" placeholder="0" oninput="calculateModalDue()" required>
             </div>
 
             <!-- Amount Received -->
             <div class="form-group">
-              <label class="form-label">জমা দেওয়া টাকা (Received BDT)</label>
+              <label class="form-label">Amount Received (BDT)</label>
               <input type="number" step="any" min="0" id="form-amount-received" class="form-control" placeholder="0" oninput="calculateModalDue()">
             </div>
 
             <!-- Auto Calculation Callout -->
             <div class="calculation-callout">
               <div class="calc-item">
-                <span class="calc-label">মোট বিল</span>
+                <span class="calc-label">Total Bill</span>
                 <span class="calc-value" id="calc-preview-bill">৳ 0</span>
               </div>
               <div class="calc-item">
-                <span class="calc-label">জমা হয়েছে</span>
+                <span class="calc-label">Received</span>
                 <span class="calc-value" id="calc-preview-received" style="color: var(--accent-green);">৳ 0</span>
               </div>
               <div class="calc-item">
-                <span class="calc-label">বাকি থাকবে (Due)</span>
+                <span class="calc-label">Balance Due</span>
                 <span class="calc-value due-highlight" id="calc-preview-due">৳ 0</span>
               </div>
             </div>
 
             <!-- Expected Payment Date -->
             <div class="form-group">
-              <label class="form-label">বাকি পরিশোধের সম্ভাব্য তারিখ</label>
+              <label class="form-label">Expected Payment Date</label>
               <input type="date" id="form-expected-date" class="form-control">
             </div>
 
             <!-- Notes -->
             <div class="form-group full-width">
-              <label class="form-label">নোটস / বিস্তারিত বিবরণ</label>
-              <textarea id="form-notes" class="form-control" rows="2" placeholder="অর্ডারের বিবরণ, ট্রানজেকশন আইডি বা অন্য যেকোনো মন্তব্য..."></textarea>
+              <label class="form-label">Notes / Order Details</label>
+              <textarea id="form-notes" class="form-control" rows="2" placeholder="Order summary, TrxID, or remarks..."></textarea>
             </div>
 
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-outline" onclick="closeRecordModal()">বাতিল</button>
+            <button type="button" class="btn btn-outline" onclick="closeRecordModal()">Cancel</button>
             <button type="submit" class="btn btn-success" id="record-save-btn">
               <i class="fa-solid fa-floppy-disk"></i>
-              <span>ডাটাবেজে সেভ করুন</span>
+              <span>Save Record</span>
             </button>
           </div>
         </form>
@@ -4105,14 +4986,14 @@ HTML_CONTENT = r'''<!DOCTYPE html>
   </div>
 
   <!-- ==========================================================================
-       MODAL 2: QUICK PAY (টাকা জমা নেওয়ার পপআপ)
+       MODAL 2: QUICK PAY MODAL
        ========================================================================== -->
   <div class="modal-overlay" id="quick-pay-modal">
     <div class="modal-box" style="max-width: 440px;">
       <div class="modal-header">
         <h3 class="modal-title">
           <i class="fa-solid fa-hand-holding-dollar" style="color: var(--accent-green);"></i>
-          <span>টাকা জমা নিন (Add Payment)</span>
+          <span>Receive Payment</span>
         </h3>
         <button class="modal-close-btn" onclick="closeQuickPayModal()">&times;</button>
       </div>
@@ -4122,50 +5003,50 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
         <div class="quick-pay-card">
           <div class="qp-row">
-            <span>কাস্টমার:</span>
+            <span>Customer:</span>
             <strong id="qp-client-name">-</strong>
           </div>
           <div class="qp-row">
-            <span>মোট বিল:</span>
+            <span>Total Bill:</span>
             <strong id="qp-total-bill">৳ 0</strong>
           </div>
           <div class="qp-row">
-            <span>আগে জমা ছিল:</span>
+            <span>Previously Paid:</span>
             <strong id="qp-amount-received" style="color: var(--accent-green);">৳ 0</strong>
           </div>
           <div class="qp-row" style="border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 6px; margin-top: 4px;">
-            <span>বর্তমান বাকি:</span>
+            <span>Current Due:</span>
             <strong id="qp-current-due" style="color: var(--accent-red); font-size: 1.05rem;">৳ 0</strong>
           </div>
         </div>
 
         <form id="quick-pay-form" onsubmit="handleQuickPaySubmit(event)">
           <div class="form-group" style="margin-bottom: 14px;">
-            <label class="form-label">এখন কত টাকা জমা দিলেন? (BDT) <span class="req">*</span></label>
-            <input type="number" step="any" min="1" id="qp-payment-amount" class="form-control" placeholder="যেমন: 500" required style="font-size: 1.1rem; font-weight: 700; color: var(--accent-green);">
+            <label class="form-label">Payment Amount (BDT) <span class="req">*</span></label>
+            <input type="number" step="any" min="1" id="qp-payment-amount" class="form-control" placeholder="e.g. 500" required style="font-size: 1.1rem; font-weight: 700; color: var(--accent-green);">
           </div>
 
           <div class="form-group" style="margin-bottom: 14px;">
-            <label class="form-label">পেমেন্ট মেথড</label>
+            <label class="form-label">Payment Method</label>
             <select id="qp-payment-method" class="form-control">
               <option value="bKash">bKash (01834093932)</option>
               <option value="Rocket">Rocket (018927170930)</option>
-              <option value="Cash">Cash (নগদ)</option>
+              <option value="Cash">Cash</option>
               <option value="Nagad">Nagad</option>
               <option value="Bank">Bank Transfer</option>
             </select>
           </div>
 
           <div class="form-group" style="margin-bottom: 14px;">
-            <label class="form-label">নোট (TrxID / তারিখ)</label>
-            <input type="text" id="qp-notes" class="form-control" placeholder="যেমন: TrxID: 9X82...">
+            <label class="form-label">Payment Note (TrxID / Date)</label>
+            <input type="text" id="qp-notes" class="form-control" placeholder="e.g. TrxID: 9X82...">
           </div>
 
           <div class="modal-footer" style="padding: 12px 0 0 0; background: transparent;">
-            <button type="button" class="btn btn-outline" onclick="closeQuickPayModal()">বাতিল</button>
+            <button type="button" class="btn btn-outline" onclick="closeQuickPayModal()">Cancel</button>
             <button type="submit" class="btn btn-success">
               <i class="fa-solid fa-check"></i>
-              <span>জমা সম্পন্ন করুন</span>
+              <span>Confirm Payment</span>
             </button>
           </div>
         </form>
@@ -4181,7 +5062,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       <div class="modal-header" style="background: #ffffff; border-bottom: 1px solid #e2e8f0;">
         <h3 class="modal-title" style="color: #0f172a;">
           <i class="fa-solid fa-receipt" style="color: #2563eb;"></i>
-          <span>কাস্টমার মানি রসিদ (Receipt)</span>
+          <span>Customer Money Receipt</span>
         </h3>
         <button class="modal-close-btn" style="color: #64748b;" onclick="closeReceiptModal()">&times;</button>
       </div>
@@ -4199,50 +5080,50 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
           <table class="receipt-table">
             <tr>
-              <td><strong>রসিদ / অর্ডার নং:</strong></td>
+              <td><strong>Receipt / Order #:</strong></td>
               <td class="text-right" id="rcpt-inv-no">-</td>
             </tr>
             <tr>
-              <td><strong>তারিখ:</strong></td>
+              <td><strong>Date:</strong></td>
               <td class="text-right" id="rcpt-date">-</td>
             </tr>
             <tr>
-              <td><strong>কাস্টমার নাম:</strong></td>
+              <td><strong>Client Name:</strong></td>
               <td class="text-right" id="rcpt-client-name">-</td>
             </tr>
             <tr>
-              <td><strong>মোট বিল:</strong></td>
+              <td><strong>Total Bill:</strong></td>
               <td class="text-right" style="font-weight: 700;" id="rcpt-bill">৳ 0</td>
             </tr>
             <tr>
-              <td><strong>পরিশোধ / জমা:</strong></td>
+              <td><strong>Amount Received:</strong></td>
               <td class="text-right" style="font-weight: 700; color: #16a34a;" id="rcpt-received">৳ 0</td>
             </tr>
             <tr class="receipt-total-row">
-              <td style="padding-top: 10px;"><strong>অবশিষ্ট বাকি (Due):</strong></td>
+              <td style="padding-top: 10px;"><strong>Balance Due:</strong></td>
               <td class="text-right" style="padding-top: 10px; color: #dc2626; font-size: 1.1rem;" id="rcpt-due">৳ 0</td>
             </tr>
             <tr>
-              <td><strong>পেমেন্ট মাধ্যম:</strong></td>
+              <td><strong>Payment Method:</strong></td>
               <td class="text-right" id="rcpt-method">-</td>
             </tr>
             <tr>
-              <td><strong>মন্তব্য / নোট:</strong></td>
+              <td><strong>Notes / Remarks:</strong></td>
               <td class="text-right" id="rcpt-notes">-</td>
             </tr>
           </table>
 
           <div style="text-align: center; font-size: 0.75rem; color: #64748b; margin-top: 18px; border-top: 1px solid #f1f5f9; padding-top: 12px;">
-            আমাদের সাথে থাকার জন্য ধন্যবাদ! ❤️ Offside Exports
+            Thank you for your business! — Offside Exports
           </div>
         </div>
       </div>
 
       <div class="modal-footer" style="background: #ffffff; border-top: 1px solid #e2e8f0;">
-        <button class="btn btn-outline btn-sm" style="color: #0f172a; border-color: #cbd5e1;" onclick="closeReceiptModal()">বন্ধ করুন</button>
+        <button class="btn btn-outline btn-sm" style="color: #0f172a; border-color: #cbd5e1;" onclick="closeReceiptModal()">Close</button>
         <button class="btn btn-primary btn-sm" onclick="printReceiptDirectly()">
           <i class="fa-solid fa-print"></i>
-          <span>প্রিন্ট রসিদ</span>
+          <span>Print Receipt</span>
         </button>
       </div>
     </div>
@@ -4256,50 +5137,50 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       <div class="modal-header">
         <h3 class="modal-title">
           <i class="fa-solid fa-database" style="color: var(--blue-glow);"></i>
-          <span>ডাটাবেজ ব্যাকআপ ও সুরক্ষা</span>
+          <span>Database Backup & Recovery</span>
         </h3>
         <button class="modal-close-btn" onclick="closeBackupModal()">&times;</button>
       </div>
 
       <div class="modal-body">
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
-          আপনার ডাটাবেজের সকল কাস্টমার, অর্ডার এবং পেমেন্টের হিসাব ১০০% সুরক্ষিত রাখতে যেকোনো সময় ব্যাকআপ ডাউনলোড করে রাখতে পারেন।
+          Download a full snapshot of your customer ledger and payment history anytime for extra peace of mind.
         </p>
 
         <div style="display: flex; flex-direction: column; gap: 12px;">
           <div style="background: var(--bg-card); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between;">
             <div>
-              <strong style="font-size: 0.9rem; color: var(--text-strong);">JSON ব্যাকআপ ফাইল</strong>
-              <div style="font-size: 0.76rem; color: var(--text-muted);">সম্পূর্ণ ডাটাবেজ এক ক্লিকে ডাউনলোড করুন</div>
+              <strong style="font-size: 0.9rem; color: var(--text-strong);">JSON Backup File</strong>
+              <div style="font-size: 0.76rem; color: var(--text-muted);">Download complete customer ledger JSON in one click</div>
             </div>
             <button class="btn btn-primary btn-sm" onclick="downloadJSONBackup()">
-              <i class="fa-solid fa-download"></i> ব্যাকআপ নিন
+              <i class="fa-solid fa-download"></i> Download JSON
             </button>
           </div>
 
           <div style="background: var(--bg-card); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between;">
             <div>
-              <strong style="font-size: 0.9rem; color: var(--text-strong);">Excel / CSV স্প্রেডশীট</strong>
-              <div style="font-size: 0.76rem; color: var(--text-muted);">Google Sheets বা Excel এ খোলার উপযোগী ফাইল</div>
+              <strong style="font-size: 0.9rem; color: var(--text-strong);">Excel / CSV Spreadsheet</strong>
+              <div style="font-size: 0.76rem; color: var(--text-muted);">Spreadsheet compatible with Excel & Google Sheets</div>
             </div>
             <button class="btn btn-success btn-sm" onclick="exportToExcelCSV()">
-              <i class="fa-solid fa-file-excel"></i> এক্সেল ফাইল
+              <i class="fa-solid fa-file-excel"></i> Export CSV
             </button>
           </div>
 
           <div style="background: var(--bg-card); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
-            <strong style="font-size: 0.9rem; color: var(--text-strong); display: block; margin-bottom: 6px;">ব্যাকআপ থেকে ডাটা ফিরিয়ে আনুন (Restore)</strong>
-            <div style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">পূর্বে সেভ করা JSON ব্যাকআপ ফাইল নির্বাচন করুন:</div>
+            <strong style="font-size: 0.9rem; color: var(--text-strong); display: block; margin-bottom: 6px;">Restore from Backup File</strong>
+            <div style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">Select a previously exported JSON backup file:</div>
             <input type="file" id="restore-file-input" accept=".json" class="form-control" style="padding: 6px;" onchange="handleRestoreFile(event)">
           </div>
 
           <div style="background: rgba(239, 68, 68, 0.08); padding: 14px; border-radius: var(--radius-md); border: 1px solid rgba(239, 68, 68, 0.25); display: flex; align-items: center; justify-content: space-between;">
             <div>
-              <strong style="font-size: 0.9rem; color: var(--accent-red);">সব হিসাব মুছে ফেলার অপশন</strong>
-              <div style="font-size: 0.76rem; color: var(--text-muted);">প্রয়োজনে সম্পূর্ণ ডাটাবেজ খালি করে নতুন করে শুরু করুন</div>
+              <strong style="font-size: 0.9rem; color: var(--accent-red);">Clear All Customer Records</strong>
+              <div style="font-size: 0.76rem; color: var(--text-muted);">Reset all customer ledger entries to start fresh</div>
             </div>
             <button class="btn btn-outline btn-sm" style="border-color: rgba(239, 68, 68, 0.4); color: var(--accent-red);" onclick="clearAllRecords()">
-              <i class="fa-solid fa-trash-can"></i> সব হিসাব মুছুন
+              <i class="fa-solid fa-trash-can"></i> Clear All
             </button>
           </div>
         </div>
@@ -4307,20 +5188,20 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       </div>
 
       <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeBackupModal()">বন্ধ করুন</button>
+        <button class="btn btn-outline" onclick="closeBackupModal()">Close</button>
       </div>
     </div>
   </div>
 
   <!-- ==========================================================================
-       MODAL: CASH & BKASH ENTRY (ক্যাশ ও বিকাশ জমা/খরচ এন্ট্রি)
+       MODAL: CASH & BKASH ENTRY
        ========================================================================== -->
   <div class="modal-overlay" id="cash-entry-modal">
     <div class="modal-box">
       <div class="modal-header">
         <h3 class="modal-title" id="cash-modal-title">
           <i class="fa-solid fa-money-bill-transfer" style="color: var(--blue-glow);"></i>
-          <span>ক্যাশ / বিকাশ হিসাব এন্ট্রি</span>
+          <span>Cash & bKash Entry</span>
         </h3>
         <button class="modal-close-btn" onclick="closeCashModal()">&times;</button>
       </div>
@@ -4337,7 +5218,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 <input type="radio" name="cash-type" id="type-in-radio" value="in" class="type-option-input" checked onchange="updateCashModalTheme()">
                 <label for="type-in-radio" class="type-option-label type-in">
                   <i class="fa-solid fa-circle-down"></i>
-                  <span>টাকা জমা / আসলো (Inflow)</span>
+                  <span>Money In (Inflow)</span>
                 </label>
               </div>
 
@@ -4345,64 +5226,64 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 <input type="radio" name="cash-type" id="type-out-radio" value="out" class="type-option-input" onchange="updateCashModalTheme()">
                 <label for="type-out-radio" class="type-option-label type-out">
                   <i class="fa-solid fa-circle-up"></i>
-                  <span>টাকা খরচ / গেলো (Expense)</span>
+                  <span>Money Out (Expense)</span>
                 </label>
               </div>
             </div>
 
             <div id="cash-expense-info-banner" style="display: none; grid-column: span 2; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.8rem; color: var(--accent-red);">
-              <i class="fa-solid fa-circle-info"></i> এই খরচটি ক্যাশ বা বিকাশের আলাদা ব্যালেন্স থেকে না কেটে সরাসরি <strong>"সর্বমোট চলতি তহবিল (Total Funds)"</strong> থেকে বাদ যাবে।
+              <i class="fa-solid fa-circle-info"></i> This expense deducts directly from <strong>Total Net Funds</strong> without reducing separate Cash or bKash channel totals.
             </div>
 
             <!-- Payment Account / Channel -->
             <div class="form-group">
-              <label class="form-label">পেমেন্ট মাধ্যম (Account) <span class="req">*</span></label>
+              <label class="form-label">Account Channel <span class="req">*</span></label>
               <select id="cash-form-account" class="form-control" required>
-                <option value="Cash">💵 Cash (নগদ ক্যাশ)</option>
+                <option value="Cash">Cash</option>
                 <option value="bKash">📱 bKash (01834093932)</option>
                 <option value="Rocket">🚀 Rocket (018927170930)</option>
                 <option value="Bank">🏦 Bank Transfer</option>
-                <option value="Total Fund">💰 Total Fund (সর্বমোট তহবিল)</option>
+                <option value="Total Fund">Total Net Funds</option>
               </select>
             </div>
 
             <!-- Amount -->
             <div class="form-group">
-              <label class="form-label">টাকার পরিমাণ (Amount BDT) <span class="req">*</span></label>
+              <label class="form-label">Amount (BDT) <span class="req">*</span></label>
               <input type="number" step="any" min="1" id="cash-form-amount" class="form-control" placeholder="0.00" required style="font-size: 1.1rem; font-weight: 700; color: var(--accent-green);">
             </div>
 
             <!-- Date -->
             <div class="form-group">
-              <label class="form-label">তারিখ (Date) <span class="req">*</span></label>
+              <label class="form-label">Date <span class="req">*</span></label>
               <input type="date" id="cash-form-date" class="form-control" required>
             </div>
 
             <!-- Reference / TrxID -->
             <div class="form-group">
-              <label class="form-label">রেফারেন্স / TrxID / মেমো নং</label>
-              <input type="text" id="cash-form-ref" class="form-control" placeholder="যেমন: TRX92834, MEMO-10">
+              <label class="form-label">Reference / TrxID / Memo</label>
+              <input type="text" id="cash-form-ref" class="form-control" placeholder="e.g. TRX92834, MEMO-10">
             </div>
 
             <!-- Source / Purpose -->
             <div class="form-group full-width">
-              <label class="form-label">কার কাছ থেকে আসলো / কিসের খরচ (Source / Purpose) <span class="req">*</span></label>
-              <input type="text" id="cash-form-source" class="form-control" placeholder="যেমন: আজকের দোকানের বিক্রি, কাস্টমার পেমেন্ট, অফিস খরচ, পরিবহন..." required>
+              <label class="form-label">Source / Purpose <span class="req">*</span></label>
+              <input type="text" id="cash-form-source" class="form-control" placeholder="e.g. Daily shop sales, customer payment, courier fee..." required>
             </div>
 
             <!-- Notes -->
             <div class="form-group full-width">
-              <label class="form-label">অতিরিক্ত বিবরণ / নোটস</label>
-              <textarea id="cash-form-notes" class="form-control" rows="2" placeholder="অন্য কোনো বিস্তারিত তথ্য থাকলে লিখুন..."></textarea>
+              <label class="form-label">Additional Notes</label>
+              <textarea id="cash-form-notes" class="form-control" rows="2" placeholder="Any extra transaction details..."></textarea>
             </div>
 
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-outline" onclick="closeCashModal()">বাতিল</button>
+            <button type="button" class="btn btn-outline" onclick="closeCashModal()">Cancel</button>
             <button type="submit" class="btn btn-success" id="cash-save-btn">
               <i class="fa-solid fa-floppy-disk"></i>
-              <span>হিসাব সেভ করুন</span>
+              <span>Save Entry</span>
             </button>
           </div>
         </form>
@@ -4411,14 +5292,14 @@ HTML_CONTENT = r'''<!DOCTYPE html>
   </div>
 
   <!-- ==========================================================================
-       MODAL: EXPENSE ENTRY (ব্যবসা খরচ এন্ট্রি)
+       MODAL: EXPENSE ENTRY
        ========================================================================== -->
   <div class="modal-overlay" id="expense-entry-modal">
     <div class="modal-box">
       <div class="modal-header">
         <h3 class="modal-title" id="expense-modal-title">
           <i class="fa-solid fa-receipt" style="color: #f87171;"></i>
-          <span>দৈনিক খরচ হিসাব এন্ট্রি (Add Expense)</span>
+          <span>Add Business Expense</span>
         </h3>
         <button class="modal-close-btn" onclick="closeExpenseModal()">&times;</button>
       </div>
@@ -4431,74 +5312,74 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
             <!-- Category -->
             <div class="form-group full-width">
-              <label class="form-label">খরচের খাত / ক্যাটাগরি (Category) <span class="req">*</span></label>
+              <label class="form-label">Expense Category <span class="req">*</span></label>
               <select id="exp-form-category" class="form-control" required>
-                <option value="📦 প্যাকেজিং ও পলি">📦 প্যাকেজিং ও পলি ব্যাগ</option>
-                <option value="🚚 ডেলিভারি চার্জ">🚚 ডেলিভারি ও কুরিয়ার চার্জ</option>
-                <option value="🛍️ মাল / কাপড় ক্রয়">🛍️ মাল / কাপড় / ফেব্রিক ক্রয়</option>
-                <option value="📢 ফেসবুক পেজ বুস্টিং">📢 ফেসবুক পেজ বুস্টিং ও বিজ্ঞাপন</option>
-                <option value="🏢 দোকান / অফিস ভাড়া">🏢 দোকান / অফিস / গোডাউন ভাড়া</option>
-                <option value="💡 বিদ্যুৎ ও ইন্টারনেট">💡 বিদ্যুৎ, গ্যাস ও ওয়াইফাই বিল</option>
-                <option value="👥 স্টাফ বেতন ও মজুরি">👥 স্টাফ বেতন ও মজুরি</option>
-                <option value="☕ চা-নাস্তা ও আপ্যায়ন">☕ চা-নাস্তা ও আপ্যায়ন</option>
-                <option value="🏷️ ট্যাগ ও প্রিন্টিং">🏷️ ট্যাগ, লেবেল ও প্রিন্টিং</option>
-                <option value="📝 অন্যান্য খরচ">📝 অন্যান্য প্রয়োজনীয় খরচ</option>
+                <option value="Packaging & Poly Bags">Packaging & Poly Bags</option>
+                <option value="Delivery & Courier">Delivery & Courier</option>
+                <option value="Stock & Fabric Purchase">Stock & Fabric Purchase</option>
+                <option value="Facebook Boosting & Ads">Facebook Boosting & Ads</option>
+                <option value="Shop & Office Rent">Shop & Office Rent</option>
+                <option value="Electricity & Internet">Electricity & Internet</option>
+                <option value="Staff Salary & Wages">Staff Salary & Wages</option>
+                <option value="Tea & Refreshments">Tea & Refreshments</option>
+                <option value="Tags, Labels & Printing">Tags, Labels & Printing</option>
+                <option value="Other Expenses">Other Expenses</option>
               </select>
             </div>
 
             <!-- Amount -->
             <div class="form-group">
-              <label class="form-label">খরচের পরিমাণ (Amount BDT) <span class="req">*</span></label>
+              <label class="form-label">Expense Amount (BDT) <span class="req">*</span></label>
               <input type="number" step="any" min="1" id="exp-form-amount" class="form-control" placeholder="0.00" required style="font-size: 1.15rem; font-weight: 700; color: var(--accent-red);">
             </div>
 
             <!-- Date -->
             <div class="form-group">
-              <label class="form-label">তারিখ (Date) <span class="req">*</span></label>
+              <label class="form-label">Date <span class="req">*</span></label>
               <input type="date" id="exp-form-date" class="form-control" required>
             </div>
 
             <!-- Paid From Account -->
             <div class="form-group">
-              <label class="form-label">পরিশোধ মাধ্যম (Paid From) <span class="req">*</span></label>
+              <label class="form-label">Paid From <span class="req">*</span></label>
               <select id="exp-form-account" class="form-control" required>
-                <option value="Total Fund">💰 Total Fund (সর্বমোট তহবিল থেকে)</option>
-                <option value="Cash">💵 Cash (নগদ ক্যাশ)</option>
+                <option value="Total Fund">Total Net Funds</option>
+                <option value="Cash">Cash</option>
                 <option value="bKash">📱 bKash (01834093932)</option>
                 <option value="Rocket">🚀 Rocket (018927170930)</option>
-                <option value="Bank">🏦 Bank / Other (ব্যাংক)</option>
+                <option value="Bank">Bank / Other</option>
               </select>
             </div>
 
             <!-- Voucher / Memo No -->
             <div class="form-group">
-              <label class="form-label">ভাউচার / মেমো নং (ঐচ্ছিক)</label>
-              <input type="text" id="exp-form-voucher" class="form-control" placeholder="যেমন: VOUCH-01, MEMO-99">
+              <label class="form-label">Voucher / Memo # (Optional)</label>
+              <input type="text" id="exp-form-voucher" class="form-control" placeholder="e.g. VOUCH-01, MEMO-99">
             </div>
 
             <!-- Description -->
             <div class="form-group full-width">
-              <label class="form-label">কী বাবদ খরচ হয়েছে (Description / Details) <span class="req">*</span></label>
-              <input type="text" id="exp-form-desc" class="form-control" placeholder="যেমন: ২০০০ পিস পলি ব্যাগ ক্রয়, রেডেক্স কুরিয়ার চার্জ, ১০ ডলার বুস্টিং বিল..." required>
+              <label class="form-label">Expense Description <span class="req">*</span></label>
+              <input type="text" id="exp-form-desc" class="form-control" placeholder="e.g. 2000 poly bags purchase, RedX courier fee, Meta ad spend..." required>
             </div>
 
             <!-- Notes -->
             <div class="form-group full-width">
-              <label class="form-label">অতিরিক্ত বিবরণ / নোটস</label>
-              <textarea id="exp-form-notes" class="form-control" rows="2" placeholder="অন্য কোনো মন্তব্য বা ট্রানজেকশন আইডি থাকলে লিখুন..."></textarea>
+              <label class="form-label">Additional Notes</label>
+              <textarea id="exp-form-notes" class="form-control" rows="2" placeholder="Optional notes or TrxID..."></textarea>
             </div>
 
             <div style="grid-column: span 2; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.25); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.78rem; color: var(--text-muted);">
-              <i class="fa-solid fa-circle-info" style="color: var(--accent-blue);"></i> এই খরচটি স্বয়ংক্রিয়ভাবে ক্যাশ ও বিকাশ খাতার <strong>"সর্বমোট চলতি তহবিল (Total Funds)"</strong> থেকে বাদ যাবে (ক্যাশ ও বিকাশের আলাদা ব্যালেন্স অপরিবর্তিত থাকবে)।
+              <i class="fa-solid fa-circle-info" style="color: var(--accent-blue);"></i> This expense automatically deducts from <strong>Total Net Funds</strong> in the Cash & bKash Register while keeping individual Cash and bKash totals unchanged.
             </div>
 
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-outline" onclick="closeExpenseModal()">বাতিল</button>
+            <button type="button" class="btn btn-outline" onclick="closeExpenseModal()">Cancel</button>
             <button type="submit" class="btn" id="exp-save-btn" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: #ffffff;">
               <i class="fa-solid fa-floppy-disk"></i>
-              <span>খরচ সেভ করুন</span>
+              <span>Save Expense</span>
             </button>
           </div>
         </form>
@@ -4507,14 +5388,14 @@ HTML_CONTENT = r'''<!DOCTYPE html>
   </div>
 
   <!-- ==========================================================================
-       MODAL: PARTNER FUND DEPOSIT & EXPENSE (পার্টনারদের শুক্রবারের জমা ও খরচ এন্ট্রি)
+       MODAL: PARTNER FUND DEPOSIT & EXPENSE
        ========================================================================== -->
   <div class="modal-overlay" id="partner-fund-modal">
     <div class="modal-box">
       <div class="modal-header">
         <h3 class="modal-title" id="partner-modal-title">
           <i class="fa-solid fa-handshake" style="color: var(--accent-purple);"></i>
-          <span>৪ পার্টনারের শুক্রবারের জমা / খরচ এন্ট্রি</span>
+          <span>4 Partners Friday Deposit / Expense</span>
         </h3>
         <button class="modal-close-btn" onclick="closePartnerModal()">&times;</button>
       </div>
@@ -4531,7 +5412,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 <input type="radio" name="partner-trans-type" id="partner-type-dep" value="deposit" class="type-option-input" checked onchange="updatePartnerModalTheme()">
                 <label for="partner-type-dep" class="type-option-label type-in">
                   <i class="fa-solid fa-circle-down"></i>
-                  <span>শুক্রবার ২৫০৳ জমা (Deposit)</span>
+                  <span>Friday ৳250 Deposit</span>
                 </label>
               </div>
 
@@ -4539,29 +5420,29 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 <input type="radio" name="partner-trans-type" id="partner-type-exp" value="expense" class="type-option-input" onchange="updatePartnerModalTheme()">
                 <label for="partner-type-exp" class="type-option-label type-out">
                   <i class="fa-solid fa-circle-up"></i>
-                  <span>ফান্ড থেকে খরচ (Fund Expense)</span>
+                  <span>Fund Expense</span>
                 </label>
               </div>
             </div>
 
             <!-- Partner Selection -->
             <div class="form-group" id="partner-select-wrap">
-              <label class="form-label">পার্টনারের নাম (Partner Name) <span class="req">*</span></label>
+              <label class="form-label">Partner Name <span class="req">*</span></label>
               <select id="partner-form-name" class="form-control" required>
-                <option value="Ifty">👤 Ifty (ইফতি)</option>
-                <option value="Ratul">👤 Ratul (রাতুল)</option>
-                <option value="Hasib">👤 Hasib (হাসিব)</option>
-                <option value="Tanjir">👤 Tanjir (তানজির)</option>
-                <option value="Shared Fund">🤝 সার্বজনীন পার্টনার ফান্ড</option>
+                <option value="Ifty">Ifty</option>
+                <option value="Ratul">Ratul</option>
+                <option value="Hasib">Hasib</option>
+                <option value="Tanjir">Tanjir</option>
+                <option value="Shared Fund">Shared Partner Fund</option>
               </select>
             </div>
 
             <!-- Payment Method -->
             <div class="form-group">
-              <label class="form-label">পেমেন্ট মাধ্যম (Method) <span class="req">*</span></label>
+              <label class="form-label">Payment Method <span class="req">*</span></label>
               <select id="partner-form-method" class="form-control" required>
                 <option value="bKash">📱 bKash (01834093932)</option>
-                <option value="Cash">💵 Cash (নগদ ক্যাশ)</option>
+                <option value="Cash">Cash</option>
                 <option value="Rocket">🚀 Rocket (018927170930)</option>
                 <option value="Bank">🏦 Bank Transfer</option>
               </select>
@@ -4569,13 +5450,13 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
             <!-- Amount -->
             <div class="form-group">
-              <label class="form-label">টাকার পরিমাণ (Amount BDT) <span class="req">*</span></label>
+              <label class="form-label">Amount (BDT) <span class="req">*</span></label>
               <input type="number" step="any" min="1" id="partner-form-amount" class="form-control" value="250" required style="font-size: 1.15rem; font-weight: 700; color: var(--accent-green);">
             </div>
 
             <!-- Date (Strictly Friday-Only Dropdown for Deposit, Standard Date for Expense) -->
             <div class="form-group" id="partner-date-group">
-              <label class="form-label" id="partner-date-label">শুক্রবার জমার তারিখ (Friday Date) <span class="req">*</span></label>
+              <label class="form-label" id="partner-date-label">Friday Deposit Date <span class="req">*</span></label>
               <select id="partner-form-friday-select" class="form-control" style="font-weight: 600; color: var(--accent-purple); background: var(--bg-input); cursor: pointer;">
                 <!-- Populated dynamically with Fridays only! -->
               </select>
@@ -4584,17 +5465,17 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
             <!-- Description / Note -->
             <div class="form-group full-width">
-              <label class="form-label">বিবরণ / নোটস (Description)</label>
-              <input type="text" id="partner-form-desc" class="form-control" placeholder="যেমন: শুক্রবার ২৫০ টাকা জমা, অফিস চা-নাস্তা খরচ...">
+              <label class="form-label">Description / Notes</label>
+              <input type="text" id="partner-form-desc" class="form-control" placeholder="e.g. Weekly Friday ৳250 deposit, team snacks...">
             </div>
 
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-outline" onclick="closePartnerModal()">বাতিল</button>
+            <button type="button" class="btn btn-outline" onclick="closePartnerModal()">Cancel</button>
             <button type="submit" class="btn btn-success" id="partner-save-btn">
               <i class="fa-solid fa-floppy-disk"></i>
-              <span>হিসাব সেভ করুন</span>
+              <span>Save Entry</span>
             </button>
           </div>
         </form>
@@ -4603,21 +5484,21 @@ HTML_CONTENT = r'''<!DOCTYPE html>
   </div>
 
   <!-- ==========================================================================
-       MODAL: PARTNER WHATSAPP PHONES SETUP (পার্টনারদের WhatsApp নাম্বার সেটআপ)
+       MODAL: PARTNER WHATSAPP PHONES SETUP
        ========================================================================== -->
   <div class="modal-overlay" id="partner-phones-modal">
     <div class="modal-box" style="max-width: 480px;">
       <div class="modal-header">
         <h3 class="modal-title">
           <i class="fa-brands fa-whatsapp" style="color: #25D366;"></i>
-          <span>পার্টনারদের WhatsApp নাম্বার সেটআপ</span>
+          <span>Partners WhatsApp Number Setup</span>
         </h3>
         <button class="modal-close-btn" onclick="closePartnerPhonesModal()">&times;</button>
       </div>
 
       <div class="modal-body">
         <p style="color: var(--text-muted); font-size: 0.86rem; margin-bottom: 16px; line-height: 1.5;">
-          প্রতি বৃহস্পতিবার স্বয়ংক্রিয়ভাবে এবং ১-ক্লিকে শুক্রবারের ২৫০৳ তহবিল জমার রিমাইন্ডার পাঠানোর জন্য ৪ পার্টনারের WhatsApp নাম্বার দিন:
+          Enter each partner's WhatsApp number for automated Thursday reminders and one-click Friday ৳250 deposit alerts:
         </p>
 
         <form id="partner-phones-form" onsubmit="handleSavePartnerPhones(event)">
@@ -4625,39 +5506,39 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
             <div class="form-group">
               <label class="form-label">
-                <i class="fa-solid fa-user-tie" style="color: var(--accent-blue);"></i> Ifty (ইফতি) WhatsApp নাম্বার
+                <i class="fa-solid fa-user-tie" style="color: var(--accent-blue);"></i> Ifty WhatsApp Number
               </label>
-              <input type="tel" id="input-phone-ifty" class="form-control" placeholder="018XXXXXXXX বা 017XXXXXXXX">
+              <input type="tel" id="input-phone-ifty" class="form-control" placeholder="e.g. 018XXXXXXXX or 017XXXXXXXX">
             </div>
 
             <div class="form-group">
               <label class="form-label">
-                <i class="fa-solid fa-user-astronaut" style="color: var(--accent-green);"></i> Ratul (রাতুল) WhatsApp নাম্বার
+                <i class="fa-solid fa-user-astronaut" style="color: var(--accent-green);"></i> Ratul WhatsApp Number
               </label>
-              <input type="tel" id="input-phone-ratul" class="form-control" placeholder="018XXXXXXXX বা 017XXXXXXXX">
+              <input type="tel" id="input-phone-ratul" class="form-control" placeholder="e.g. 018XXXXXXXX or 017XXXXXXXX">
             </div>
 
             <div class="form-group">
               <label class="form-label">
-                <i class="fa-solid fa-user-ninja" style="color: var(--accent-amber);"></i> Hasib (হাসিব) WhatsApp নাম্বার
+                <i class="fa-solid fa-user-ninja" style="color: var(--accent-amber);"></i> Hasib WhatsApp Number
               </label>
-              <input type="tel" id="input-phone-hasib" class="form-control" placeholder="018XXXXXXXX বা 017XXXXXXXX">
+              <input type="tel" id="input-phone-hasib" class="form-control" placeholder="e.g. 018XXXXXXXX or 017XXXXXXXX">
             </div>
 
             <div class="form-group">
               <label class="form-label">
-                <i class="fa-solid fa-user-gear" style="color: var(--accent-bkash);"></i> Tanjir (তানজির) WhatsApp নাম্বার
+                <i class="fa-solid fa-user-gear" style="color: var(--accent-bkash);"></i> Tanjir WhatsApp Number
               </label>
-              <input type="tel" id="input-phone-tanjir" class="form-control" placeholder="018XXXXXXXX বা 017XXXXXXXX">
+              <input type="tel" id="input-phone-tanjir" class="form-control" placeholder="e.g. 018XXXXXXXX or 017XXXXXXXX">
             </div>
 
           </div>
 
           <div class="modal-footer" style="margin-top: 20px;">
-            <button type="button" class="btn btn-outline" onclick="closePartnerPhonesModal()">বাতিল</button>
+            <button type="button" class="btn btn-outline" onclick="closePartnerPhonesModal()">Cancel</button>
             <button type="submit" class="btn btn-success" style="background: #25D366; border: none;">
               <i class="fa-solid fa-floppy-disk"></i>
-              <span>নাম্বারগুলো সেভ করুন</span>
+              <span>Save Phone Numbers</span>
             </button>
           </div>
         </form>
@@ -4665,11 +5546,50 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     </div>
   </div>
 
+  <!-- ==========================================================================
+       MODAL: SUPER ADMIN TEAM ACCESS CONTROL
+       ========================================================================== -->
+  <div class="modal-overlay" id="team-access-modal">
+    <div class="modal-box" style="max-width: 640px;">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i class="fa-solid fa-user-shield" style="color: var(--gold-primary);"></i>
+          <span>Team Access &amp; Member Approvals</span>
+        </div>
+        <button class="modal-close" onclick="closeTeamAccessModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+        <div style="background: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.3); padding: 10px 14px; border-radius: 10px; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">
+          <i class="fa-solid fa-shield-halved" style="color: var(--gold-primary);"></i>
+          Only approved team members can read or edit business data in Firebase Realtime Database.
+        </div>
+
+        <div class="team-section-title">
+          <span><i class="fa-solid fa-hourglass-half" style="color: var(--accent-amber);"></i> Pending Access Requests</span>
+          <span id="team-pending-count-label">0 pending</span>
+        </div>
+        <div id="admin-pending-list"></div>
+
+        <div class="team-section-title" style="margin-top: 20px;">
+          <span><i class="fa-solid fa-users-check" style="color: var(--accent-green);"></i> Approved Team Members</span>
+          <span id="team-approved-count-label">1 owner</span>
+        </div>
+        <div id="admin-approved-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeTeamAccessModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- End of #app-protected-shell -->
+
   <!-- Toast Container -->
   <div class="toast-container" id="toast-box"></div>
 
-  <!-- Firebase App and Realtime Database SDKs (v9 Compat) -->
+  <!-- Firebase App, Auth and Realtime Database SDKs (v9 Compat) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
   <!-- ==========================================================================
@@ -4696,13 +5616,25 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       measurementId: "G-C05T8GYVY5"
     };
 
+    const SUPER_ADMIN_EMAIL = "robayet241-35-344@diu.edu.bd";
+    let fbAuth = null;
     let rtdb = null;
     let isCloudSynced = false;
+    let activeUnlockedUid = null;
+    let activeIsSuperAdmin = false;
+    let pendingApprovalListenerRef = null;
+    let adminRequestsListenerRef = null;
+    let adminApprovedListenerRef = null;
+    let adminPendingRequests = {};
+    let adminApprovedMembers = {};
 
     try {
       if (typeof firebase !== "undefined") {
         if (!firebase.apps.length) {
           firebase.initializeApp(firebaseConfig);
+        }
+        if (typeof firebase.auth === "function") {
+          fbAuth = firebase.auth();
         }
         rtdb = firebase.database();
       }
@@ -4848,13 +5780,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       return [];
     }
 
-    // Cashbook Realtime Sync Setup
+    // Cashbook Realtime Sync Setup (Gated behind verified + approved session)
     function initCashbookRealtime() {
-      // 1. Load local cache first
+      if (!activeUnlockedUid) return;
       allCashRecords = loadCashFromLocalStorage() || [];
       updateCashbookUI();
 
-      // 2. Firebase Cloud Realtime Listener
       if (rtdb) {
         rtdb.ref('cashbook').on('value', (snapshot) => {
           const val = snapshot.val();
@@ -4872,6 +5803,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           updateCashbookUI();
         }, (err) => {
           console.warn('Firebase cashbook sync error:', err);
+          handleRealtimePermissionError(err);
         });
       }
     }
@@ -4912,7 +5844,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         }
       });
 
-      // Include all Business Expenses logged in Expense Tracker (দৈনিক খরচ খাতা)
+      // Include all Business Expenses logged in Expense Tracker
       let expenseTrackerTotal = 0;
       if (Array.isArray(allExpenseRecords)) {
         allExpenseRecords.forEach(e => {
@@ -4954,11 +5886,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
       // Update Nav Badges
       const elNavCust = document.getElementById('nav-badge-customer-count');
-      if (elNavCust) elNavCust.textContent = `${allRecords.length} জন`;
+      if (elNavCust) elNavCust.textContent = `${allRecords.length} Clients`;
       const elNavCash = document.getElementById('nav-badge-cash-net');
-      if (elNavCash) elNavCash.textContent = `ক্যাশ: ৳ ${formatBDT(cashIn)}`;
+      if (elNavCash) elNavCash.textContent = `Cash: ৳ ${formatBDT(cashIn)}`;
       const elNavBkash = document.getElementById('nav-badge-bkash-net');
-      if (elNavBkash) elNavBkash.textContent = `বিকাশ: ৳ ${formatBDT(bkashIn)}`;
+      if (elNavBkash) elNavBkash.textContent = `bKash: ৳ ${formatBDT(bkashIn)}`;
 
       renderCashbookTable();
     }
@@ -5054,8 +5986,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         }
 
         let typeBadge = type === 'in' 
-          ? `<span class="entry-type-badge type-in"><i class="fa-solid fa-circle-down"></i> জমা</span>` 
-          : `<span class="entry-type-badge type-out"><i class="fa-solid fa-circle-up"></i> খরচ</span>`;
+          ? `<span class="entry-type-badge type-in"><i class="fa-solid fa-circle-down"></i> Inflow</span>` 
+          : `<span class="entry-type-badge type-out"><i class="fa-solid fa-circle-up"></i> Outflow</span>`;
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -5081,10 +6013,10 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           </td>
           <td class="text-center">
             <div class="row-actions" style="justify-content: center;">
-              <button class="action-btn" onclick="openCashEditModal(${r.id})" title="সম্পাদনা">
+              <button class="action-btn" onclick="openCashEditModal(${r.id})" title="Edit">
                 <i class="fa-solid fa-pen-to-square"></i>
               </button>
-              <button class="action-btn del" onclick="deleteCashRecord(${r.id})" title="মুছে ফেলুন">
+              <button class="action-btn del" onclick="deleteCashRecord(${r.id})" title="Delete">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -5099,7 +6031,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       document.getElementById('cash-form-id').value = '';
       document.getElementById('cash-modal-title').innerHTML = `
         <i class="fa-solid fa-money-bill-transfer" style="color: var(--blue-glow);"></i>
-        <span>ক্যাশ / বিকাশ হিসাব এন্ট্রি</span>
+        <span>Cash & bKash Entry</span>
       `;
 
       // Select default account
@@ -5137,13 +6069,13 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         saveBtn.className = 'btn btn-outline';
         saveBtn.style.borderColor = 'rgba(239, 68, 68, 0.6)';
         saveBtn.style.color = 'var(--accent-red)';
-        saveBtn.innerHTML = '<i class="fa-solid fa-arrow-up-from-bracket"></i> <span>খরচ এন্ট্রি সেভ করুন</span>';
+        saveBtn.innerHTML = '<i class="fa-solid fa-arrow-up-from-bracket"></i> <span>Save Outflow Entry</span>';
         amtInput.style.color = 'var(--accent-red)';
       } else {
         saveBtn.className = 'btn btn-success';
         saveBtn.style.borderColor = '';
         saveBtn.style.color = '#ffffff';
-        saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> <span>জমা এন্ট্রি সেভ করুন</span>';
+        saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> <span>Save Inflow Entry</span>';
         amtInput.style.color = 'var(--accent-green)';
       }
     }
@@ -5168,7 +6100,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
       document.getElementById('cash-modal-title').innerHTML = `
         <i class="fa-solid fa-pen-to-square" style="color: var(--blue-glow);"></i>
-        <span>ক্যাশ / বিকাশ হিসাব সম্পাদনা</span>
+        <span>Edit Cash / bKash Entry</span>
       `;
 
       updateCashModalTheme();
@@ -5226,8 +6158,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       saveCashToLocalStorage(allCashRecords);
       updateCashbookUI();
 
-      const typeLabel = data.type === 'in' ? 'জমা' : 'খরচ';
-      showToast(`✅ ৳${formatBDT(data.amount)} (${data.account}) ${typeLabel} হিসাব সফলভাবে সেভ হয়েছে!`);
+      const typeLabel = data.type === 'in' ? 'Inflow' : 'Outflow';
+      showToast(`✅ ৳${formatBDT(data.amount)} (${data.account}) ${typeLabel} saved successfully!`);
       return true;
     }
 
@@ -5236,8 +6168,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       const rec = allCashRecords.find(r => Number(r.id) === targetId);
       if (!rec) return;
 
-      const desc = rec.source ? `"${rec.source}"` : `${rec.account}-এর`;
-      if (!confirm(`আপনি কি নিশ্চিত যে ${desc} ৳${formatBDT(rec.amount)} হিসাবটি মুছে ফেলতে চান?`)) {
+      const desc = rec.source ? `"${rec.source}"` : `${rec.account}`;
+      if (!confirm(`Are you sure you want to delete this ${desc} entry of ৳${formatBDT(rec.amount)}?`)) {
         return;
       }
 
@@ -5253,12 +6185,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       allCashRecords = allCashRecords.filter(r => Number(r.id) !== targetId);
       saveCashToLocalStorage(allCashRecords);
       updateCashbookUI();
-      showToast('🗑️ হিসাবটি মুছে ফেলা হয়েছে');
+      showToast('🗑️ Entry deleted');
     }
 
     function exportCashbookCSV() {
       if (allCashRecords.length === 0) {
-        alert('এক্সপোর্ট করার মতো কোনো ক্যাশ বা বিকাশ লেনদেন পাওয়া যায়নি।');
+        alert('No Cash or bKash transactions available to export.');
         return;
       }
 
@@ -5269,7 +6201,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         const type = r.type || 'in';
         const inAmt = type === 'in' ? amt : 0;
         const outAmt = type === 'out' ? amt : 0;
-        csv += `${idx + 1},"${r.date || ''}","${r.account || ''}","${type === 'in' ? 'Inflow (জমা)' : 'Outflow (খরচ)'}","${(r.source || '').replace(/"/g, '""')}","${(r.ref || '').replace(/"/g, '""')}",${inAmt},${outAmt},"${(r.notes || '').replace(/"/g, '""')}"\r\n`;
+        csv += `${idx + 1},"${r.date || ''}","${r.account || ''}","${type === 'in' ? 'Inflow' : 'Outflow'}","${(r.source || '').replace(/"/g, '""')}","${(r.ref || '').replace(/"/g, '""')}",${inAmt},${outAmt},"${(r.notes || '').replace(/"/g, '""')}"\r\n`;
       });
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -5280,7 +6212,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast('📥 ক্যাশ ও বিকাশ খাতা Excel (CSV) ডাউনলোড সম্পন্ন হয়েছে');
+      showToast('📥 Cash & bKash CSV downloaded');
     }
 
 
@@ -5312,6 +6244,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     }
 
     function initExpenseRealtime() {
+      if (!activeUnlockedUid) return;
       allExpenseRecords = loadExpenseFromLocalStorage() || [];
       updateExpenseUI();
 
@@ -5332,6 +6265,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           updateExpenseUI();
         }, (err) => {
           console.warn('Firebase expense sync error:', err);
+          handleRealtimePermissionError(err);
         });
       }
     }
@@ -5358,12 +6292,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           monthExp += amt;
         }
 
-        const cat = r.category || '📝 অন্যান্য খরচ';
+        const cat = r.category || 'Other Expenses';
         catMap[cat] = (catMap[cat] || 0) + amt;
       });
 
       // Find top category
-      let topCat = 'নেই';
+      let topCat = 'None';
       let topCatAmt = 0;
       for (const [c, a] of Object.entries(catMap)) {
         if (a > topCatAmt) {
@@ -5391,7 +6325,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
       // Update Master Nav badge
       const elNavExp = document.getElementById('nav-badge-expense-total');
-      if (elNavExp) elNavExp.textContent = `খরচ: ৳ ${formatBDT(totalExp)}`;
+      if (elNavExp) elNavExp.textContent = `Expense: ৳ ${formatBDT(totalExp)}`;
 
       renderExpenseTable();
       // Sync Total Funds in Cash & bKash Register so all expenses deduct from Total Funds
@@ -5410,15 +6344,16 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     }
 
     function getCategoryBadge(cat) {
-      if (!cat) return '<span class="cat-badge other">📝 অন্যান্য</span>';
-      if (cat.includes('প্যাকেজিং')) return `<span class="cat-badge pkg">${escapeHtml(cat)}</span>`;
-      if (cat.includes('ডেলিভারি')) return `<span class="cat-badge deliv">${escapeHtml(cat)}</span>`;
-      if (cat.includes('মাল') || cat.includes('কাপড়')) return `<span class="cat-badge stock">${escapeHtml(cat)}</span>`;
-      if (cat.includes('বুস্টিং')) return `<span class="cat-badge ads">${escapeHtml(cat)}</span>`;
-      if (cat.includes('ভাড়া')) return `<span class="cat-badge rent">${escapeHtml(cat)}</span>`;
-      if (cat.includes('বিদ্যুৎ') || cat.includes('ইন্টারনেট')) return `<span class="cat-badge util">${escapeHtml(cat)}</span>`;
-      if (cat.includes('বেতন')) return `<span class="cat-badge staff">${escapeHtml(cat)}</span>`;
-      if (cat.includes('নাস্তা')) return `<span class="cat-badge tea">${escapeHtml(cat)}</span>`;
+      if (!cat) return '<span class="cat-badge other">Other Expenses</span>';
+      const c = String(cat).toLowerCase();
+      if (c.includes('packaging') || c.includes('poly')) return `<span class="cat-badge pkg">${escapeHtml(cat)}</span>`;
+      if (c.includes('delivery') || c.includes('courier')) return `<span class="cat-badge deliv">${escapeHtml(cat)}</span>`;
+      if (c.includes('stock') || c.includes('fabric')) return `<span class="cat-badge stock">${escapeHtml(cat)}</span>`;
+      if (c.includes('boosting') || c.includes('ads')) return `<span class="cat-badge ads">${escapeHtml(cat)}</span>`;
+      if (c.includes('rent')) return `<span class="cat-badge rent">${escapeHtml(cat)}</span>`;
+      if (c.includes('electricity') || c.includes('internet') || c.includes('wifi')) return `<span class="cat-badge util">${escapeHtml(cat)}</span>`;
+      if (c.includes('salary') || c.includes('staff')) return `<span class="cat-badge staff">${escapeHtml(cat)}</span>`;
+      if (c.includes('tea') || c.includes('refresh')) return `<span class="cat-badge tea">${escapeHtml(cat)}</span>`;
       return `<span class="cat-badge other">${escapeHtml(cat)}</span>`;
     }
 
@@ -5509,10 +6444,10 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           </td>
           <td class="text-center">
             <div class="row-actions" style="justify-content: center;">
-              <button class="action-btn" onclick="openExpenseEditModal(${r.id})" title="সম্পাদনা">
+              <button class="action-btn" onclick="openExpenseEditModal(${r.id})" title="Edit">
                 <i class="fa-solid fa-pen-to-square"></i>
               </button>
-              <button class="action-btn del" onclick="deleteExpenseRecord(${r.id})" title="মুছে ফেলুন">
+              <button class="action-btn del" onclick="deleteExpenseRecord(${r.id})" title="Delete">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -5527,7 +6462,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       document.getElementById('exp-form-id').value = '';
       document.getElementById('expense-modal-title').innerHTML = `
         <i class="fa-solid fa-receipt" style="color: #f87171;"></i>
-        <span>দৈনিক খরচ হিসাব এন্ট্রি (Add Expense)</span>
+        <span>Add Business Expense</span>
       `;
       document.getElementById('exp-form-date').value = new Date().toISOString().split('T')[0];
       document.getElementById('expense-entry-modal').classList.add('active');
@@ -5542,7 +6477,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       if (!rec) return;
 
       document.getElementById('exp-form-id').value = rec.id;
-      document.getElementById('exp-form-category').value = rec.category || '📝 অন্যান্য খরচ';
+      document.getElementById('exp-form-category').value = rec.category || 'Other Expenses';
       document.getElementById('exp-form-amount').value = rec.amount || 0;
       document.getElementById('exp-form-date').value = rec.date || new Date().toISOString().split('T')[0];
       document.getElementById('exp-form-account').value = rec.account || 'Cash';
@@ -5552,7 +6487,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
       document.getElementById('expense-modal-title').innerHTML = `
         <i class="fa-solid fa-pen-to-square" style="color: #f87171;"></i>
-        <span>খরচ হিসাব সম্পাদনা (Edit Expense)</span>
+        <span>Edit Business Expense</span>
       `;
 
       document.getElementById('expense-entry-modal').classList.add('active');
@@ -5608,7 +6543,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       saveExpenseToLocalStorage(allExpenseRecords);
       updateExpenseUI();
 
-      showToast(`✅ ৳${formatBDT(data.amount)} খরচের হিসাব (${data.category}) সফলভাবে সেভ হয়েছে!`);
+      showToast(`✅ Expense of ৳${formatBDT(data.amount)} (${data.category}) saved!`);
       return true;
     }
 
@@ -5617,8 +6552,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       const rec = allExpenseRecords.find(r => Number(r.id) === targetId);
       if (!rec) return;
 
-      const desc = rec.description ? `"${rec.description}"` : `${rec.category}-এর`;
-      if (!confirm(`আপনি কি নিশ্চিত যে ${desc} ৳${formatBDT(rec.amount)} খরচের হিসাবটি মুছে ফেলতে চান?`)) {
+      const desc = rec.description ? `"${rec.description}"` : `${rec.category}`;
+      if (!confirm(`Are you sure you want to delete this expense of ৳${formatBDT(rec.amount)} (${desc})?`)) {
         return;
       }
 
@@ -5634,12 +6569,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       allExpenseRecords = allExpenseRecords.filter(r => Number(r.id) !== targetId);
       saveExpenseToLocalStorage(allExpenseRecords);
       updateExpenseUI();
-      showToast('🗑️ খরচের হিসাবটি মুছে ফেলা হয়েছে');
+      showToast('🗑️ Expense deleted');
     }
 
     function exportExpenseCSV() {
       if (allExpenseRecords.length === 0) {
-        alert('এক্সপোর্ট করার মতো কোনো খরচের হিসাব পাওয়া যায়নি।');
+        alert('No expense entries available to export.');
         return;
       }
 
@@ -5657,13 +6592,13 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast('📥 খরচ খাতা Excel (CSV) ডাউনলোড সম্পন্ন হয়েছে');
+      showToast('📥 Expense CSV downloaded');
     }
 
 
     // ==========================================================================
     // ==========================================================================
-    // PARTNER FUND (৪ পার্টনারের শুক্রবারের জমা ও খরচ তহবিল) STATE & METHODS
+    // PARTNER FUND (4 PARTNERS FRIDAY CONTRIBUTION & EXPENSE LEDGER)
     // ==========================================================================
     let allPartnerRecords = [];
     let currentPartnerFilter = 'all';
@@ -5749,7 +6684,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
       updatePartnerPhonesUI();
       closePartnerPhonesModal();
-      showToast('✅ পার্টনারদের WhatsApp নাম্বার সফলভাবে সংরক্ষিত হয়েছে!');
+      showToast('✅ Partners WhatsApp numbers saved!');
     }
 
     function updatePartnerPhonesUI() {
@@ -5758,16 +6693,13 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         const key = name.toLowerCase();
         const valElem = document.getElementById(`partner-phone-val-${key}`);
         if (valElem) {
-          valElem.textContent = phone ? phone : '+ নাম্বার দিন';
+          valElem.textContent = phone ? phone : '+ Add Number';
           valElem.style.color = phone ? 'var(--accent-wa)' : 'var(--text-dim)';
         }
       });
     }
 
-    function toBengaliNumerals(str) {
-      const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-      return String(str).replace(/[0-9]/g, w => bnDigits[parseInt(w, 10)]);
-    }
+
 
     function formatLocalDateISO(d) {
       const y = d.getFullYear();
@@ -5788,19 +6720,19 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       return formatLocalDateISO(fDate);
     }
 
-    function formatFridayBengali(dateStr) {
+    function formatFridayEnglish(dateStr) {
       if (!dateStr) return '';
       try {
         const parts = dateStr.split('-');
         if (parts.length === 3) {
-          const year = toBengaliNumerals(parts[0]);
+          const year = parts[0];
           const monthIdx = parseInt(parts[1], 10) - 1;
-          const day = toBengaliNumerals(String(parseInt(parts[2], 10)).padStart(2, '0'));
-          const monthsBn = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
-          return `${day} ${monthsBn[monthIdx] || parts[1]} ${year} (শুক্রবার)`;
+          const day = String(parseInt(parts[2], 10)).padStart(2, '0');
+          const monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+          return `Fri, ${day} ${monthsEn[monthIdx] || parts[1]} ${year}`;
         }
       } catch (e) {}
-      return dateStr + ' (শুক্রবার)';
+      return dateStr + ' (Friday)';
     }
 
     // Populate Friday-Only Dropdown (Strictly Fridays only)
@@ -5820,13 +6752,13 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         const iso = formatLocalDateISO(d);
 
         let tag = '';
-        if (offset === 0) tag = ' [চলতি সপ্তাহ ⭐]';
-        else if (offset === -1) tag = ' [গত সপ্তাহ]';
-        else if (offset === 1) tag = ' [পরবর্তী সপ্তাহ]';
+        if (offset === 0) tag = ' [This Week]';
+        else if (offset === -1) tag = ' [Last Week]';
+        else if (offset === 1) tag = ' [Next Week]';
 
         fridayList.push({
           dateStr: iso,
-          label: `${formatFridayBengali(iso)}${tag}`,
+          label: `${formatFridayEnglish(iso)}${tag}`,
           isCurrent: (offset === 0)
         });
       }
@@ -5835,7 +6767,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       if (selectedVal && !fridayList.some(f => f.dateStr === selectedVal)) {
         fridayList.unshift({
           dateStr: selectedVal,
-          label: formatFridayBengali(selectedVal),
+          label: formatFridayEnglish(selectedVal),
           isCurrent: false
         });
       }
@@ -5855,6 +6787,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     }
 
     function initPartnerRealtime() {
+      if (!activeUnlockedUid) return;
       allPartnerRecords = loadPartnerFromLocalStorage() || [];
       partnerPhoneNumbers = loadPartnerPhonesFromLocalStorage();
       updatePartnerPhonesUI();
@@ -5878,6 +6811,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           updatePartnerUI();
         }, (err) => {
           console.warn('Firebase partner fund sync error:', err);
+          handleRealtimePermissionError(err);
         });
 
         // 2. Listen for Partner WhatsApp Phone Numbers across all devices
@@ -5890,6 +6824,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           }
         }, (err) => {
           console.warn('Firebase partner phones sync error:', err);
+          handleRealtimePermissionError(err);
         });
       }
     }
@@ -5952,7 +6887,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       if (elFriStatus) elFriStatus.textContent = `${activeFridayPaidPartners.size}/4`;
 
       const elFriDate = document.getElementById('partner-kpi-friday-date');
-      if (elFriDate) elFriDate.textContent = formatFridayBengali(activeFri);
+      if (elFriDate) elFriDate.textContent = formatFridayEnglish(activeFri);
 
       // Update Individual Member Cards Total & Last Date
       const elIftyTot = document.getElementById('partner-stat-ifty-total');
@@ -5985,27 +6920,27 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         if (pillElem) {
           if (isPaid) {
             pillElem.className = 'partner-friday-status-pill paid';
-            pillElem.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>চলতি শুক্রবার: ২৫০৳ জমা সম্পন্ন</span>`;
+            pillElem.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>This Friday: ৳250 Paid</span>`;
           } else {
             pillElem.className = 'partner-friday-status-pill due';
-            pillElem.innerHTML = `<i class="fa-solid fa-clock"></i> <span>চলতি শুক্রবার: ২৫০৳ বাকি</span>`;
+            pillElem.innerHTML = `<i class="fa-solid fa-clock"></i> <span>This Friday: ৳250 Due</span>`;
           }
         }
 
         if (btnWa) {
           if (isPaid) {
             btnWa.style.opacity = '0.65';
-            btnWa.title = 'ইতোমধ্যে এই শুক্রবারের ২৫০৳ জমা দিয়েছেন';
+            btnWa.title = 'Already paid ৳250 for this Friday';
           } else {
             btnWa.style.opacity = '1';
-            btnWa.title = 'বৃহস্পতিবার WhatsApp রিমাইন্ডার পাঠান';
+            btnWa.title = 'Send Thursday WhatsApp Reminder';
           }
         }
       });
 
       // Update Nav Badge
       const elNavPart = document.getElementById('nav-badge-partner-balance');
-      if (elNavPart) elNavPart.textContent = `ফান্ড: ৳ ${formatBDT(netBalance)}`;
+      if (elNavPart) elNavPart.textContent = `Fund: ৳ ${formatBDT(netBalance)}`;
 
       renderPartnerTable();
     }
@@ -6026,14 +6961,14 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       const n = name.trim();
       const nLower = n.toLowerCase();
 
-      if (nLower.includes('ifty') || nLower.includes('ইফতি')) {
-        return `<span class="partner-badge ifty"><i class="fa-solid fa-user-tie"></i> Ifty (ইফতি)</span>`;
-      } else if (nLower.includes('ratul') || nLower.includes('রাতুল')) {
-        return `<span class="partner-badge ratul"><i class="fa-solid fa-user-astronaut"></i> Ratul (রাতুল)</span>`;
-      } else if (nLower.includes('hasib') || nLower.includes('হাসিব')) {
-        return `<span class="partner-badge hasib"><i class="fa-solid fa-user-ninja"></i> Hasib (হাসিব)</span>`;
-      } else if (nLower.includes('tanjir') || nLower.includes('তানজির')) {
-        return `<span class="partner-badge tanjir"><i class="fa-solid fa-user-gear"></i> Tanjir (তানজির)</span>`;
+      if (nLower.includes('ifty')) {
+        return `<span class="partner-badge ifty"><i class="fa-solid fa-user-tie"></i> Ifty</span>`;
+      } else if (nLower.includes('ratul')) {
+        return `<span class="partner-badge ratul"><i class="fa-solid fa-user-astronaut"></i> Ratul</span>`;
+      } else if (nLower.includes('hasib')) {
+        return `<span class="partner-badge hasib"><i class="fa-solid fa-user-ninja"></i> Hasib</span>`;
+      } else if (nLower.includes('tanjir')) {
+        return `<span class="partner-badge tanjir"><i class="fa-solid fa-user-gear"></i> Tanjir</span>`;
       } else {
         return `<span class="partner-badge fund-expense"><i class="fa-solid fa-handshake"></i> ${escapeHtml(name)}</span>`;
       }
@@ -6105,8 +7040,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         }
 
         let typeBadge = (type === 'deposit')
-          ? `<span class="entry-type-badge type-in"><i class="fa-solid fa-circle-down"></i> জমা</span>`
-          : `<span class="entry-type-badge type-out"><i class="fa-solid fa-circle-up"></i> খরচ</span>`;
+          ? `<span class="entry-type-badge type-in"><i class="fa-solid fa-circle-down"></i> Inflow</span>`
+          : `<span class="entry-type-badge type-out"><i class="fa-solid fa-circle-up"></i> Outflow</span>`;
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -6129,10 +7064,10 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           </td>
           <td class="text-center">
             <div class="row-actions" style="justify-content: center;">
-              <button class="action-btn" onclick="openPartnerEditModal(${r.id})" title="সম্পাদনা">
+              <button class="action-btn" onclick="openPartnerEditModal(${r.id})" title="Edit">
                 <i class="fa-solid fa-pen-to-square"></i>
               </button>
-              <button class="action-btn del" onclick="deletePartnerRecord(${r.id})" title="মুছে ফেলুন">
+              <button class="action-btn del" onclick="deletePartnerRecord(${r.id})" title="Delete">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -6155,7 +7090,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       } else {
         document.getElementById('partner-type-dep').checked = true;
         document.getElementById('partner-form-amount').value = '250';
-        document.getElementById('partner-form-desc').value = 'শুক্রবার ২৫০ টাকা জমা';
+        document.getElementById('partner-form-desc').value = 'Friday ৳250 weekly deposit';
         document.getElementById('partner-form-name').value = 'Ifty';
         populateFridayOptions();
       }
@@ -6167,7 +7102,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     function openQuickPartnerDeposit(partnerName) {
       openPartnerModal('deposit');
       document.getElementById('partner-form-name').value = partnerName;
-      document.getElementById('partner-form-desc').value = `${partnerName}-এর শুক্রবার ২৫০ টাকা জমা`;
+      document.getElementById('partner-form-desc').value = `${partnerName} - Friday ৳250 weekly deposit`;
     }
 
     function closePartnerModal() {
@@ -6183,7 +7118,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       const standardDate = document.getElementById('partner-form-date');
 
       if (isExp) {
-        dateLabel.innerHTML = 'খরচের তারিখ (Expense Date) <span class="req">*</span>';
+        dateLabel.innerHTML = 'Expense Date <span class="req">*</span>';
         if (fridaySelect) fridaySelect.style.display = 'none';
         if (standardDate) {
           standardDate.style.display = 'block';
@@ -6192,10 +7127,10 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         saveBtn.className = 'btn btn-outline';
         saveBtn.style.borderColor = 'rgba(239, 68, 68, 0.6)';
         saveBtn.style.color = 'var(--accent-red)';
-        saveBtn.innerHTML = '<i class="fa-solid fa-arrow-up-from-bracket"></i> <span>ফান্ড খরচ সেভ করুন</span>';
+        saveBtn.innerHTML = '<i class="fa-solid fa-arrow-up-from-bracket"></i> <span>Save Fund Expense</span>';
         amtInput.style.color = 'var(--accent-red)';
       } else {
-        dateLabel.innerHTML = 'শুক্রবার জমার তারিখ (Friday Date) <span class="req">*</span>';
+        dateLabel.innerHTML = 'Friday Deposit Date <span class="req">*</span>';
         if (fridaySelect) {
           fridaySelect.style.display = 'block';
           if (!fridaySelect.value) populateFridayOptions();
@@ -6204,7 +7139,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         saveBtn.className = 'btn btn-success';
         saveBtn.style.borderColor = '';
         saveBtn.style.color = '#ffffff';
-        saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> <span>জমা হিসাব সেভ করুন</span>';
+        saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> <span>Save Deposit</span>';
         amtInput.style.color = 'var(--accent-green)';
       }
     }
@@ -6282,8 +7217,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       savePartnerToLocalStorage(allPartnerRecords);
       updatePartnerUI();
 
-      const typeLabel = (data.type === 'deposit') ? 'জমা' : 'খরচ';
-      showToast(`✅ ${data.partner}-এর ৳${formatBDT(data.amount)} (${data.method}) ${typeLabel} সফলভাবে সেভ হয়েছে!`);
+      const typeLabel = (data.type === 'deposit') ? 'Deposit' : 'Expense';
+      showToast(`✅ ${data.partner}: ৳${formatBDT(data.amount)} (${data.method}) ${typeLabel} saved!`);
       return true;
     }
 
@@ -6292,7 +7227,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       const rec = allPartnerRecords.find(r => Number(r.id) === targetId);
       if (!rec) return;
 
-      if (!confirm(`আপনি কি নিশ্চিত যে ${rec.partner}-এর ৳${formatBDT(rec.amount)} হিসাবটি মুছে ফেলতে চান?`)) {
+      if (!confirm(`Are you sure you want to delete ${rec.partner}'s ৳${formatBDT(rec.amount)} entry?`)) {
         return;
       }
 
@@ -6307,7 +7242,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       allPartnerRecords = allPartnerRecords.filter(r => Number(r.id) !== targetId);
       savePartnerToLocalStorage(allPartnerRecords);
       updatePartnerUI();
-      showToast('🗑️ পার্টনার হিসাবটি মুছে ফেলা হয়েছে');
+      showToast('🗑️ Partner fund entry deleted');
     }
 
     // WhatsApp Reminder Send Functions
@@ -6316,7 +7251,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       let phone = rawPhone.replace(/[^0-9]/g, '');
 
       if (!phone) {
-        showToast(`⚠️ ${partnerName}-এর WhatsApp নাম্বার দেওয়া নেই! দয়া করে নাম্বার দিন।`);
+        showToast(`⚠️ WhatsApp number not set for ${partnerName}. Please add a number.`);
         openPartnerPhonesModal();
         return;
       }
@@ -6329,23 +7264,23 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       }
 
       const activeFri = getActiveFridayDate();
-      const friDisplay = formatFridayBengali(activeFri);
+      const friDisplay = formatFridayEnglish(activeFri);
 
       const msg = 
-`আসসালামু আলাইকুম ${partnerName} ভাই! 🤝
-আগামীকাল ${friDisplay}, আমাদের অফসাইড এক্সপোর্টস পার্টনার তহবিলের সাপ্তাহিক ২৫০ টাকা জমা দেওয়ার দিন।
+`Assalamu Alaikum ${partnerName},
+Friendly reminder: tomorrow (${friDisplay}) is our weekly ৳250 Offside Exports Partners Fund contribution date.
 
-💳 জমা দেওয়ার মাধ্যম:
+Payment Channels:
 • bKash: 01834093932 (Personal)
 • Rocket: 018927170930
-• অথবা নগদ ক্যাশ (Cash)
+• Or Cash in hand
 
-টাকা পাঠিয়ে লেজার খাতায় বা মেসেঞ্জার/হোয়াটসঅ্যাপ গ্রুপে কনফার্ম করার অনুরোধ রইল। ধন্যবাদ! 🤝
-- অফসাইড এক্সপোর্টস (Offside Exports)`;
+Please send your deposit and confirm in the Partners Fund ledger or group chat. Thank you!
+— Offside Exports (ESTD 2026)`;
 
       const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
       window.open(waUrl, '_blank');
-      showToast(`💬 ${partnerName}-এর WhatsApp রিমাইন্ডার উইন্ডো খোলা হয়েছে!`);
+      showToast(`💬 Opened WhatsApp reminder for ${partnerName}`);
     }
 
     function sendAllDueWhatsAppReminders() {
@@ -6364,19 +7299,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       });
 
       if (duePartners.length === 0) {
-        showToast('🎉 মাশাল্লাহ! চলতি শুক্রবারের জন্য ৪ জন পার্টনারই ২৫০৳ জমা দিয়েছেন!');
+        showToast('🎉 All 4 partners have completed their ৳250 deposit for this Friday!');
         return;
       }
 
-      const namesBn = duePartners.map(n => {
-        if (n === 'Ifty') return 'ইফতি';
-        if (n === 'Ratul') return 'রাতুল';
-        if (n === 'Hasib') return 'হাসিব';
-        if (n === 'Tanjir') return 'তানজির';
-        return n;
-      }).join(', ');
-
-      const proceed = confirm(`চলতি শুক্রবারের ২৫০৳ তহবিল জমা এখনো বাকি আছে: ${namesBn}\n\nআপনি কি তাদের WhatsApp রিমাইন্ডার পাঠাতে চান?`);
+      const namesList = duePartners.join(', ');
+      const proceed = confirm(`Pending ৳250 Friday deposits from: ${namesList}\n\nSend WhatsApp reminders now?`);
       if (!proceed) return;
 
       duePartners.forEach((pName, idx) => {
@@ -6388,7 +7316,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
     function exportPartnerFundCSV() {
       if (allPartnerRecords.length === 0) {
-        alert('এক্সপোর্ট করার মতো কোনো পার্টনার লেনদেন পাওয়া যায়নি।');
+        alert('No partner fund entries available to export.');
         return;
       }
 
@@ -6399,7 +7327,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         const type = r.type || 'deposit';
         const inAmt = (type === 'deposit') ? amt : 0;
         const outAmt = (type === 'expense') ? amt : 0;
-        csv += `${idx + 1},"${r.date || ''}","${r.partner || ''}","${type === 'deposit' ? 'Deposit (জমা)' : 'Expense (খরচ)'}","${r.method || ''}","${(r.description || '').replace(/"/g, '""')}",${inAmt},${outAmt}\r\n`;
+        csv += `${idx + 1},"${r.date || ''}","${r.partner || ''}","${type === 'deposit' ? 'Deposit' : 'Expense'}","${r.method || ''}","${(r.description || '').replace(/"/g, '""')}",${inAmt},${outAmt}\r\n`;
       });
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -6410,7 +7338,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast('📥 পার্টনার খাতা Excel (CSV) ডাউনলোড সম্পন্ন হয়েছে');
+      showToast('📥 Partner Fund CSV downloaded');
     }
 
 
@@ -6494,6 +7422,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     }
 
     async function initStorageEngine() {
+      if (!activeUnlockedUid) return;
       updateDBStatusPill("checking");
 
       // 1. Primary: Firebase Cloud Realtime Database (instant real-time sync across all devices)
@@ -6529,7 +7458,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             updateDBStatusPill("cloud");
             refreshUI();
           }, (err) => {
-            console.warn("Firebase realtime error, falling back:", err);
+            console.warn("Firebase realtime error:", err);
+            if (isPermissionError(err)) {
+              handleRealtimePermissionError(err);
+              return;
+            }
             fallbackStorage();
           });
 
@@ -6598,11 +7531,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       if (state === "cloud") {
         pill.style.borderColor = "rgba(16, 185, 129, 0.5)";
         pill.style.background = "rgba(16, 185, 129, 0.15)";
-        text.innerHTML = '<strong style="color: var(--accent-green);"><i class="fa-solid fa-cloud"></i> Cloud Live Connected</strong> (সকল ডিভাইসে লাইভ সিঙ্ক চালু)';
+        text.innerHTML = '<strong style="color: var(--accent-green);"><i class="fa-solid fa-cloud"></i> Cloud Live Connected</strong> (Real-time Sync)';
       } else if (state === "mysql") {
         pill.style.borderColor = "rgba(16, 185, 129, 0.5)";
         pill.style.background = "rgba(16, 185, 129, 0.15)";
-        text.innerHTML = '<strong style="color: var(--accent-green);"><i class="fa-solid fa-database"></i> MySQL Connected</strong> (XAMPP ডাটাবেজে সংরক্ষিত)';
+        text.innerHTML = '<strong style="color: var(--accent-green);"><i class="fa-solid fa-database"></i> MySQL Connected</strong> (XAMPP Storage)';
       } else if (state === "checking") {
         pill.style.borderColor = "rgba(245, 158, 11, 0.4)";
         pill.style.background = "rgba(245, 158, 11, 0.1)";
@@ -6610,7 +7543,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       } else {
         pill.style.borderColor = "rgba(56, 189, 248, 0.4)";
         pill.style.background = "rgba(56, 189, 248, 0.1)";
-        text.innerHTML = '<strong style="color: var(--accent-cyan);"><i class="fa-solid fa-hard-drive"></i> Browser Storage Active</strong> (ব্রাউজারে পার্মানেন্ট সেভ)';
+        text.innerHTML = '<strong style="color: var(--accent-cyan);"><i class="fa-solid fa-hard-drive"></i> Offline Cache Active</strong>';
       }
     }
 
@@ -6638,7 +7571,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       if (rtdb) {
         try {
           await rtdb.ref("records/" + recordData.id).set(recordData);
-          showToast(isEdit ? "✅ হিসাব সফলভাবে আপডেট হয়েছে!" : "✅ নতুন কাস্টমার ক্লাউডে সেভ হয়েছে (সবার ফোনে লাইভ)!");
+          showToast(isEdit ? "✅ Record updated in cloud!" : "✅ New customer saved to cloud!");
         } catch (err) {
           console.warn("Firebase save error:", err);
         }
@@ -6671,7 +7604,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       persistRecords(updated);
 
       if (!rtdb) {
-        showToast(isEdit ? "✅ হিসাব সফলভাবে আপডেট হয়েছে!" : "✅ নতুন কাস্টমার স্থায়ীভাবে সেভ হয়েছে!");
+        showToast(isEdit ? "✅ Record updated!" : "✅ New customer saved!");
       }
       return true;
     }
@@ -6679,8 +7612,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     async function deleteRecord(id) {
       const targetId = Number(id);
       const rec = allRecords.find(r => Number(r.id) === targetId);
-      const name = rec ? rec.client_name : "এই কাস্টমারের";
-      if (!confirm(`আপনি কি নিশ্চিত যে "${name}"-এর হিসাবটি মুছে ফেলতে চান?`)) {
+      const name = rec ? rec.client_name : "this customer";
+      if (!confirm(`Are you sure you want to delete "${name}"'s record?`)) {
         return;
       }
 
@@ -6704,7 +7637,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
       const updated = allRecords.filter(r => Number(r.id) !== targetId);
       persistRecords(updated);
-      showToast("🗑️ হিসাবটি ক্লাউড থেকে স্থায়ীভাবে মুছে ফেলা হয়েছে");
+      showToast("🗑️ Customer record permanently deleted from cloud");
     }
 
     async function addIncrementalPayment(id, amount, method, notes) {
@@ -6757,12 +7690,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       }
 
       persistRecords(allRecords);
-      showToast(`✅ ৳${amount} টাকা জমা যোগ হয়েছে (সবার ফোনে লাইভ আপডেট)!`);
+      showToast(`✅ Payment of ৳${amount} recorded and synced to cloud!`);
       return true;
     }
 
     async function clearAllRecords() {
-      if (confirm("⚠️ আপনি কি নিশ্চিত যে ক্লাউড ডাটাবেজের সকল কাস্টমারের হিসাব স্থায়ীভাবে মুছে ফেলতে চান?")) {
+      if (confirm("⚠️ Are you sure you want to permanently clear ALL customer ledger records from the cloud database?")) {
         if (rtdb) {
           try {
             await rtdb.ref("records").remove();
@@ -6775,7 +7708,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         }
         persistRecords([]);
         closeBackupModal();
-        showToast("🗑️ সকল হিসাব সফলভাবে মুছে ফেলা হয়েছে");
+        showToast("🗑️ All customer records cleared");
       }
     }
 
@@ -6821,7 +7754,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       document.getElementById('kpi-progress-bar').style.width = `${Math.min(rate, 100)}%`;
 
       const elNavCust = document.getElementById('nav-badge-customer-count');
-      if (elNavCust) elNavCust.textContent = `${allRecords.length} জন`;
+      if (elNavCust) elNavCust.textContent = `${allRecords.length} Clients`;
 
       // Filter tabs counts
       document.getElementById('filter-count-all').textContent = allRecords.length;
@@ -6897,11 +7830,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
         let statusBadge = '';
         if (status === 'paid') {
-          statusBadge = '<span class="badge-status paid"><i class="fa-solid fa-circle-check"></i> পরিশোধ</span>';
+          statusBadge = '<span class="badge-status paid"><i class="fa-solid fa-circle-check"></i> Paid</span>';
         } else if (status === 'partial') {
-          statusBadge = '<span class="badge-status partial"><i class="fa-solid fa-circle-half-stroke"></i> আংশিক</span>';
+          statusBadge = '<span class="badge-status partial"><i class="fa-solid fa-circle-half-stroke"></i> Partial</span>';
         } else {
-          statusBadge = '<span class="badge-status due"><i class="fa-solid fa-circle-xmark"></i> বাকি</span>';
+          statusBadge = '<span class="badge-status due"><i class="fa-solid fa-circle-xmark"></i> Due</span>';
         }
 
         // Payment method badge
@@ -6939,7 +7872,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <td class="text-right amount-val" style="color: var(--accent-green);">${rcvd > 0 ? `৳ ${formatBDT(rcvd)}` : '-'}</td>
           <td class="text-right">
             <span class="amount-due-highlight ${due <= 0 ? 'cleared' : ''}">
-              ${due <= 0 ? '৳ 0 (পরিশোধ)' : `৳ ${formatBDT(due)}`}
+              ${due <= 0 ? '৳ 0 (Paid)' : `৳ ${formatBDT(due)}`}
             </span>
           </td>
           <td>${methodBadge}</td>
@@ -6950,19 +7883,19 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           </td>
           <td>
             <div class="row-actions">
-              <button class="action-btn pay" onclick="openQuickPayModal(${r.id})" title="টাকা জমা নিন">
+              <button class="action-btn pay" onclick="openQuickPayModal(${r.id})" title="Receive Payment">
                 <i class="fa-solid fa-plus"></i>
               </button>
-              <button class="action-btn" onclick="openReceiptModal(${r.id})" title="মানি রসিদ দেখুন ও প্রিন্ট করুন">
+              <button class="action-btn" onclick="openReceiptModal(${r.id})" title="View & Print Receipt">
                 <i class="fa-solid fa-receipt"></i>
               </button>
-              <button class="action-btn wa" onclick="sendWhatsAppReminder(${r.id})" title="কাস্টমারকে WhatsApp এ হিসাব পাঠান">
+              <button class="action-btn wa" onclick="sendWhatsAppReminder(${r.id})" title="Send WhatsApp Statement">
                 <i class="fa-brands fa-whatsapp"></i>
               </button>
-              <button class="action-btn" onclick="openEditModal(${r.id})" title="সম্পাদনা / এডিট করুন">
+              <button class="action-btn" onclick="openEditModal(${r.id})" title="Edit Record">
                 <i class="fa-solid fa-pen-to-square"></i>
               </button>
-              <button class="action-btn del" onclick="deleteRecord(${r.id})" title="ডিলিট করুন">
+              <button class="action-btn del" onclick="deleteRecord(${r.id})" title="Delete Record">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -7012,7 +7945,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       document.getElementById('form-record-id').value = '';
       document.getElementById('record-modal-title').innerHTML = `
         <i class="fa-solid fa-user-plus" style="color: var(--blue-glow);"></i>
-        <span>নতুন কাস্টমারের হিসাব যোগ করুন</span>
+        <span>Add New Customer Record</span>
       `;
       // Auto-set today date
       const today = new Date().toISOString().split('T')[0];
@@ -7044,7 +7977,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
       document.getElementById('record-modal-title').innerHTML = `
         <i class="fa-solid fa-user-pen" style="color: var(--blue-glow);"></i>
-        <span>কাস্টমার হিসাব সম্পাদনা (Edit Record)</span>
+        <span>Edit Customer Record</span>
       `;
 
       calculateModalDue();
@@ -7143,7 +8076,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       const notes = document.getElementById('qp-notes').value.trim();
 
       if (amount <= 0) {
-        alert('টাকার পরিমাণ অবশ্যই ০-এর বেশি হতে হবে');
+        alert('Payment amount must be greater than 0.');
         return;
       }
 
@@ -7165,9 +8098,9 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       document.getElementById('rcpt-client-name').textContent = rec.client_name;
       document.getElementById('rcpt-bill').textContent = `৳ ${formatBDT(bill)}`;
       document.getElementById('rcpt-received').textContent = `৳ ${formatBDT(rcvd)}`;
-      document.getElementById('rcpt-due').textContent = due <= 0 ? '৳ 0 (পরিশোধ)' : `৳ ${formatBDT(due)}`;
+      document.getElementById('rcpt-due').textContent = due <= 0 ? '৳ 0 (Paid)' : `৳ ${formatBDT(due)}`;
       document.getElementById('rcpt-method').textContent = rec.payment_method || 'Cash / bKash';
-      document.getElementById('rcpt-notes').textContent = rec.notes || 'কোনো নোট নেই';
+      document.getElementById('rcpt-notes').textContent = rec.notes || 'No notes';
 
       document.getElementById('receipt-modal').classList.add('active');
     }
@@ -7215,19 +8148,19 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       const rcvd = parseFloat(rec.amount_received || 0);
       const due = parseFloat(rec.receivable_due != null ? rec.receivable_due : (bill - rcvd));
 
-      const message = `আসসালামু আলাইকুম ${rec.client_name} ভাই/ম্যাম,
-Offside Exports থেকে বলছি। আপনার অর্ডারের হিসাব বিবরণী:
+      const message = `Assalamu Alaikum ${rec.client_name},
+Greetings from Offside Exports. Here is your order statement summary:
 
-• মোট বিল: ৳ ${formatBDT(bill)}
-• জমা দেওয়া হয়েছে: ৳ ${formatBDT(rcvd)}
-• অবশিষ্ট বাকি (Due): ৳ ${formatBDT(due)}
+• Total Bill: ৳ ${formatBDT(bill)}
+• Received: ৳ ${formatBDT(rcvd)}
+• Balance Due: ৳ ${formatBDT(due)}
 
-বাকি টাকা পরিশোধের জন্য আমাদের নিম্নোক্ত একাউন্টে পাঠাতে পারেন:
-📱 bKash: 01834093932
-🚀 Rocket: 018927170930
+You may send any remaining balance via:
+• bKash: 01834093932
+• Rocket: 018927170930
 
-পেমেন্ট করার পর অনুগ্রহ করে Last 4 Digits অথবা TrxID জানাবেন।
-ধন্যবাদ!
+After payment, please share the Last 4 Digits or TrxID.
+Thank you!
 — Offside Exports (ESTD 2026)`;
 
       const encodedMsg = encodeURIComponent(message);
@@ -7239,9 +8172,9 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
     // Number copy helper
     function copyPaymentNumber(number, name) {
       navigator.clipboard.writeText(number).then(() => {
-        showToast(`📋 ${name} নাম্বার: ${number} কপি করা হয়েছে!`);
+        showToast(`📋 ${name} number copied: ${number}`);
       }).catch(() => {
-        prompt(`কপি করতে চাপুন:`, number);
+        prompt(`Copy number:`, number);
       });
     }
 
@@ -7252,7 +8185,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
         return;
       }
       if (allRecords.length === 0) {
-        alert('ডাউনলোড করার মতো কোনো রেকর্ড নেই');
+        alert('No customer records available to export.');
         return;
       }
 
@@ -7275,7 +8208,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast('📥 Excel (CSV) ফাইল ডাউনলোড সম্পন্ন হয়েছে');
+      showToast('📥 Customer Ledger CSV downloaded');
     }
 
     // Print Table Report
@@ -7308,7 +8241,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast('💾 ডাটাবেজ ব্যাকআপ (JSON) ডাউনলোড হয়েছে');
+      showToast('💾 Database JSON backup downloaded');
     }
 
     function handleRestoreFile(e) {
@@ -7321,7 +8254,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
           const parsed = JSON.parse(evt.target.result);
           const recordsToRestore = parsed.records || parsed;
           if (Array.isArray(recordsToRestore) && recordsToRestore.length > 0) {
-            if (confirm(`আপনি কি ব্যাকআপ ফাইল থেকে ${recordsToRestore.length} টি রেকর্ড ডাটাবেজে ফিরিয়ে আনতে চান?`)) {
+            if (confirm(`Restore ${recordsToRestore.length} customer records from this backup file into the cloud database?`)) {
               if (rtdb) {
                 const map = {};
                 recordsToRestore.forEach(r => { if (r && r.id) map[r.id] = r; });
@@ -7340,7 +8273,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
                     saveLocalCache(allRecords);
                     refreshUI();
                     closeBackupModal();
-                    showToast('✅ ডাটাবেজে ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
+                    showToast('✅ Backup restored to cloud database!');
                     return;
                   }
                 } catch (err) {
@@ -7350,13 +8283,13 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
 
               persistRecords(recordsToRestore);
               closeBackupModal();
-              showToast('✅ ব্যাকআপ ডাটা সফলভাবে ফিরিয়ে আনা হয়েছে!');
+              showToast('✅ Backup data restored!');
             }
           } else {
-            alert('সঠিক ব্যাকআপ ফাইল নয় বা কোনো রেকর্ড পাওয়া যায়নি।');
+            alert('Invalid backup file or no records found.');
           }
         } catch (err) {
-          alert('ফাইল রিড করতে ব্যর্থ হয়েছে: ' + err.message);
+          alert('Failed to read file: ' + err.message);
         }
       };
       reader.readAsText(file);
@@ -7414,6 +8347,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
     }
 
     function initInvoiceRealtime() {
+      if (!activeUnlockedUid) return;
       allSavedInvoices = loadInvoicesFromLocalStorage() || [];
       invUpdateCountsAndKPIs();
 
@@ -7437,6 +8371,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
           }
         }, (err) => {
           console.warn('Firebase invoices sync error:', err);
+          handleRealtimePermissionError(err);
         });
       }
     }
@@ -7503,7 +8438,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
       currentInvState.invoiceNumber = newNum;
       document.getElementById('inv-number-input').value = newNum;
       invUpdatePreview();
-      showToast('🆕 নতুন ইনভয়েস নাম্বার তৈরি হয়েছে: ' + newNum);
+      showToast('🆕 Generated new invoice number: ' + newNum);
     }
 
     function invHandleFieldChange() {
@@ -7558,7 +8493,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
         tr.className = 'inv-product-row-form';
         tr.innerHTML = `
           <td>
-            <input type="text" class="form-control" style="padding: 8px 10px;" value="${escapeHtml(item.name)}" placeholder="পোশাকের নাম..." oninput="invUpdateItemField(${idx}, 'name', this.value)">
+            <input type="text" class="form-control" style="padding: 8px 10px;" value="${escapeHtml(item.name)}" placeholder="Item description..." oninput="invUpdateItemField(${idx}, 'name', this.value)">
           </td>
           <td>
             <select class="form-control" style="padding: 8px 6px;" onchange="invUpdateItemField(${idx}, 'size', this.value)">${sizeOpts}</select>
@@ -7573,7 +8508,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
             <span id="inv-row-total-${idx}" style="font-weight: 700; color: var(--accent-blue); white-space: nowrap;">৳ ${formatBDT(item.qty * item.unitPrice)}</span>
           </td>
           <td style="text-align: center;">
-            <button type="button" class="inv-btn-trash" onclick="invRemoveProductRow(${idx})" title="আইটেম মুছুন">
+            <button type="button" class="inv-btn-trash" onclick="invRemoveProductRow(${idx})" title="Remove Item">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           </td>
@@ -7615,12 +8550,12 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
 
     function invQuickAddProduct(name, size, qty, price) {
       invAddProductRow(name, size, qty, price);
-      showToast(`✅ ${name} ইনভয়েসে যোগ হয়েছে!`);
+      showToast(`✅ Added ${name} to invoice!`);
     }
 
     function invRemoveProductRow(index) {
       if (currentInvState.items.length <= 1) {
-        showToast('⚠️ কমপক্ষে ১টি পণ্য থাকতে হবে!');
+        showToast('⚠️ Invoice must have at least 1 product item!');
         return;
       }
       currentInvState.items.splice(index, 1);
@@ -7740,7 +8675,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
     async function invSaveCurrent(showNotice = true) {
       const name = (currentInvState.customerName || '').trim();
       if (!name) {
-        showToast('⚠️ সেভ করার আগে কাস্টমারের নাম লিখুন!');
+        showToast('⚠️ Enter customer name before saving!');
         document.getElementById('inv-cust-name')?.focus();
         return false;
       }
@@ -7774,13 +8709,13 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
       invRenderSavedTable();
 
       if (showNotice) {
-        showToast(`✅ ইনভয়েস #${invoiceObj.invoiceNumber} ক্লাউড ডাটাবেজে সফলভাবে সেভ হয়েছে!`);
+        showToast(`✅ Invoice #${invoiceObj.invoiceNumber} saved to cloud database!`);
       }
       return true;
     }
 
     function invResetForm(confirmPrompt = true) {
-      if (confirmPrompt && !confirm('আপনি কি বর্তমান ফর্ম খালি করে নতুন একটি ইনভয়েস তৈরি করতে চান?')) {
+      if (confirmPrompt && !confirm('Clear current fields and start a blank invoice?')) {
         return;
       }
 
@@ -7808,7 +8743,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
       };
 
       invInitForm(true);
-      showToast('🆕 নতুন ইনভয়েসের জন্য ফর্ম প্রস্তুত!');
+      showToast('🆕 Blank invoice form ready!');
     }
 
     function invLoadIntoEditor(id) {
@@ -7817,7 +8752,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
       currentInvState = JSON.parse(JSON.stringify(found));
       invInitForm(true);
       invSwitchSubTab('builder');
-      showToast(`✏️ ইনভয়েস #${found.invoiceNumber} এডিটর ও প্রিভিউতে লোড হয়েছে!`);
+      showToast(`✏️ Loaded Invoice #${found.invoiceNumber} into editor!`);
     }
 
     async function invDeleteSaved(id) {
@@ -7825,7 +8760,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
       const found = allSavedInvoices.find(i => Number(i.id) === targetId);
       if (!found) return;
 
-      if (!confirm(`আপনি কি নিশ্চিত যে ইনভয়েস #${found.invoiceNumber} (${found.customerName})-কে ডাটাবেজ থেকে মুছে ফেলতে চান?`)) {
+      if (!confirm(`Are you sure you want to delete Invoice #${found.invoiceNumber} (${found.customerName})?`)) {
         return;
       }
 
@@ -7841,7 +8776,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
       saveInvoicesToLocalStorage(allSavedInvoices);
       invUpdateCountsAndKPIs();
       invRenderSavedTable();
-      showToast(`🗑️ ইনভয়েস #${found.invoiceNumber} মুছে ফেলা হয়েছে`);
+      showToast(`🗑️ Invoice #${found.invoiceNumber} deleted`);
     }
 
     // Create fixed-width offscreen A4 clone so PNG & PDF look razor-sharp on BOTH mobile phones & desktops
@@ -7868,10 +8803,10 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
 
     function invDownloadPDF() {
       const safeName = (currentInvState.invoiceNumber || 'OE-INVOICE').replace(/[^a-zA-Z0-9_-]/g, '-');
-      showToast('📄 হাই-কোয়ালিটি PDF তৈরি হচ্ছে... একটু অপেক্ষা করুন');
+      showToast('📄 Generating high-resolution A4 PDF...');
 
       if (!window.html2pdf) {
-        showToast('ℹ️ প্রিন্ট উইন্ডো খুলছে (Save as PDF নির্বাচন করুন)');
+        showToast('ℹ️ Opening print dialog (select Save as PDF)');
         invPrintDoc();
         return;
       }
@@ -7887,7 +8822,7 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
 
       window.html2pdf().set(opt).from(clone).save().then(() => {
         wrap.remove();
-        showToast('✅ ইনভয়েস PDF ডাউনলোড সম্পন্ন হয়েছে!');
+        showToast('✅ Invoice PDF downloaded!');
       }).catch(err => {
         console.error(err);
         wrap.remove();
@@ -7897,10 +8832,10 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
 
     function invDownloadPNG() {
       const safeName = (currentInvState.invoiceNumber || 'OE-INVOICE').replace(/[^a-zA-Z0-9_-]/g, '-');
-      showToast('🖼️ হাই-রেজোলিউশন PNG ছবি তৈরি হচ্ছে...');
+      showToast('🖼️ Generating high-resolution PNG image...');
 
       if (!window.html2canvas) {
-        showToast('⚠️ ইন্টারনেট সংযোগ না থাকায় প্রিন্ট উইন্ডো ব্যবহার করুন');
+        showToast('⚠️ Export library unavailable offline; opening print view.');
         invPrintDoc();
         return;
       }
@@ -7920,11 +8855,11 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
         link.click();
         link.remove();
         wrap.remove();
-        showToast('✅ ইনভয়েস PNG ছবি ডাউনলোড হয়েছে! এখন কাস্টমারকে পাঠাতে পারেন।');
+        showToast('✅ Invoice PNG downloaded and ready to share!');
       }).catch(err => {
         console.error(err);
         wrap.remove();
-        showToast('⚠️ ছবি তৈরি করতে সমস্যা হয়েছে, প্রিন্ট অপশন ব্যবহার করুন।');
+        showToast('⚠️ Image generation issue; using Print view instead.');
       });
     }
 
@@ -7974,26 +8909,26 @@ Offside Exports থেকে বলছি। আপনার অর্ডার�
         .join('\n');
 
       const msg =
-`আসসালামু আলাইকুম ${custName} ভাই/আপি! 🤝
-OFFSIDE EXPORTS থেকে আপনার অর্ডার ইনভয়েস বিবরণী:
+`Assalamu Alaikum ${custName},
+Here are your Offside Exports order invoice details:
 
-🧾 Invoice No: ${currentInvState.invoiceNumber}
-📅 Date: ${currentInvState.date}
-📍 Address: ${currentInvState.customerAddress || '-'}
+Invoice No: ${currentInvState.invoiceNumber}
+Date: ${currentInvState.date}
+Address: ${currentInvState.customerAddress || '-'}
 
-👕 অর্ডারকৃত পণ্যসমূহ:
+Order Items:
 ${itemsLines}
 
-🚚 Delivery Charge: ৳${formatBDT(currentInvState.deliveryFee)}
-${currentInvState.discount > 0 ? `🎁 Discount: -৳${formatBDT(currentInvState.discount)}\n` : ''}💰 Total Amount: ৳${formatBDT(currentInvState.totalAmount)}
-✅ Paid Amount: ৳${formatBDT(currentInvState.paidAmount)}
-📌 Due Amount: ৳${formatBDT(currentInvState.dueAmount)} (${currentInvState.paymentStatus})
+Delivery Charge: ৳${formatBDT(currentInvState.deliveryFee)}
+${currentInvState.discount > 0 ? `Discount: -৳${formatBDT(currentInvState.discount)}\n` : ''}Total Amount: ৳${formatBDT(currentInvState.totalAmount)}
+Paid Amount: ৳${formatBDT(currentInvState.paidAmount)}
+Balance Due: ৳${formatBDT(currentInvState.dueAmount)} (${currentInvState.paymentStatus})
 
-💳 পেমেন্ট মাধ্যম:
+Payment Methods:
 • bKash: 01834093932
 • Rocket: 018927170930
 
-আমাদের সাথে কেনাকাটার জন্য ধন্যবাদ! ❤️
+Thank you for shopping with us!
 — OFFSIDE EXPORTS (ESTD 2026)`;
 
       let url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
@@ -8003,7 +8938,7 @@ ${currentInvState.discount > 0 ? `🎁 Discount: -৳${formatBDT(currentInvState
         url = `https://wa.me/${rawPhone}?text=${encodeURIComponent(msg)}`;
       }
       window.open(url, '_blank');
-      showToast(`💬 কাস্টমারের জন্য WhatsApp ইনভয়েস মেসেজ খোলা হয়েছে!`);
+      showToast(`💬 Opened WhatsApp invoice message!`);
     }
 
     function invSetSavedFilter(val, btn) {
@@ -8097,13 +9032,13 @@ ${currentInvState.discount > 0 ? `🎁 Discount: -৳${formatBDT(currentInvState
           <td class="text-center">${statusBadge}</td>
           <td class="text-center">
             <div class="row-actions" style="justify-content: center;">
-              <button class="action-btn" onclick="invLoadIntoEditor(${inv.id})" title="খুলুন, এডিট ও ডাউনলোড করুন">
+              <button class="action-btn" onclick="invLoadIntoEditor(${inv.id})" title="Open, Edit & Download">
                 <i class="fa-solid fa-pen-to-square"></i>
               </button>
-              <button class="action-btn wa" onclick="invLoadIntoEditor(${inv.id}); setTimeout(invShareWhatsApp, 150);" title="কাস্টমারকে WhatsApp দিন">
+              <button class="action-btn wa" onclick="invLoadIntoEditor(${inv.id}); setTimeout(invShareWhatsApp, 150);" title="Send via WhatsApp">
                 <i class="fa-brands fa-whatsapp"></i>
               </button>
-              <button class="action-btn del" onclick="invDeleteSaved(${inv.id})" title="মুছে ফেলুন">
+              <button class="action-btn del" onclick="invDeleteSaved(${inv.id})" title="Delete">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -8115,7 +9050,7 @@ ${currentInvState.discount > 0 ? `🎁 Discount: -৳${formatBDT(currentInvState
 
     function invExportSavedJSON() {
       if (allSavedInvoices.length === 0) {
-        alert('এক্সপোর্ট করার মতো কোনো সেভ করা ইনভয়েস পাওয়া যায়নি।');
+        alert('No saved invoices available to export.');
         return;
       }
       const blob = new Blob([JSON.stringify(allSavedInvoices, null, 2)], { type: 'application/json' });
@@ -8126,7 +9061,7 @@ ${currentInvState.discount > 0 ? `🎁 Discount: -৳${formatBDT(currentInvState
       document.body.appendChild(a);
       a.click();
       a.remove();
-      showToast('💾 সব সেভ করা ইনভয়েস JSON ব্যাকআপ ডাউনলোড হয়েছে');
+      showToast('💾 All saved invoices exported as JSON backup');
     }
 
     // ==========================================================================
@@ -8143,10 +9078,10 @@ ${currentInvState.discount > 0 ? `🎁 Discount: -৳${formatBDT(currentInvState
       if (icon && btn) {
         if (normalized === 'light') {
           icon.className = 'fa-solid fa-moon';
-          btn.title = 'ডার্ক মোডে ফিরে যান (Switch to Dark Mode)';
+          btn.title = 'Switch to Dark Mode';
         } else {
           icon.className = 'fa-solid fa-sun';
-          btn.title = 'হোয়াইট / লাইট মোড চালু করুন (Switch to White Mode)';
+          btn.title = 'Switch to Light Mode';
         }
       }
 
@@ -8154,10 +9089,22 @@ ${currentInvState.discount > 0 ? `🎁 Discount: -৳${formatBDT(currentInvState
         localStorage.setItem(THEME_STORAGE_KEY, normalized);
       } catch (e) {}
 
+      const authIcon = document.getElementById('auth-theme-toggle-icon');
+      const authBtn = document.getElementById('auth-theme-toggle-btn');
+      if (authIcon && authBtn) {
+        if (normalized === 'light') {
+          authIcon.className = 'fa-solid fa-moon';
+          authBtn.title = 'Switch to Dark Mode';
+        } else {
+          authIcon.className = 'fa-solid fa-sun';
+          authBtn.title = 'Switch to Light Mode';
+        }
+      }
+
       if (showFeedback && typeof showToast === 'function') {
         showToast(normalized === 'light'
-          ? '☀️ হোয়াইট (Light) মোড চালু হয়েছে!'
-          : '🌙 ডার্ক (Dark) মোড চালু হয়েছে!');
+          ? '☀️ Light Mode enabled!'
+          : '🌙 Dark Mode enabled!');
       }
     }
 
@@ -8166,17 +9113,715 @@ ${currentInvState.discount > 0 ? `🎁 Discount: -৳${formatBDT(currentInvState
       applyTheme(current === 'light' ? 'dark' : 'light', true);
     }
 
-    // Initialize application on window load
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedTheme = (() => {
-        try { return localStorage.getItem(THEME_STORAGE_KEY); } catch (e) { return 'dark'; }
-      })();
-      applyTheme(savedTheme || 'dark', false);
+
+    // ==========================================================================
+    // AUTHENTICATION, STRONG PASSWORD SECURITY & ADMIN APPROVAL ENGINE
+    // ==========================================================================
+    function isPermissionError(err) {
+      if (!err) return false;
+      const code = String(err.code || '').toLowerCase();
+      const msg = String(err.message || '').toLowerCase();
+      return code.includes('permission_denied') || msg.includes('permission_denied') || msg.includes('permission denied');
+    }
+
+    function detachAllBusinessListeners() {
+      try {
+        if (rtdb) {
+          rtdb.ref('.info/connected').off();
+          rtdb.ref('records').off();
+          rtdb.ref('cashbook').off();
+          rtdb.ref('expenses').off();
+          rtdb.ref('partner_fund').off();
+          rtdb.ref('partner_phones').off();
+          rtdb.ref('invoices').off();
+        }
+        if (pendingApprovalListenerRef) {
+          pendingApprovalListenerRef.off();
+          pendingApprovalListenerRef = null;
+        }
+        if (adminRequestsListenerRef) {
+          adminRequestsListenerRef.off();
+          adminRequestsListenerRef = null;
+        }
+        if (adminApprovedListenerRef) {
+          adminApprovedListenerRef.off();
+          adminApprovedListenerRef = null;
+        }
+      } catch (e) {
+        console.warn('Listener cleanup warning:', e);
+      }
+    }
+
+    function clearSensitiveBusinessState() {
+      allRecords = [];
+      allCashRecords = [];
+      allExpenseRecords = [];
+      allPartnerRecords = [];
+      allSavedInvoices = [];
+      partnerPhoneNumbers = { 'Ifty': '', 'Ratul': '', 'Hasib': '', 'Tanjir': '' };
+      adminPendingRequests = {};
+      adminApprovedMembers = {};
+      isCloudSynced = false;
+
+      // Clear local business caches while preserving THEME_STORAGE_KEY
+      const sensitiveKeys = [
+        STORAGE_KEY,
+        INIT_FLAG_KEY,
+        CASH_STORAGE_KEY,
+        EXPENSE_STORAGE_KEY,
+        PARTNER_STORAGE_KEY,
+        PARTNER_PHONES_KEY,
+        INVOICE_STORAGE_KEY
+      ];
+      sensitiveKeys.forEach(k => {
+        try { localStorage.removeItem(k); } catch (e) {}
+      });
+
+      if (dbInstance) {
+        try {
+          const tx = dbInstance.transaction("records", "readwrite");
+          tx.objectStore("records").clear();
+        } catch (e) {}
+      }
+
+      try {
+        if (typeof refreshUI === 'function') refreshUI();
+        if (typeof updateCashbookUI === 'function') updateCashbookUI();
+        if (typeof updateExpenseUI === 'function') updateExpenseUI();
+        if (typeof updatePartnerPhonesUI === 'function') updatePartnerPhonesUI();
+        if (typeof updatePartnerUI === 'function') updatePartnerUI();
+        if (typeof invUpdateCountsAndKPIs === 'function') invUpdateCountsAndKPIs();
+      } catch (e) {}
+    }
+
+    function lockToAuthScreen(view = 'signin') {
+      activeUnlockedUid = null;
+      activeIsSuperAdmin = false;
+      detachAllBusinessListeners();
+      clearSensitiveBusinessState();
+
+      const loading = document.getElementById('auth-loading-overlay');
+      const shell = document.getElementById('app-protected-shell');
+      const gate = document.getElementById('auth-gate-screen');
+      const teamModal = document.getElementById('team-access-modal');
+      if (teamModal) teamModal.classList.remove('active');
+      if (loading) loading.style.display = 'none';
+      if (shell) shell.style.display = 'none';
+      if (gate) gate.style.display = 'flex';
+
+      switchAuthView(view);
+    }
+
+    function handleRealtimePermissionError(err) {
+      if (!isPermissionError(err)) return;
+      if (!activeUnlockedUid) return;
+      showToast('🔒 Session access changed or expired. Re-checking authorization...', 'error');
+      const curUser = fbAuth ? fbAuth.currentUser : null;
+      handleAuthState(curUser);
+    }
+
+    function showAuthAlert(msg, type = 'info') {
+      const box = document.getElementById('auth-alert-box');
+      const text = document.getElementById('auth-alert-text');
+      const icon = document.getElementById('auth-alert-icon');
+      if (!box || !text || !icon) return;
+      box.className = `auth-alert show ${type}`;
+      text.textContent = msg;
+      if (type === 'error') icon.className = 'fa-solid fa-triangle-exclamation';
+      else if (type === 'success') icon.className = 'fa-solid fa-circle-check';
+      else icon.className = 'fa-solid fa-circle-info';
+    }
+
+    function clearAuthAlert() {
+      const box = document.getElementById('auth-alert-box');
+      if (box) box.className = 'auth-alert';
+    }
+
+    function switchAuthView(view) {
+      clearAuthAlert();
+      const panels = ['signin', 'signup', 'forgot', 'verify', 'pending'];
+      panels.forEach(p => {
+        const el = document.getElementById(`auth-panel-${p}`);
+        if (el) el.style.display = (p === view) ? 'block' : 'none';
+      });
+
+      const modeTabs = document.getElementById('auth-mode-tabs');
+      if (modeTabs) {
+        modeTabs.style.display = (view === 'signin' || view === 'signup') ? 'grid' : 'none';
+      }
+      const tabSignIn = document.getElementById('auth-tab-signin');
+      const tabSignUp = document.getElementById('auth-tab-signup');
+      if (tabSignIn) tabSignIn.classList.toggle('active', view === 'signin');
+      if (tabSignUp) tabSignUp.classList.toggle('active', view === 'signup');
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isPwd = inp.type === 'password';
+      inp.type = isPwd ? 'text' : 'password';
+      if (btn) {
+        btn.innerHTML = isPwd ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+      }
+    }
+
+    function checkPasswordRules(pwd) {
+      return {
+        len: pwd.length >= 8,
+        upper: /[A-Z]/.test(pwd),
+        lower: /[a-z]/.test(pwd),
+        digit: /[0-9]/.test(pwd),
+        special: /[^A-Za-z0-9]/.test(pwd)
+      };
+    }
+
+    function evaluateSignupPassword() {
+      const pwd = document.getElementById('signup-password')?.value || '';
+      const conf = document.getElementById('signup-confirm')?.value || '';
+      const r = checkPasswordRules(pwd);
+
+      const updateRule = (id, passed, label) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('valid', passed);
+        el.classList.toggle('invalid', !passed);
+        el.innerHTML = `${passed ? '<i class="fa-solid fa-circle-check"></i>' : '<i class="fa-regular fa-circle"></i>'} ${label}`;
+      };
+
+      updateRule('rule-len', r.len, '8+ Characters');
+      updateRule('rule-upper', r.upper, 'Uppercase (A-Z)');
+      updateRule('rule-lower', r.lower, 'Lowercase (a-z)');
+      updateRule('rule-digit', r.digit, 'Number (0-9)');
+      updateRule('rule-special', r.special, 'Special Character (!@#$%^&*)');
+
+      const score = [r.len, r.upper, r.lower, r.digit, r.special].filter(Boolean).length;
+      const bar = document.getElementById('pwd-strength-bar');
+      const lbl = document.getElementById('pwd-strength-label');
+      if (bar && lbl) {
+        const pct = (score / 5) * 100;
+        bar.style.width = `${pct}%`;
+        if (pwd.length === 0) {
+          bar.style.width = '0%';
+          lbl.textContent = 'Enter password';
+          lbl.style.color = 'var(--text-muted)';
+        } else if (score <= 2) {
+          bar.style.background = '#ef4444';
+          lbl.textContent = 'Weak';
+          lbl.style.color = '#f87171';
+        } else if (score === 3) {
+          bar.style.background = '#f59e0b';
+          lbl.textContent = 'Fair';
+          lbl.style.color = '#fbbf24';
+        } else if (score === 4) {
+          bar.style.background = '#3b82f6';
+          lbl.textContent = 'Good';
+          lbl.style.color = '#60a5fa';
+        } else {
+          bar.style.background = '#10b981';
+          lbl.textContent = 'Strong';
+          lbl.style.color = '#34d399';
+        }
+      }
+
+      const matchHint = document.getElementById('pwd-match-hint');
+      if (matchHint) {
+        if (!conf) {
+          matchHint.textContent = '';
+        } else if (pwd === conf) {
+          matchHint.innerHTML = '<span style="color: var(--accent-green);"><i class="fa-solid fa-check"></i> Passwords match</span>';
+        } else {
+          matchHint.innerHTML = '<span style="color: var(--accent-red);"><i class="fa-solid fa-xmark"></i> Passwords do not match</span>';
+        }
+      }
+
+      return score === 5 && (conf === '' || pwd === conf);
+    }
+
+    function friendlyAuthError(err) {
+      const code = String(err?.code || '');
+      if (code === 'auth/invalid-email') return 'Please enter a valid email address.';
+      if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-login-credentials') {
+        return 'Incorrect email or password. Please check your credentials and try again.';
+      }
+      if (code === 'auth/email-already-in-use') return 'An account with this email already exists. Try signing in instead.';
+      if (code === 'auth/weak-password') return 'Password is too weak. Follow all 5 strong password rules.';
+      if (code === 'auth/too-many-requests') return 'Too many attempts. Please wait a few minutes and try again.';
+      if (code === 'auth/popup-closed-by-user') return 'Google Sign-In popup was closed before completing.';
+      if (code === 'auth/network-request-failed') return 'Network error. Please check your internet connection.';
+      return err?.message || 'Authentication error occurred. Please try again.';
+    }
+
+    async function handleSignInSubmit(e) {
+      e.preventDefault();
+      clearAuthAlert();
+      if (!fbAuth) return showAuthAlert('Firebase Auth failed to initialize.', 'error');
+
+      const email = document.getElementById('login-email').value.trim();
+      const pwd = document.getElementById('login-password').value;
+      const btn = document.getElementById('btn-auth-signin');
+      if (btn) btn.disabled = true;
+
+      try {
+        await fbAuth.signInWithEmailAndPassword(email, pwd);
+        showToast('🔐 Signed in! Verifying team authorization...');
+      } catch (err) {
+        showAuthAlert(friendlyAuthError(err), 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function handleSignUpSubmit(e) {
+      e.preventDefault();
+      clearAuthAlert();
+      if (!fbAuth) return showAuthAlert('Firebase Auth failed to initialize.', 'error');
+
+      const name = document.getElementById('signup-name').value.trim();
+      const phone = document.getElementById('signup-phone').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      const pwd = document.getElementById('signup-password').value;
+      const conf = document.getElementById('signup-confirm').value;
+
+      if (!name || !phone || !email) {
+        return showAuthAlert('Please fill in your Full Name, Phone Number, and Email.', 'error');
+      }
+
+      const rules = checkPasswordRules(pwd);
+      const passedAll = rules.len && rules.upper && rules.lower && rules.digit && rules.special;
+      if (!passedAll) {
+        evaluateSignupPassword();
+        return showAuthAlert('Password must be 8+ characters with uppercase, lowercase, number, and special character.', 'error');
+      }
+      if (pwd !== conf) {
+        evaluateSignupPassword();
+        return showAuthAlert('Password and Confirm Password do not match.', 'error');
+      }
+
+      const btn = document.getElementById('btn-auth-signup');
+      if (btn) btn.disabled = true;
+
+      try {
+        const cred = await fbAuth.createUserWithEmailAndPassword(email, pwd);
+        const user = cred.user;
+        try {
+          await user.updateProfile({ displayName: name });
+        } catch (profileErr) {}
+
+        if (rtdb) {
+          try {
+            await rtdb.ref('auth_requests/' + user.uid).set({
+              uid: user.uid,
+              name: name,
+              phone: phone,
+              email: (user.email || email).toLowerCase(),
+              status: 'pending',
+              provider: 'password',
+              createdAt: Date.now()
+            });
+          } catch (reqErr) {
+            console.warn('Auth request write warning:', reqErr);
+          }
+        }
+
+        try {
+          await user.sendEmailVerification();
+        } catch (verErr) {
+          console.warn('Send email verification warning:', verErr);
+        }
+
+        showToast('📧 Account created! Verification email sent.');
+        handleAuthState(user);
+      } catch (err) {
+        showAuthAlert(friendlyAuthError(err), 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function handleGoogleSignIn() {
+      clearAuthAlert();
+      if (!fbAuth) return showAuthAlert('Firebase Auth failed to initialize.', 'error');
+
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await fbAuth.signInWithPopup(provider);
+      } catch (err) {
+        showAuthAlert(friendlyAuthError(err), 'error');
+      }
+    }
+
+    async function handleForgotPasswordSubmit(e) {
+      e.preventDefault();
+      clearAuthAlert();
+      if (!fbAuth) return showAuthAlert('Firebase Auth failed to initialize.', 'error');
+
+      const email = document.getElementById('forgot-email').value.trim();
+      const btn = document.getElementById('btn-auth-forgot');
+      if (btn) btn.disabled = true;
+
+      try {
+        await fbAuth.sendPasswordResetEmail(email);
+        showAuthAlert('Password reset link sent! Check your email Inbox or Spam folder.', 'success');
+        showToast('📧 Password reset email sent!');
+      } catch (err) {
+        showAuthAlert(friendlyAuthError(err), 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function checkEmailVerificationNow() {
+      const user = fbAuth ? fbAuth.currentUser : null;
+      if (!user) return lockToAuthScreen('signin');
+      try {
+        await user.reload();
+        const refreshed = fbAuth.currentUser;
+        if (refreshed && refreshed.emailVerified) {
+          await refreshed.getIdToken(true);
+          showToast('✅ Email verified! Checking member approval...');
+          handleAuthState(refreshed);
+        } else {
+          showAuthAlert('Email is still unverified. Click the link in your inbox or spam folder first.', 'error');
+        }
+      } catch (err) {
+        showAuthAlert(friendlyAuthError(err), 'error');
+      }
+    }
+
+    async function resendVerificationEmail() {
+      const user = fbAuth ? fbAuth.currentUser : null;
+      if (!user) return;
+      try {
+        await user.sendEmailVerification();
+        showAuthAlert('Verification link re-sent! Please check your Inbox and Spam folder.', 'success');
+        showToast('📧 Verification link resent');
+      } catch (err) {
+        showAuthAlert(friendlyAuthError(err), 'error');
+      }
+    }
+
+    async function refreshApprovalStatusNow() {
+      const user = fbAuth ? fbAuth.currentUser : null;
+      if (!user) return lockToAuthScreen('signin');
+      try {
+        await user.reload();
+        await user.getIdToken(true);
+        handleAuthState(fbAuth.currentUser);
+      } catch (err) {
+        showAuthAlert(friendlyAuthError(err), 'error');
+      }
+    }
+
+    async function handleSignOut() {
+      try {
+        if (fbAuth) await fbAuth.signOut();
+      } catch (e) {
+        console.warn('Sign out warning:', e);
+      }
+      lockToAuthScreen('signin');
+      showToast('🔒 Signed out and locked securely');
+    }
+
+    async function ensurePendingRequestExists(user) {
+      if (!rtdb || !user) return;
+      try {
+        const ref = rtdb.ref('auth_requests/' + user.uid);
+        const snap = await ref.once('value');
+        if (!snap.exists()) {
+          const providerId = (user.providerData && user.providerData[0] && user.providerData[0].providerId) || 'google.com';
+          await ref.set({
+            uid: user.uid,
+            name: user.displayName || (user.email ? user.email.split('@')[0] : 'Team Member'),
+            phone: user.phoneNumber || 'Google Sign-In',
+            email: (user.email || '').toLowerCase(),
+            status: 'pending',
+            provider: providerId,
+            createdAt: Date.now()
+          });
+        }
+      } catch (err) {
+        console.warn('Pending request ensure error:', err);
+      }
+    }
+
+    async function handleAuthState(user) {
+      const loading = document.getElementById('auth-loading-overlay');
+      if (!user) {
+        lockToAuthScreen('signin');
+        return;
+      }
+
+      const emailLower = (user.email || '').trim().toLowerCase();
+      const isAdmin = (emailLower === SUPER_ADMIN_EMAIL);
+
+      if (!user.emailVerified) {
+        lockToAuthScreen('verify');
+        const elEmail = document.getElementById('verify-email-display');
+        if (elEmail) elEmail.textContent = user.email || '';
+        return;
+      }
+
+      let isApproved = isAdmin;
+      if (!isAdmin && rtdb) {
+        try {
+          const snap = await rtdb.ref('approved_members/' + user.uid + '/approved').once('value');
+          isApproved = (snap.val() === true);
+        } catch (err) {
+          console.warn('Approval lookup error:', err);
+          isApproved = false;
+        }
+      }
+
+      if (!isApproved) {
+        lockToAuthScreen('pending');
+        const elPend = document.getElementById('pending-email-display');
+        if (elPend) elPend.textContent = user.email || '';
+        await ensurePendingRequestExists(user);
+
+        // Live watcher so if Admin approves in real time, member unlocks immediately
+        if (rtdb) {
+          if (pendingApprovalListenerRef) pendingApprovalListenerRef.off();
+          pendingApprovalListenerRef = rtdb.ref('approved_members/' + user.uid + '/approved');
+          pendingApprovalListenerRef.on('value', (snap) => {
+            if (snap.val() === true) {
+              showToast('🎉 Access approved by Super Admin! Unlocking portal...');
+              handleAuthState(fbAuth.currentUser);
+            }
+          });
+        }
+        return;
+      }
+
+      if (loading) loading.style.display = 'none';
+      unlockProtectedDashboard(user, isAdmin);
+    }
+
+    function unlockProtectedDashboard(user, isAdmin) {
+      const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Member');
+
+      const userChip = document.getElementById('header-user-chip');
+      const avatar = document.getElementById('header-user-avatar');
+      const nameEl = document.getElementById('header-user-name');
+      const roleEl = document.getElementById('header-user-role');
+      const teamBtn = document.getElementById('btn-team-access');
+
+      if (userChip) userChip.style.display = 'inline-flex';
+      if (avatar) avatar.textContent = (displayName[0] || 'M').toUpperCase();
+      if (nameEl) nameEl.textContent = displayName;
+      if (roleEl) roleEl.style.display = isAdmin ? 'inline-block' : 'none';
+      if (teamBtn) teamBtn.style.display = isAdmin ? 'inline-flex' : 'none';
+
+      const gate = document.getElementById('auth-gate-screen');
+      const shell = document.getElementById('app-protected-shell');
+      if (gate) gate.style.display = 'none';
+      if (shell) shell.style.display = 'block';
+
+      if (activeUnlockedUid === user.uid) {
+        return;
+      }
+
+      detachAllBusinessListeners();
+      activeUnlockedUid = user.uid;
+      activeIsSuperAdmin = isAdmin;
+
       initStorageEngine();
       initCashbookRealtime();
       initExpenseRealtime();
       initPartnerRealtime();
       initInvoiceRealtime();
+
+      if (isAdmin) {
+        initAdminTeamListeners();
+      }
+    }
+
+    function initAdminTeamListeners() {
+      if (!rtdb || !activeIsSuperAdmin) return;
+
+      adminRequestsListenerRef = rtdb.ref('auth_requests');
+      adminRequestsListenerRef.on('value', (snap) => {
+        adminPendingRequests = snap.val() || {};
+        renderTeamAccessLists();
+      }, (err) => console.warn('Admin requests listener error:', err));
+
+      adminApprovedListenerRef = rtdb.ref('approved_members');
+      adminApprovedListenerRef.on('value', (snap) => {
+        adminApprovedMembers = snap.val() || {};
+        renderTeamAccessLists();
+      }, (err) => console.warn('Admin approved listener error:', err));
+    }
+
+    function openTeamAccessModal() {
+      if (!activeIsSuperAdmin) return;
+      renderTeamAccessLists();
+      const modal = document.getElementById('team-access-modal');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeTeamAccessModal() {
+      const modal = document.getElementById('team-access-modal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function renderTeamAccessLists() {
+      const pendingContainer = document.getElementById('admin-pending-list');
+      const approvedContainer = document.getElementById('admin-approved-list');
+      const headerBadge = document.getElementById('admin-pending-badge');
+      const pendingLabel = document.getElementById('team-pending-count-label');
+      const approvedLabel = document.getElementById('team-approved-count-label');
+
+      const requestsList = Object.entries(adminPendingRequests || {}).map(([uid, val]) => ({ uid, ...(val || {}) }));
+      const pendingItems = requestsList.filter(req => {
+        const isAlreadyApproved = adminApprovedMembers && adminApprovedMembers[req.uid] && adminApprovedMembers[req.uid].approved === true;
+        return !isAlreadyApproved && (req.status === 'pending' || !req.status);
+      }).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+
+      const approvedItems = Object.entries(adminApprovedMembers || {})
+        .filter(([, val]) => val && val.approved === true)
+        .map(([uid, val]) => ({ uid, ...val }));
+
+      if (headerBadge) {
+        headerBadge.textContent = pendingItems.length;
+        headerBadge.style.display = pendingItems.length > 0 ? 'inline-flex' : 'none';
+      }
+      if (pendingLabel) pendingLabel.textContent = `${pendingItems.length} pending`;
+      if (approvedLabel) approvedLabel.textContent = `${approvedItems.length + 1} active`;
+
+      if (pendingContainer) {
+        if (pendingItems.length === 0) {
+          pendingContainer.innerHTML = '<div class="team-empty-note">No pending member requests right now.</div>';
+        } else {
+          pendingContainer.innerHTML = pendingItems.map(item => {
+            const safeUid = escapeHtml(item.uid);
+            const safeName = escapeHtml(item.name || 'Unnamed User');
+            const safeEmail = escapeHtml(item.email || '-');
+            const safePhone = escapeHtml(item.phone || 'Not provided');
+            const dateText = item.createdAt ? new Date(item.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            return `
+              <div class="team-member-item">
+                <div class="team-member-info">
+                  <div class="team-member-name">
+                    <span>${safeName}</span>
+                    <span class="header-role-tag" style="background: rgba(245, 158, 11, 0.14); color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.35);">Pending</span>
+                  </div>
+                  <div class="team-member-meta">
+                    <i class="fa-regular fa-envelope"></i> ${safeEmail} &bull; <i class="fa-solid fa-phone"></i> ${safePhone} ${dateText ? '&bull; ' + escapeHtml(dateText) : ''}
+                  </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button type="button" class="btn btn-success btn-sm" onclick="approveMemberRequest('${safeUid}')">
+                    <i class="fa-solid fa-check"></i> Approve
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" style="border-color: rgba(239, 68, 68, 0.45); color: var(--accent-red);" onclick="rejectMemberRequest('${safeUid}')">
+                    <i class="fa-solid fa-xmark"></i> Reject
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      if (approvedContainer) {
+        const ownerCard = `
+          <div class="team-member-item">
+            <div class="team-member-info">
+              <div class="team-member-name">
+                <span>Robayet (Owner)</span>
+                <span class="header-role-tag">Super Admin</span>
+              </div>
+              <div class="team-member-meta">${escapeHtml(SUPER_ADMIN_EMAIL)}</div>
+            </div>
+            <span style="font-size: 0.78rem; color: var(--accent-green); font-weight: 700;"><i class="fa-solid fa-lock"></i> Permanent Access</span>
+          </div>
+        `;
+        const memberCards = approvedItems.map(m => {
+          const safeUid = escapeHtml(m.uid);
+          const safeName = escapeHtml(m.name || 'Team Member');
+          const safeEmail = escapeHtml(m.email || '-');
+          const safePhone = escapeHtml(m.phone || '');
+          return `
+            <div class="team-member-item">
+              <div class="team-member-info">
+                <div class="team-member-name">
+                  <span>${safeName}</span>
+                  <span class="header-role-tag" style="background: rgba(16, 185, 129, 0.14); color: var(--accent-green); border-color: rgba(16, 185, 129, 0.35);">Approved</span>
+                </div>
+                <div class="team-member-meta">${safeEmail}${safePhone ? ' &bull; ' + safePhone : ''}</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" style="border-color: rgba(239, 68, 68, 0.45); color: var(--accent-red);" onclick="revokeMemberAccess('${safeUid}')">
+                <i class="fa-solid fa-ban"></i> Revoke
+              </button>
+            </div>
+          `;
+        }).join('');
+        approvedContainer.innerHTML = ownerCard + memberCards;
+      }
+    }
+
+    async function approveMemberRequest(uid) {
+      if (!activeIsSuperAdmin || !rtdb || !uid) return;
+      const req = (adminPendingRequests && adminPendingRequests[uid]) || {};
+      try {
+        await rtdb.ref('approved_members/' + uid).set({
+          approved: true,
+          uid: uid,
+          name: req.name || 'Team Member',
+          email: req.email || '',
+          phone: req.phone || '',
+          approvedAt: Date.now(),
+          approvedBy: SUPER_ADMIN_EMAIL
+        });
+        await rtdb.ref('auth_requests/' + uid + '/status').set('approved');
+        showToast(`✅ Approved access for ${req.name || req.email || uid}!`);
+      } catch (err) {
+        showToast('⚠️ Failed to approve member: ' + err.message, 'error');
+      }
+    }
+
+    async function rejectMemberRequest(uid) {
+      if (!activeIsSuperAdmin || !rtdb || !uid) return;
+      if (!confirm('Reject this user\'s access request?')) return;
+      try {
+        await rtdb.ref('auth_requests/' + uid + '/status').set('rejected');
+        await rtdb.ref('approved_members/' + uid).remove();
+        showToast('🗑️ Access request rejected');
+      } catch (err) {
+        showToast('⚠️ Failed to reject request: ' + err.message, 'error');
+      }
+    }
+
+    async function revokeMemberAccess(uid) {
+      if (!activeIsSuperAdmin || !rtdb || !uid) return;
+      const m = (adminApprovedMembers && adminApprovedMembers[uid]) || {};
+      if (!confirm(`Revoke portal access for ${m.email || m.name || uid}?`)) return;
+      try {
+        await rtdb.ref('approved_members/' + uid).remove();
+        if (adminPendingRequests && adminPendingRequests[uid]) {
+          await rtdb.ref('auth_requests/' + uid + '/status').set('revoked');
+        }
+        showToast('🔒 Member access revoked');
+      } catch (err) {
+        showToast('⚠️ Failed to revoke access: ' + err.message, 'error');
+      }
+    }
+
+    // Initialize theme + Firebase Auth Security Gate on DOMContentLoaded
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = (() => {
+        try { return localStorage.getItem(THEME_STORAGE_KEY); } catch (e) { return 'dark'; }
+      })();
+      applyTheme(savedTheme || 'dark', false);
+
+      if (fbAuth) {
+        fbAuth.onAuthStateChanged((user) => {
+          handleAuthState(user);
+        });
+      } else {
+        lockToAuthScreen('signin');
+        showAuthAlert('Authentication service failed to load. Please refresh the page.', 'error');
+      }
     });
   </script>
 </body>

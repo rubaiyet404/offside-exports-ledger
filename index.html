@@ -2060,8 +2060,7 @@
             </div>
             <div class="kpi-value">৳ <span id="cash-net-total">0</span></div>
             <div class="kpi-meta" style="gap: 10px;">
-              <span style="color: var(--accent-green);"><i class="fa-solid fa-arrow-down"></i> জমা: ৳<strong id="cash-in-total">0</strong></span>
-              <span style="color: var(--accent-red);"><i class="fa-solid fa-arrow-up"></i> খরচ: ৳<strong id="cash-out-total">0</strong></span>
+              <span style="color: var(--accent-green);"><i class="fa-solid fa-arrow-down"></i> মোট নগদ জমা: ৳<strong id="cash-in-total">0</strong></span>
             </div>
           </div>
 
@@ -2073,8 +2072,7 @@
             </div>
             <div class="kpi-value">৳ <span id="bkash-net-total">0</span></div>
             <div class="kpi-meta" style="gap: 10px;">
-              <span style="color: var(--accent-bkash);"><i class="fa-solid fa-arrow-down"></i> জমা: ৳<strong id="bkash-in-total">0</strong></span>
-              <span style="color: var(--accent-red);"><i class="fa-solid fa-arrow-up"></i> খরচ: ৳<strong id="bkash-out-total">0</strong></span>
+              <span style="color: var(--accent-bkash);"><i class="fa-solid fa-arrow-down"></i> মোট বিকাশ জমা: ৳<strong id="bkash-in-total">0</strong></span>
             </div>
           </div>
 
@@ -2086,8 +2084,7 @@
             </div>
             <div class="kpi-value">৳ <span id="rocket-net-total">0</span></div>
             <div class="kpi-meta" style="gap: 10px;">
-              <span style="color: var(--accent-rocket);"><i class="fa-solid fa-arrow-down"></i> জমা: ৳<strong id="rocket-in-total">0</strong></span>
-              <span style="color: var(--accent-red);"><i class="fa-solid fa-arrow-up"></i> খরচ: ৳<strong id="rocket-out-total">0</strong></span>
+              <span style="color: var(--accent-rocket);"><i class="fa-solid fa-arrow-down"></i> মোট রকেট জমা: ৳<strong id="rocket-in-total">0</strong></span>
             </div>
           </div>
 
@@ -2098,9 +2095,10 @@
               <div class="kpi-icon-wrap"><i class="fa-solid fa-vault"></i></div>
             </div>
             <div class="kpi-value">৳ <span id="grand-net-fund">0</span></div>
-            <div class="kpi-meta">
-              <i class="fa-solid fa-calendar-check" style="color: var(--gold-primary);"></i>
-              <span>আজকের মোট জমা: ৳ <strong id="today-cash-collection" style="color: var(--accent-green);">0</strong></span>
+            <div class="kpi-meta" style="flex-wrap: wrap; gap: 8px;">
+              <span style="color: var(--accent-green);"><i class="fa-solid fa-circle-plus"></i> মোট জমা: ৳<strong id="grand-gross-in">0</strong></span>
+              <span style="color: var(--accent-red);"><i class="fa-solid fa-circle-minus"></i> মোট খরচ: ৳<strong id="grand-total-exp">0</strong></span>
+              <span>• আজকের জমা: ৳<strong id="today-cash-collection" style="color: var(--accent-green);">0</strong></span>
             </div>
           </div>
 
@@ -2138,7 +2136,7 @@
                 <span>+ বিকাশ জমা</span>
               </button>
 
-              <button class="btn btn-outline btn-sm" onclick="openCashModal('Cash', 'out')" style="border-color: rgba(239, 68, 68, 0.4); color: var(--accent-red);" title="খরচ বা উত্তোলন এন্ট্রি">
+              <button class="btn btn-outline btn-sm" onclick="openCashModal('Total Fund', 'out')" style="border-color: rgba(239, 68, 68, 0.4); color: var(--accent-red);" title="সর্বমোট চলতি তহবিল থেকে খরচ এন্ট্রি">
                 <i class="fa-solid fa-arrow-up-from-bracket"></i>
                 <span>- খরচ / ড্র</span>
               </button>
@@ -3117,6 +3115,10 @@
               </div>
             </div>
 
+            <div id="cash-expense-info-banner" style="display: none; grid-column: span 2; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.8rem; color: var(--accent-red);">
+              <i class="fa-solid fa-circle-info"></i> এই খরচটি ক্যাশ বা বিকাশের আলাদা ব্যালেন্স থেকে না কেটে সরাসরি <strong>"সর্বমোট চলতি তহবিল (Total Funds)"</strong> থেকে বাদ যাবে।
+            </div>
+
             <!-- Payment Account / Channel -->
             <div class="form-group">
               <label class="form-label">পেমেন্ট মাধ্যম (Account) <span class="req">*</span></label>
@@ -3125,6 +3127,7 @@
                 <option value="bKash">📱 bKash (01834093932)</option>
                 <option value="Rocket">🚀 Rocket (018927170930)</option>
                 <option value="Bank">🏦 Bank Transfer</option>
+                <option value="Total Fund">💰 Total Fund (সর্বমোট তহবিল)</option>
               </select>
             </div>
 
@@ -3224,10 +3227,11 @@
             <div class="form-group">
               <label class="form-label">পরিশোধ মাধ্যম (Paid From) <span class="req">*</span></label>
               <select id="exp-form-account" class="form-control" required>
-                <option value="Cash">💵 Cash (নগদ ক্যাশ থেকে)</option>
-                <option value="bKash">📱 bKash (01834093932 থেকে)</option>
-                <option value="Rocket">🚀 Rocket (018927170930 থেকে)</option>
-                <option value="Bank">🏦 Bank / Other (ব্যাংক থেকে)</option>
+                <option value="Total Fund">💰 Total Fund (সর্বমোট তহবিল থেকে)</option>
+                <option value="Cash">💵 Cash (নগদ ক্যাশ)</option>
+                <option value="bKash">📱 bKash (01834093932)</option>
+                <option value="Rocket">🚀 Rocket (018927170930)</option>
+                <option value="Bank">🏦 Bank / Other (ব্যাংক)</option>
               </select>
             </div>
 
@@ -3247,6 +3251,10 @@
             <div class="form-group full-width">
               <label class="form-label">অতিরিক্ত বিবরণ / নোটস</label>
               <textarea id="exp-form-notes" class="form-control" rows="2" placeholder="অন্য কোনো মন্তব্য বা ট্রানজেকশন আইডি থাকলে লিখুন..."></textarea>
+            </div>
+
+            <div style="grid-column: span 2; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.25); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.78rem; color: var(--text-muted);">
+              <i class="fa-solid fa-circle-info" style="color: var(--accent-blue);"></i> এই খরচটি স্বয়ংক্রিয়ভাবে ক্যাশ ও বিকাশ খাতার <strong>"সর্বমোট চলতি তহবিল (Total Funds)"</strong> থেকে বাদ যাবে (ক্যাশ ও বিকাশের আলাদা ব্যালেন্স অপরিবর্তিত থাকবে)।
             </div>
 
           </div>
@@ -3627,60 +3635,78 @@
     }
 
     function updateCashbookUI() {
-      let cashIn = 0, cashOut = 0;
-      let bkashIn = 0, bkashOut = 0;
-      let rocketIn = 0, rocketOut = 0;
+      let cashIn = 0;
+      let bkashIn = 0;
+      let rocketIn = 0;
+      let otherIn = 0;
+      let cashbookOutTotal = 0;
       let todayIn = 0;
 
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = formatLocalDateISO(new Date());
 
       allCashRecords.forEach(r => {
         const amt = parseFloat(r.amount || 0);
         const type = r.type || 'in';
         const acc = (r.account || 'Cash').toLowerCase();
 
-        if (r.date === todayStr && type === 'in') {
+        // Expenses / Outflows only deduct from Total Funds, never from Cash/bKash balances
+        if (type === 'out') {
+          cashbookOutTotal += amt;
+          return;
+        }
+
+        if (r.date === todayStr) {
           todayIn += amt;
         }
 
         if (acc.includes('cash')) {
-          if (type === 'in') cashIn += amt; else cashOut += amt;
+          cashIn += amt;
         } else if (acc.includes('bkash')) {
-          if (type === 'in') bkashIn += amt; else bkashOut += amt;
+          bkashIn += amt;
         } else if (acc.includes('rocket')) {
-          if (type === 'in') rocketIn += amt; else rocketOut += amt;
+          rocketIn += amt;
+        } else {
+          otherIn += amt;
         }
       });
 
-      const netCash = cashIn - cashOut;
-      const netBkash = bkashIn - bkashOut;
-      const netRocket = rocketIn - rocketOut;
-      const grandFund = netCash + netBkash + netRocket;
+      // Include all Business Expenses logged in Expense Tracker (দৈনিক খরচ খাতা)
+      let expenseTrackerTotal = 0;
+      if (Array.isArray(allExpenseRecords)) {
+        allExpenseRecords.forEach(e => {
+          expenseTrackerTotal += parseFloat(e.amount || 0);
+        });
+      }
 
-      // Update Cashbook KPIs
+      const grossInflow = cashIn + bkashIn + rocketIn + otherIn;
+      const combinedExpenses = cashbookOutTotal + expenseTrackerTotal;
+      const grandFund = grossInflow - combinedExpenses;
+
+      // Update Cashbook KPIs (Cash, bKash, Rocket keep full balance untouched by expenses)
       const elCashNet = document.getElementById('cash-net-total');
-      if (elCashNet) elCashNet.textContent = formatBDT(netCash);
+      if (elCashNet) elCashNet.textContent = formatBDT(cashIn);
       const elCashIn = document.getElementById('cash-in-total');
       if (elCashIn) elCashIn.textContent = formatBDT(cashIn);
-      const elCashOut = document.getElementById('cash-out-total');
-      if (elCashOut) elCashOut.textContent = formatBDT(cashOut);
 
       const elBkashNet = document.getElementById('bkash-net-total');
-      if (elBkashNet) elBkashNet.textContent = formatBDT(netBkash);
+      if (elBkashNet) elBkashNet.textContent = formatBDT(bkashIn);
       const elBkashIn = document.getElementById('bkash-in-total');
       if (elBkashIn) elBkashIn.textContent = formatBDT(bkashIn);
-      const elBkashOut = document.getElementById('bkash-out-total');
-      if (elBkashOut) elBkashOut.textContent = formatBDT(bkashOut);
 
       const elRocketNet = document.getElementById('rocket-net-total');
-      if (elRocketNet) elRocketNet.textContent = formatBDT(netRocket);
+      if (elRocketNet) elRocketNet.textContent = formatBDT(rocketIn);
       const elRocketIn = document.getElementById('rocket-in-total');
       if (elRocketIn) elRocketIn.textContent = formatBDT(rocketIn);
-      const elRocketOut = document.getElementById('rocket-out-total');
-      if (elRocketOut) elRocketOut.textContent = formatBDT(rocketOut);
 
       const elGrandFund = document.getElementById('grand-net-fund');
-      if (elGrandFund) elGrandFund.textContent = formatBDT(grandFund);
+      if (elGrandFund) {
+        elGrandFund.textContent = formatBDT(grandFund);
+        elGrandFund.parentElement.style.color = (grandFund < 0) ? 'var(--accent-red)' : 'var(--text-strong)';
+      }
+      const elGrandGross = document.getElementById('grand-gross-in');
+      if (elGrandGross) elGrandGross.textContent = formatBDT(grossInflow);
+      const elGrandExp = document.getElementById('grand-total-exp');
+      if (elGrandExp) elGrandExp.textContent = formatBDT(combinedExpenses);
       const elTodayCol = document.getElementById('today-cash-collection');
       if (elTodayCol) elTodayCol.textContent = formatBDT(todayIn);
 
@@ -3688,9 +3714,9 @@
       const elNavCust = document.getElementById('nav-badge-customer-count');
       if (elNavCust) elNavCust.textContent = `${allRecords.length} জন`;
       const elNavCash = document.getElementById('nav-badge-cash-net');
-      if (elNavCash) elNavCash.textContent = `ক্যাশ: ৳ ${formatBDT(netCash)}`;
+      if (elNavCash) elNavCash.textContent = `ক্যাশ: ৳ ${formatBDT(cashIn)}`;
       const elNavBkash = document.getElementById('nav-badge-bkash-net');
-      if (elNavBkash) elNavBkash.textContent = `বিকাশ: ৳ ${formatBDT(netBkash)}`;
+      if (elNavBkash) elNavBkash.textContent = `বিকাশ: ৳ ${formatBDT(bkashIn)}`;
 
       renderCashbookTable();
     }
@@ -3781,6 +3807,8 @@
           accBadge = `<span class="account-badge rocket"><i class="fa-solid fa-bolt"></i> ${escapeHtml(acc)}</span>`;
         } else if (accLower.includes('bank')) {
           accBadge = `<span class="account-badge bank"><i class="fa-solid fa-building-columns"></i> ${escapeHtml(acc)}</span>`;
+        } else if (accLower.includes('total') || accLower.includes('fund')) {
+          accBadge = `<span class="account-badge bank" style="background: rgba(212, 175, 55, 0.16); color: var(--gold-primary); border-color: rgba(212, 175, 55, 0.35);"><i class="fa-solid fa-vault"></i> ${escapeHtml(acc)}</span>`;
         }
 
         let typeBadge = type === 'in' 
@@ -3843,7 +3871,7 @@
       }
 
       // Default date to today
-      document.getElementById('cash-form-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('cash-form-date').value = formatLocalDateISO(new Date());
 
       updateCashModalTheme();
       document.getElementById('cash-entry-modal').classList.add('active');
@@ -3857,6 +3885,11 @@
       const isOut = document.getElementById('type-out-radio').checked;
       const saveBtn = document.getElementById('cash-save-btn');
       const amtInput = document.getElementById('cash-form-amount');
+      const infoBanner = document.getElementById('cash-expense-info-banner');
+
+      if (infoBanner) {
+        infoBanner.style.display = isOut ? 'block' : 'none';
+      }
 
       if (isOut) {
         saveBtn.className = 'btn btn-outline';
@@ -3880,7 +3913,7 @@
       document.getElementById('cash-form-id').value = rec.id;
       document.getElementById('cash-form-account').value = rec.account || 'Cash';
       document.getElementById('cash-form-amount').value = rec.amount || 0;
-      document.getElementById('cash-form-date').value = rec.date || new Date().toISOString().split('T')[0];
+      document.getElementById('cash-form-date').value = rec.date || formatLocalDateISO(new Date());
       document.getElementById('cash-form-source').value = rec.source || '';
       document.getElementById('cash-form-ref').value = rec.ref || '';
       document.getElementById('cash-form-notes').value = rec.notes || '';
@@ -4068,7 +4101,7 @@
       const catMap = {};
 
       const now = new Date();
-      const todayStr = now.toISOString().split('T')[0];
+      const todayStr = formatLocalDateISO(now);
       const curMonth = todayStr.substring(0, 7); // YYYY-MM
 
       allExpenseRecords.forEach(r => {
@@ -4119,6 +4152,8 @@
       if (elNavExp) elNavExp.textContent = `খরচ: ৳ ${formatBDT(totalExp)}`;
 
       renderExpenseTable();
+      // Sync Total Funds in Cash & bKash Register so all expenses deduct from Total Funds
+      updateCashbookUI();
     }
 
     function setExpenseFilter(catFilter, btnElem) {
@@ -4207,6 +4242,8 @@
           accBadge = `<span class="account-badge rocket"><i class="fa-solid fa-bolt"></i> ${escapeHtml(acc)}</span>`;
         } else if (accLower.includes('bank')) {
           accBadge = `<span class="account-badge bank"><i class="fa-solid fa-building-columns"></i> ${escapeHtml(acc)}</span>`;
+        } else if (accLower.includes('total') || accLower.includes('fund')) {
+          accBadge = `<span class="account-badge bank" style="background: rgba(212, 175, 55, 0.16); color: var(--gold-primary); border-color: rgba(212, 175, 55, 0.35);"><i class="fa-solid fa-vault"></i> ${escapeHtml(acc)}</span>`;
         }
 
         const tr = document.createElement('tr');

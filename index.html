@@ -3464,6 +3464,22 @@
       color: var(--text-muted);
       border: 1px solid var(--border-subtle);
     }
+    .sf-badge.clickable {
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .sf-badge.clickable:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+    .btn-whatsapp-remind.sf-compact {
+      padding: 4px 10px !important;
+      font-size: 0.74rem !important;
+      gap: 5px !important;
+    }
+    .sf-hidden {
+      display: none !important;
+    }
     .sf-code-box {
       width: 100%;
       min-height: 120px;
@@ -5085,7 +5101,13 @@
                     <input type="checkbox" id="inv-sf-quick-auto" onchange="handleQuickAutoSteadfastToggle(this.checked)">
                     <span>Auto-book on Save / Download</span>
                   </label>
-                  <button type="button" class="btn btn-outline btn-sm" id="btn-inv-sf-track" style="display: none; padding: 4px 9px; font-size: 0.74rem;" onclick="invRefreshCurrentSteadfastStatus()">
+                  <button type="button" class="btn btn-outline btn-sm sf-hidden" id="btn-inv-sf-copy-id" style="padding: 4px 9px; font-size: 0.74rem;" onclick="invCopyCurrentSteadfastId()" title="Copy Steadfast Parcel ID to clipboard">
+                    <i class="fa-regular fa-copy"></i> Copy ID
+                  </button>
+                  <button type="button" class="btn btn-whatsapp-remind sf-compact sf-hidden" id="btn-inv-sf-share-wa" onclick="invShareCurrentSteadfastWhatsApp()" title="Share Steadfast Parcel ID &amp; dispatch slip to your WhatsApp group">
+                    <i class="fa-brands fa-whatsapp"></i> Send ID to WA
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm sf-hidden" id="btn-inv-sf-track" style="padding: 4px 9px; font-size: 0.74rem;" onclick="invRefreshCurrentSteadfastStatus()">
                     <i class="fa-solid fa-arrows-rotate"></i> Track
                   </button>
                 </div>
@@ -9837,6 +9859,10 @@ Thank you!
         .map((it, i) => `${i + 1}. ${it.name} (${it.size}) × ${it.qty} = ৳${formatBDT(it.qty * it.unitPrice)}`)
         .join('\n');
 
+      const steadfastLine = isInvoiceAlreadyBooked(currentInvState)
+        ? `\nSteadfast Parcel ID: ${currentInvState.steadfastConsignmentId || '-'}${currentInvState.steadfastTrackingCode ? `\nTrack Parcel: https://steadfast.com.bd/t/${currentInvState.steadfastTrackingCode}` : ''}\n`
+        : '';
+
       const msg =
 `Assalamu Alaikum ${custName},
 Here are your Offside Exports order invoice details:
@@ -9852,7 +9878,7 @@ Delivery Charge: ৳${formatBDT(currentInvState.deliveryFee)}
 ${currentInvState.discount > 0 ? `Discount: -৳${formatBDT(currentInvState.discount)}\n` : ''}Total Amount: ৳${formatBDT(currentInvState.totalAmount)}
 Paid Amount: ৳${formatBDT(currentInvState.paidAmount)}
 Balance Due: ৳${formatBDT(currentInvState.dueAmount)} (${currentInvState.paymentStatus})
-
+${steadfastLine}
 Payment Methods:
 • bKash: 01834093932
 • Rocket: 018927170930
@@ -10099,9 +10125,101 @@ Thank you for shopping with us!
         : '⏸️ Auto-book paused (you can still click "Send to Steadfast" manually)');
     }
 
+    async function copyPlainTextToClipboard(text) {
+      const str = String(text || '');
+      if (!str) return false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(str);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return Boolean(ok);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function buildSteadfastParcelSlipText(inv) {
+      if (!inv || !isInvoiceAlreadyBooked(inv)) return '';
+      const cid = String(inv.steadfastConsignmentId || '-').trim();
+      const trk = String(inv.steadfastTrackingCode || '').trim();
+      const phone = normalizeBDPhone(inv.customerPhone || '') || String(inv.customerPhone || '-').trim();
+      const cod = Math.max(0, Math.round(Number(inv.dueAmount || 0)));
+      const items = Array.isArray(inv.items)
+        ? inv.items.map(it => `${it.name} (${it.size}x${it.qty})`).join(', ')
+        : '';
+      const lines = [
+        `Steadfast Parcel ID: ${cid}`,
+        `Invoice: ${inv.invoiceNumber || '-'}`,
+        `Customer: ${inv.customerName || '-'} (${phone})`,
+        `Address: ${inv.customerAddress || '-'}`,
+        `COD: ৳${formatBDT(cod)}`
+      ];
+      if (items) lines.push(`Items: ${items}`);
+      if (trk) lines.push(`Track: https://steadfast.com.bd/t/${trk}`);
+      return lines.join('\n');
+    }
+
+    async function copySteadfastParcelIdOnly(inv) {
+      if (!inv || !isInvoiceAlreadyBooked(inv)) {
+        return showToast('ℹ️ Book this invoice to Steadfast first to get its Parcel ID.', 'error');
+      }
+      const cid = String(inv.steadfastConsignmentId || '').trim();
+      if (!cid) return showToast('⚠️ Parcel ID unavailable.', 'error');
+      const ok = await copyPlainTextToClipboard(cid);
+      if (ok) {
+        showToast(`📋 Steadfast Parcel ID ${cid} copied!`);
+      } else {
+        showToast(`Parcel ID: ${cid} — please copy manually if clipboard is blocked.`, 'error');
+      }
+    }
+
+    async function openSteadfastWhatsAppGroupShare(inv) {
+      if (!inv || !isInvoiceAlreadyBooked(inv)) {
+        return showToast('ℹ️ Book this invoice to Steadfast first to share its Parcel ID.', 'error');
+      }
+      const slip = buildSteadfastParcelSlipText(inv);
+      await copyPlainTextToClipboard(slip);
+      const url = `https://wa.me/?text=${encodeURIComponent(slip)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast(`💬 Opened WhatsApp with Parcel ID #${inv.steadfastConsignmentId} — pick your group & press Send!`);
+    }
+
+    function invCopyCurrentSteadfastId() {
+      return copySteadfastParcelIdOnly(currentInvState);
+    }
+
+    function invShareCurrentSteadfastWhatsApp() {
+      return openSteadfastWhatsAppGroupShare(currentInvState);
+    }
+
+    function invCopySavedSteadfastId(id) {
+      const inv = allSavedInvoices.find(i => Number(i.id) === Number(id));
+      if (inv) return copySteadfastParcelIdOnly(inv);
+    }
+
+    function invShareSavedSteadfastWhatsApp(id) {
+      const inv = allSavedInvoices.find(i => Number(i.id) === Number(id));
+      if (inv) return openSteadfastWhatsAppGroupShare(inv);
+    }
+
     function invRenderSteadfastBanner() {
       const banner = document.getElementById('inv-sf-status-banner');
       const infoEl = document.getElementById('inv-sf-banner-info');
+      const copyBtn = document.getElementById('btn-inv-sf-copy-id');
+      const waBtn = document.getElementById('btn-inv-sf-share-wa');
       const trackBtn = document.getElementById('btn-inv-sf-track');
       const sendBtn = document.getElementById('btn-inv-send-steadfast');
       const autoBox = document.getElementById('inv-sf-quick-auto');
@@ -10114,6 +10232,13 @@ Thank you for shopping with us!
         autoBox.checked = isAutoSteadfastActive('download');
       }
 
+      if (copyBtn) copyBtn.classList.toggle('sf-hidden', !isBooked);
+      if (waBtn) waBtn.classList.toggle('sf-hidden', !isBooked);
+      if (trackBtn) {
+        trackBtn.style.display = '';
+        trackBtn.classList.toggle('sf-hidden', !isBooked);
+      }
+
       if (isBooked) {
         const cid = escapeHtml(String(currentInvState.steadfastConsignmentId || '-'));
         const trk = escapeHtml(String(currentInvState.steadfastTrackingCode || ''));
@@ -10121,11 +10246,10 @@ Thank you for shopping with us!
         infoEl.innerHTML = `
           <i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i>
           <span>Steadfast Booked:</span>
-          <span class="sf-badge booked">CID #${cid}</span>
+          <span class="sf-badge booked clickable" onclick="invCopyCurrentSteadfastId()" title="Click to copy Parcel ID #${cid}">CID #${cid} <i class="fa-regular fa-copy" style="font-size:0.65rem;opacity:0.85;"></i></span>
           ${trk ? `<span class="sf-badge pending">Track: ${trk}</span>` : ''}
           <span class="sf-badge unbooked" style="text-transform: capitalize;">Status: ${st}</span>
         `;
-        if (trackBtn) trackBtn.style.display = 'inline-flex';
         if (sendBtn) {
           sendBtn.innerHTML = `<i class="fa-solid fa-check-double"></i> Booked (#${cid})`;
           sendBtn.title = 'Already booked in Steadfast — click to refresh status';
@@ -10137,7 +10261,6 @@ Thank you for shopping with us!
           <span>Steadfast Courier:</span>
           <span class="sf-badge ${configured ? 'unbooked' : 'pending'}">${configured ? 'Ready to Dispatch' : 'Relay Not Setup'}</span>
         `;
-        if (trackBtn) trackBtn.style.display = 'none';
         if (sendBtn) {
           sendBtn.innerHTML = '<i class="fa-solid fa-truck-fast"></i> Send to Steadfast';
           sendBtn.title = 'Add this parcel to Steadfast Courier now';
@@ -10254,9 +10377,12 @@ Thank you for shopping with us!
         invRenderSteadfastBanner();
         invRenderSavedTable();
 
+        const slipText = buildSteadfastParcelSlipText(currentInvState);
+        const copiedSlip = slipText ? await copyPlainTextToClipboard(slipText) : false;
+
         showToast(res.alreadyBooked
-          ? `ℹ️ Found existing Steadfast parcel (#${currentInvState.steadfastConsignmentId})!`
-          : `✅ Parcel booked in Steadfast! CID #${currentInvState.steadfastConsignmentId}${currentInvState.steadfastTrackingCode ? ' • Track: ' + currentInvState.steadfastTrackingCode : ''}`);
+          ? `ℹ️ Found existing Steadfast parcel (#${currentInvState.steadfastConsignmentId})${copiedSlip ? ' & copied slip!' : '!'}`
+          : `✅ Parcel booked! CID #${currentInvState.steadfastConsignmentId}${copiedSlip ? ' (Parcel ID slip auto-copied!)' : ' — Click "Send ID to WA" to share!'}`);
         return true;
       } catch (err) {
         console.error('Steadfast booking error:', err);
@@ -10345,8 +10471,14 @@ Thank you for shopping with us!
         const trk = inv.steadfastTrackingCode ? `<div style="font-size:0.68rem;color:var(--text-dim);margin-top:2px;">Track: ${escapeHtml(inv.steadfastTrackingCode)}</div>` : '';
         return `
           <div style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;">
-            <div style="display:inline-flex;align-items:center;gap:5px;">
-              <span class="sf-badge booked" style="text-transform:capitalize;">#${cid} &bull; ${st}</span>
+            <div style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;">
+              <span class="sf-badge booked clickable" style="text-transform:capitalize;" onclick="invCopySavedSteadfastId(${inv.id})" title="Click to copy Parcel ID #${cid}">#${cid} &bull; ${st}</span>
+              <button type="button" class="action-btn" style="width:24px;height:24px;font-size:0.7rem;" onclick="invCopySavedSteadfastId(${inv.id})" title="Copy Steadfast Parcel ID">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+              <button type="button" class="action-btn wa" style="width:24px;height:24px;font-size:0.74rem;" onclick="invShareSavedSteadfastWhatsApp(${inv.id})" title="Send Parcel ID to WhatsApp Group">
+                <i class="fa-brands fa-whatsapp"></i>
+              </button>
               <button type="button" class="action-btn" style="width:24px;height:24px;font-size:0.7rem;" onclick="invRefreshSteadfastStatus(${inv.id})" title="Refresh Steadfast Delivery Status">
                 <i class="fa-solid fa-arrows-rotate"></i>
               </button>

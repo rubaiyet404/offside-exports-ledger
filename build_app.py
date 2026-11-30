@@ -9737,9 +9737,10 @@ Thank you for shopping with us!
     // ==========================================================================
     // STEADFAST COURIER AUTO-BOOKING, LIVE TRACKING & BULK CSV ENGINE
     // ==========================================================================
+    const DEFAULT_STEADFAST_RELAY_URL = 'https://script.google.com/macros/s/AKfycbx_DlDakp04cbHgUwKzGPGTqyOlnZ7L3ZJaGONVm-EWeXEIAFAVxwFclvE3C_m0VptFVQ/exec';
     let steadfastSettings = {
-      relayUrl: '',
-      autoOnSave: false,
+      relayUrl: DEFAULT_STEADFAST_RELAY_URL,
+      autoOnSave: true,
       autoOnDownload: true
     };
     let steadfastSettingsRef = null;
@@ -9785,13 +9786,18 @@ Thank you for shopping with us!
       steadfastSettingsRef.on('value', (snap) => {
         const val = snap.val();
         if (val && typeof val === 'object') {
+          const hasExplicitRelay = Object.prototype.hasOwnProperty.call(val, 'relayUrl');
           steadfastSettings = {
-            relayUrl: String(val.relayUrl || '').trim(),
-            autoOnSave: Boolean(val.autoOnSave),
+            relayUrl: hasExplicitRelay ? String(val.relayUrl || '').trim() : DEFAULT_STEADFAST_RELAY_URL,
+            autoOnSave: val.autoOnSave === undefined ? true : Boolean(val.autoOnSave),
             autoOnDownload: val.autoOnDownload === undefined ? true : Boolean(val.autoOnDownload)
           };
         } else {
-          steadfastSettings = { relayUrl: '', autoOnSave: false, autoOnDownload: true };
+          steadfastSettings = {
+            relayUrl: DEFAULT_STEADFAST_RELAY_URL,
+            autoOnSave: true,
+            autoOnDownload: true
+          };
         }
         invRenderSteadfastBanner();
         invUpdateSteadfastConnectionIndicators();
@@ -10131,11 +10137,11 @@ Thank you for shopping with us!
       const adminActions = document.getElementById('sf-admin-actions-row');
 
       if (urlInp) {
-        urlInp.value = steadfastSettings.relayUrl || '';
+        urlInp.value = steadfastSettings.relayUrl || DEFAULT_STEADFAST_RELAY_URL;
         urlInp.disabled = !activeIsSuperAdmin;
       }
       if (saveChk) {
-        saveChk.checked = Boolean(steadfastSettings.autoOnSave);
+        saveChk.checked = steadfastSettings.autoOnSave === undefined ? true : Boolean(steadfastSettings.autoOnSave);
         saveChk.disabled = !activeIsSuperAdmin;
       }
       if (dlChk) {
@@ -10430,7 +10436,11 @@ Thank you for shopping with us!
       allExpenseRecords = [];
       allPartnerRecords = [];
       allSavedInvoices = [];
-      steadfastSettings = { relayUrl: '', autoOnSave: false, autoOnDownload: true };
+      steadfastSettings = {
+        relayUrl: DEFAULT_STEADFAST_RELAY_URL,
+        autoOnSave: true,
+        autoOnDownload: true
+      };
       invSessionAutoSteadfast = null;
       partnerPhoneNumbers = { 'Ifty': '', 'Ratul': '', 'Hasib': '', 'Tanjir': '' };
       adminPendingRequests = {};

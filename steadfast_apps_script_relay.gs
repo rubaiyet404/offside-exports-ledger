@@ -128,7 +128,7 @@ function doGet() {
   return jsonOutput_({
     ok: true,
     service: "Offside Exports Steadfast Courier Relay",
-    version: "1.0"
+    version: "2.0"
   });
 }
 
@@ -169,16 +169,23 @@ function doPost(e) {
       });
     }
 
-    // Action 2: Create Parcel Order (with server-side duplicate check)
+    // Action 2: Create Parcel Order (direct create + smart invoice-collision retry)
     if (action === "create_order") {
-      const invoice = String(body.invoice || "").trim();
-      const recipientName = String(body.recipient_name || "").trim();
+      const rawInvoice = String(body.invoice || "").trim();
+      const baseInvoice = rawInvoice
+        .replace(/[^a-zA-Z0-9_-]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .substring(0, 85) || ("OE-" + Date.now());
+      const recipientName = String(body.recipient_name || "").replace(/[{};<>$]/g, " ").trim().substring(0, 100);
       const recipientPhone = String(body.recipient_phone || "").trim();
-      const recipientAddress = String(body.recipient_address || "").trim();
-      const codAmount = Math.max(0, Math.round(Number(body.cod_amount || 0)));
-      const note = String(body.note || "").trim().substring(0, 250);
+      const recipientAddress = String(body.recipient_address || "").replace(/[{};<>$]/g, " ").trim().substring(0, 490);
+      const codAmount = Math.min(1000000, Math.max(0, Math.round(Number(body.cod_amount || 0))));
+      const note = String(body.note || "").replace(/[{};<>$]/g, " ").trim().substring(0, 480);
+      const itemDesc = String(body.item_description || note || "").replace(/[{};<>$]/g, " ").trim().substring(0, 255);
+      const totalLot = Math.max(1, Math.round(Number(body.total_lot || 1)));
 
-      if (!invoice || !recipientName || !recipientPhone || !recipientAddress) {
+      if (!rawInvoice || !recipientName || !recipientPhone || !recipientAddress) {
         return jsonOutput_({
           ok: false,
           error: "Missing required parcel fields (invoice, name, phone, or address)."
@@ -191,60 +198,72 @@ function doPost(e) {
         });
       }
 
-      // Duplicate guard: check if this invoice already exists in Steadfast
-      const existingCheck = callSteadfastApi_(
-        "get",
-        "/status_by_invoice/" + encodeURIComponent(invoice),
-        creds,
-        null
-      );
-      if (
-        existingCheck.httpCode === 200 &&
-        existingCheck.data &&
-        existingCheck.data.status === 200 &&
-        existingCheck.data.delivery_status &&
-        existingCheck.data.delivery_status !== "cancelled"
-      ) {
-        return jsonOutput_({
-          ok: true,
-          alreadyBooked: true,
-          delivery_status: existingCheck.data.delivery_status,
-          consignment: {
-            consignment_id: existingCheck.data.consignment_id || "",
-            tracking_code: existingCheck.data.tracking_code || "",
-            invoice: invoice,
-            status: existingCheck.data.delivery_status
-          }
-        });
-      }
-
-      const orderRes = callSteadfastApi_("post", "/create_order", creds, {
-        invoice: invoice,
-        recipient_name: recipientName.substring(0, 100),
+      const payload = {
+        invoice: baseInvoice,
+        recipient_name: recipientName,
         recipient_phone: recipientPhone,
         recipient_address: recipientAddress,
         cod_amount: codAmount,
-        note: note
-      });
+        note: note,
+        delivery_type: 0,
+        total_lot: totalLot
+      };
+      if (itemDesc) payload.item_description = itemDesc;
+
+      let finalInvoice = baseInvoice;
+      let orderRes = callSteadfastApi_("post", "/create_order", creds, payload);
+
+      const firstErrText = (
+        (orderRes.data && (orderRes.data.message || (orderRes.data.errors && JSON.stringify(orderRes.data.errors)))) ||
+        ""
+      );
+      const isInvoiceCollision = Boolean(
+        (orderRes.data && orderRes.data.errors && orderRes.data.errors.invoice) ||
+        /invoice.*(taken|already|exist|duplicate|repeat)/i.test(firstErrText)
+      );
+
+      // If an older/deleted invoice ID already exists in Steadfast, retry with a unique suffix
+      // so the real customer order is never silently dropped.
+      if (
+        !(orderRes.httpCode >= 200 && orderRes.httpCode < 300 && orderRes.data && orderRes.data.status === 200 && orderRes.data.consignment && orderRes.data.consignment.consignment_id) &&
+        isInvoiceCollision
+      ) {
+        finalInvoice = baseInvoice.substring(0, 75) + "-" + String(Date.now()).slice(-5);
+        payload.invoice = finalInvoice;
+        orderRes = callSteadfastApi_("post", "/create_order", creds, payload);
+      }
 
       if (
         orderRes.httpCode >= 200 &&
         orderRes.httpCode < 300 &&
         orderRes.data &&
         orderRes.data.status === 200 &&
-        orderRes.data.consignment
+        orderRes.data.consignment &&
+        orderRes.data.consignment.consignment_id
       ) {
         return jsonOutput_({
           ok: true,
           alreadyBooked: false,
+          usedInvoice: finalInvoice,
           consignment: orderRes.data.consignment
         });
       }
 
-      const errMsg =
-        (orderRes.data && (orderRes.data.message || (orderRes.data.errors && JSON.stringify(orderRes.data.errors)))) ||
-        ("Steadfast create_order failed (HTTP " + orderRes.httpCode + ")");
-      return jsonOutput_({ ok: false, error: errMsg });
+      let errMsg = "";
+      if (orderRes.data && orderRes.data.errors && typeof orderRes.data.errors === "object") {
+        const parts = [];
+        Object.keys(orderRes.data.errors).forEach(function(k) {
+          const val = orderRes.data.errors[k];
+          parts.push(k + ": " + (Array.isArray(val) ? val.join(", ") : String(val)));
+        });
+        errMsg = parts.join(" | ");
+      }
+      if (!errMsg) {
+        errMsg =
+          (orderRes.data && (orderRes.data.message || orderRes.data.rawText)) ||
+          ("Steadfast create_order failed (HTTP " + orderRes.httpCode + ")");
+      }
+      return jsonOutput_({ ok: false, error: String(errMsg).substring(0, 300) });
     }
 
     // Action 3: Check Parcel Status by Consignment ID or Invoice

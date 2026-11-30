@@ -1273,6 +1273,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       border-left-color: #10b981;
     }
 
+    .toast.error {
+      border-color: rgba(239, 68, 68, 0.55);
+      border-left-color: #ef4444;
+    }
+
     @keyframes slideInRight {
       from { transform: translateX(100%); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
@@ -3484,6 +3489,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       color: var(--text-muted);
       border: 1px solid var(--border-subtle);
     }
+    .sf-badge.err {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
     .sf-badge.clickable {
       cursor: pointer;
       transition: transform 0.12s ease, opacity 0.12s ease;
@@ -4956,7 +4966,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               <div class="inv-form-row" style="margin-bottom: 0;">
                 <div class="form-group">
                   <label class="form-label">Invoice #</label>
-                  <input type="text" id="inv-number-input" class="form-control" value="OE-2026-1001" oninput="invHandleFieldChange()">
+                  <input type="text" id="inv-number-input" class="form-control" value="" placeholder="Auto-generated unique #" oninput="invHandleFieldChange()">
                 </div>
                 <div class="form-group">
                   <label class="form-label">Invoice Date</label>
@@ -6326,10 +6336,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
     // Toast helper
     function showToast(message, type = "success") {
       const box = document.getElementById("toast-box");
+      if (!box) return;
       const toast = document.createElement("div");
+      const isErr = (type === "error");
       toast.className = `toast ${type}`;
       toast.innerHTML = `
-        <i class="fa-solid fa-circle-check" style="color: #10b981;"></i>
+        <i class="fa-solid ${isErr ? "fa-circle-exclamation" : "fa-circle-check"}" style="color: ${isErr ? "#ef4444" : "#10b981"};"></i>
         <span>${message}</span>
       `;
       box.appendChild(toast);
@@ -6338,7 +6350,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         toast.style.opacity = "0";
         toast.style.transform = "translateY(10px)";
         setTimeout(() => toast.remove(), 300);
-      }, 3500);
+      }, isErr ? 6500 : 3500);
     }
 
     // Helper: calculate payment status
@@ -8976,25 +8988,38 @@ Thank you!
     let currentInvFilter = 'all';
     let invFormInitialized = false;
 
+    function generateUniqueInvoiceNumber() {
+      const yr = new Date().getFullYear();
+      const taken = new Set((allSavedInvoices || []).map(i => String(i.invoiceNumber || '').trim()));
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const code = Math.floor(1000 + Math.random() * 9000);
+        const candidate = `OE-${yr}-${code}`;
+        if (candidate !== 'OE-2026-1001' && candidate !== 'OE-2026-0001' && !taken.has(candidate)) {
+          return candidate;
+        }
+      }
+      return `OE-${yr}-${String(Date.now()).slice(-5)}`;
+    }
+
     let currentInvState = {
       id: null,
-      invoiceNumber: 'OE-2026-1001',
+      invoiceNumber: generateUniqueInvoiceNumber(),
       date: formatLocalDateISO(new Date()),
-      customerName: 'Rahim Ahmed',
-      customerPhone: '01892717093',
-      customerAddress: 'House 12, Road 5, Dhanmondi, Dhaka',
+      customerName: '',
+      customerPhone: '',
+      customerAddress: '',
       deliveryZone: 'Inside Dhaka',
       deliveryFee: 80,
       discount: 0,
       items: [
-        { name: 'Oversized Heavyweight T-Shirt', size: 'L', qty: 2, unitPrice: 750, total: 1500 }
+        { name: 'Oversized Heavyweight Tee', size: 'L', qty: 1, unitPrice: 750, total: 750 }
       ],
-      subtotal: 1500,
-      totalAmount: 1580,
-      paidAmount: 1000,
-      dueAmount: 580,
+      subtotal: 750,
+      totalAmount: 830,
+      paidAmount: 0,
+      dueAmount: 830,
       paymentMethod: 'Cash on Delivery (COD)',
-      paymentStatus: 'Partially Paid',
+      paymentStatus: 'Unpaid',
       createdAt: Date.now()
     };
 
@@ -9039,6 +9064,21 @@ Thank you!
           allSavedInvoices = list;
           saveInvoicesToLocalStorage(allSavedInvoices);
           invUpdateCountsAndKPIs();
+
+          // Ensure unsaved blank draft never reuses an already-saved invoice number
+          if (
+            !currentInvState.id &&
+            !isInvoiceAlreadyBooked(currentInvState) &&
+            !(currentInvState.customerName || '').trim() &&
+            allSavedInvoices.some(i => String(i.invoiceNumber || '') === String(currentInvState.invoiceNumber || ''))
+          ) {
+            currentInvState.invoiceNumber = generateUniqueInvoiceNumber();
+            const numInp = document.getElementById('inv-number-input');
+            if (numInp) numInp.value = currentInvState.invoiceNumber;
+            invUpdatePreview();
+            invRenderSteadfastBanner();
+          }
+
           if (currentMainTab === 'invoice') {
             invRenderSavedTable();
           }
@@ -9076,7 +9116,10 @@ Thank you!
         currentInvState.date = formatLocalDateISO(new Date());
       }
 
-      document.getElementById('inv-number-input').value = currentInvState.invoiceNumber || 'OE-2026-1001';
+      if (!currentInvState.invoiceNumber) {
+        currentInvState.invoiceNumber = generateUniqueInvoiceNumber();
+      }
+      document.getElementById('inv-number-input').value = currentInvState.invoiceNumber;
       document.getElementById('inv-date-input').value = currentInvState.date;
       document.getElementById('inv-cust-name').value = currentInvState.customerName || '';
       document.getElementById('inv-cust-phone').value = currentInvState.customerPhone || '';
@@ -9108,14 +9151,16 @@ Thank you!
     }
 
     function invRegenerateNumber() {
-      const rand = Math.floor(1000 + Math.random() * 9000);
-      const newNum = 'OE-' + new Date().getFullYear() + '-' + rand;
+      const newNum = generateUniqueInvoiceNumber();
       currentInvState.id = null;
       currentInvState.invoiceNumber = newNum;
       delete currentInvState.steadfastConsignmentId;
       delete currentInvState.steadfastTrackingCode;
+      delete currentInvState.steadfastTrackingLink;
       delete currentInvState.steadfastStatus;
+      delete currentInvState.steadfastInvoiceNo;
       delete currentInvState.steadfastBookedAt;
+      delete currentInvState.steadfastLastError;
       document.getElementById('inv-number-input').value = newNum;
       invUpdatePreview();
       invRenderSteadfastBanner();
@@ -9355,6 +9400,8 @@ Thank you!
     }
 
     async function invSaveCurrent(showNotice = true, opts = {}) {
+      invHandleFieldChange();
+      invHandleCalculations();
       const name = (currentInvState.customerName || '').trim();
       if (!name) {
         showToast('⚠️ Enter customer name before saving!');
@@ -9363,10 +9410,8 @@ Thank you!
       }
 
       if (!currentInvState.id) {
-        // Check if invoiceNumber already exists; otherwise create fresh numeric ID
-        const existing = allSavedInvoices.find(i => i.invoiceNumber === currentInvState.invoiceNumber);
-        currentInvState.id = existing ? existing.id : Date.now();
-        currentInvState.createdAt = existing ? (existing.createdAt || Date.now()) : Date.now();
+        currentInvState.id = Date.now();
+        currentInvState.createdAt = Date.now();
       }
       currentInvState.updatedAt = Date.now();
 
@@ -9407,7 +9452,7 @@ Thank you!
         return;
       }
 
-      const nextNum = 'OE-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+      const nextNum = generateUniqueInvoiceNumber();
       currentInvState = {
         id: null,
         invoiceNumber: nextNum,
@@ -9599,8 +9644,9 @@ Thank you!
         .map((it, i) => `${i + 1}. ${it.name} (${it.size}) × ${it.qty} = ৳${formatBDT(it.qty * it.unitPrice)}`)
         .join('\n');
 
+      const waTrackUrl = currentInvState.steadfastTrackingLink || (currentInvState.steadfastTrackingCode ? `https://steadfast.com.bd/t/${currentInvState.steadfastTrackingCode}` : '');
       const steadfastLine = isInvoiceAlreadyBooked(currentInvState)
-        ? `\nSteadfast Parcel ID: ${currentInvState.steadfastConsignmentId || '-'}${currentInvState.steadfastTrackingCode ? `\nTrack Parcel: https://steadfast.com.bd/t/${currentInvState.steadfastTrackingCode}` : ''}\n`
+        ? `\nSteadfast Parcel ID: ${currentInvState.steadfastConsignmentId || '-'}${waTrackUrl ? `\nTrack Parcel: ${waTrackUrl}` : ''}\n`
         : '';
 
       const msg =
@@ -9789,14 +9835,23 @@ Thank you for shopping with us!
       return /^01[3-9]\d{8}$/.test(String(phone || ''));
     }
 
+    function isValidSteadfastCid(cid) {
+      const s = String(cid || '').trim();
+      return Boolean(s && s !== 'BOOKED' && s !== '-' && /^\d+$/.test(s));
+    }
+
     function isInvoiceAlreadyBooked(inv) {
       if (!inv) return false;
       if (inv.steadfastInvoiceNo && inv.invoiceNumber && inv.steadfastInvoiceNo !== inv.invoiceNumber) {
-        return false;
+        // Note: if Steadfast auto-suffixed on collision, steadfastInvoiceNo starts with invoiceNumber + '-'
+        if (!String(inv.steadfastInvoiceNo).startsWith(String(inv.invoiceNumber) + '-')) {
+          return false;
+        }
       }
-      if (inv.steadfastConsignmentId) return true;
-      if (inv.steadfastBookedAt && inv.steadfastStatus && inv.steadfastStatus !== 'cancelled') return true;
-      return false;
+      if (!isValidSteadfastCid(inv.steadfastConsignmentId)) return false;
+      const st = String(inv.steadfastStatus || '').toLowerCase();
+      if (st === 'cancelled' || st === 'unknown') return false;
+      return true;
     }
 
     function isAutoSteadfastActive(triggerType) {
@@ -9895,6 +9950,7 @@ Thank you for shopping with us!
       if (!inv || !isInvoiceAlreadyBooked(inv)) return '';
       const cid = String(inv.steadfastConsignmentId || '-').trim();
       const trk = String(inv.steadfastTrackingCode || '').trim();
+      const trackUrl = String(inv.steadfastTrackingLink || (trk ? `https://steadfast.com.bd/t/${trk}` : '')).trim();
       const phone = normalizeBDPhone(inv.customerPhone || '') || String(inv.customerPhone || '-').trim();
       const cod = Math.max(0, Math.round(Number(inv.dueAmount || 0)));
       const items = Array.isArray(inv.items)
@@ -9908,7 +9964,7 @@ Thank you for shopping with us!
         `COD: ৳${formatBDT(cod)}`
       ];
       if (items) lines.push(`Items: ${items}`);
-      if (trk) lines.push(`Track: https://steadfast.com.bd/t/${trk}`);
+      if (trackUrl) lines.push(`Track: ${trackUrl}`);
       return lines.join('\n');
     }
 
@@ -9996,10 +10052,14 @@ Thank you for shopping with us!
         }
       } else {
         const configured = Boolean(steadfastSettings.relayUrl && steadfastSettings.relayUrl.startsWith('https://script.google.com/'));
+        const errHint = currentInvState.steadfastLastError
+          ? `<span class="sf-badge err" title="${escapeHtml(currentInvState.steadfastLastError)}"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(String(currentInvState.steadfastLastError).substring(0, 80))}</span>`
+          : '';
         infoEl.innerHTML = `
           <i class="fa-solid fa-truck-fast" style="color: #14b8a6;"></i>
           <span>Steadfast Courier:</span>
           <span class="sf-badge ${configured ? 'unbooked' : 'pending'}">${configured ? 'Ready to Dispatch' : 'Relay Not Setup'}</span>
+          ${errHint}
         `;
         if (sendBtn) {
           sendBtn.innerHTML = '<i class="fa-solid fa-truck-fast"></i> Send to Steadfast';
@@ -10046,6 +10106,9 @@ Thank you for shopping with us!
 
     async function invSendCurrentToSteadfast(opts = {}) {
       const autoTriggered = Boolean(opts.autoTriggered);
+      invHandleFieldChange();
+      invHandleCalculations();
+      delete currentInvState.steadfastLastError;
 
       if (!steadfastSettings.relayUrl || !steadfastSettings.relayUrl.startsWith('https://script.google.com/')) {
         if (!autoTriggered) {
@@ -10073,13 +10136,18 @@ Thank you for shopping with us!
         const msg = !isValidBDMobile(custPhone)
           ? 'Valid 11-digit BD mobile number (01XXXXXXXXX) required for Steadfast.'
           : 'Customer Name & Delivery Address are required for Steadfast.';
-        showToast(`⚠️ ${autoTriggered ? 'Auto-book skipped: ' : ''}${msg}`, autoTriggered ? 'success' : 'error');
+        currentInvState.steadfastLastError = msg;
+        invRenderSteadfastBanner();
+        showToast(`⚠️ ${autoTriggered ? 'Auto-book skipped: ' : ''}${msg}`, 'error');
         return false;
       }
 
       isBookingSteadfast = true;
       const sendBtn = document.getElementById('btn-inv-send-steadfast');
-      if (sendBtn) sendBtn.disabled = true;
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+      }
 
       try {
         // Save invoice first without triggering nested auto-send
@@ -10093,7 +10161,8 @@ Thank you for shopping with us!
         const noteSummary = (currentInvState.items || [])
           .map(it => `${it.name} (${it.size}x${it.qty})`)
           .join(', ')
-          .substring(0, 240);
+          .substring(0, 480);
+        const totalLot = Math.max(1, (currentInvState.items || []).reduce((acc, it) => acc + Math.max(1, Number(it.qty || 1)), 0));
 
         const res = await callSteadfastRelay({
           action: 'create_order',
@@ -10102,16 +10171,25 @@ Thank you for shopping with us!
           recipient_phone: custPhone,
           recipient_address: custAddress,
           cod_amount: Math.max(0, Math.round(Number(currentInvState.dueAmount || 0))),
-          note: noteSummary || ('Offside Exports Order ' + currentInvState.invoiceNumber)
+          note: noteSummary || ('Offside Exports Order ' + currentInvState.invoiceNumber),
+          item_description: noteSummary.substring(0, 255),
+          total_lot: totalLot
         });
 
         const c = res.consignment || {};
-        currentInvState.steadfastConsignmentId = c.consignment_id || res.consignment_id || 'BOOKED';
-        currentInvState.steadfastTrackingCode = c.tracking_code || res.tracking_code || '';
-        currentInvState.steadfastStatus = c.status || res.delivery_status || 'in_review';
-        currentInvState.steadfastInvoiceNo = currentInvState.invoiceNumber;
+        const cid = String(c.consignment_id || res.consignment_id || '').trim();
+        if (!isValidSteadfastCid(cid)) {
+          throw new Error('Steadfast did not return a valid numeric Consignment ID. Please check order details and retry.');
+        }
+
+        currentInvState.steadfastConsignmentId = cid;
+        currentInvState.steadfastTrackingCode = String(c.tracking_code || res.tracking_code || '').trim();
+        currentInvState.steadfastTrackingLink = String(c.tracking_link || res.tracking_link || '').trim();
+        currentInvState.steadfastStatus = String(c.status || res.delivery_status || 'in_review').trim();
+        currentInvState.steadfastInvoiceNo = String(res.usedInvoice || c.invoice || currentInvState.invoiceNumber).trim();
         currentInvState.steadfastBookedAt = Date.now();
         currentInvState.updatedAt = Date.now();
+        delete currentInvState.steadfastLastError;
 
         await invPersistSteadfastMeta(currentInvState);
         invRenderSteadfastBanner();
@@ -10120,17 +10198,18 @@ Thank you for shopping with us!
         const slipText = buildSteadfastParcelSlipText(currentInvState);
         const copiedSlip = slipText ? await copyPlainTextToClipboard(slipText) : false;
 
-        showToast(res.alreadyBooked
-          ? `ℹ️ Found existing Steadfast parcel (#${currentInvState.steadfastConsignmentId})${copiedSlip ? ' & copied slip!' : '!'}`
-          : `✅ Parcel booked! CID #${currentInvState.steadfastConsignmentId}${copiedSlip ? ' (Parcel ID slip auto-copied!)' : ' — Click "Send ID to WA" to share!'}`);
+        showToast(`✅ Parcel booked in Steadfast! CID #${cid}${copiedSlip ? ' (Parcel ID slip auto-copied!)' : ' — Click "Send ID to WA" to share!'}`);
         return true;
       } catch (err) {
         console.error('Steadfast booking error:', err);
-        showToast('❌ Steadfast error: ' + err.message, 'error');
+        currentInvState.steadfastLastError = err.message || 'Unknown Steadfast error';
+        invRenderSteadfastBanner();
+        showToast('❌ Steadfast error: ' + currentInvState.steadfastLastError, 'error');
         return false;
       } finally {
         isBookingSteadfast = false;
         if (sendBtn) sendBtn.disabled = false;
+        invRenderSteadfastBanner();
       }
     }
 
@@ -10157,7 +10236,7 @@ Thank you for shopping with us!
         const res = await callSteadfastRelay({
           action: 'check_status',
           consignment_id: currentInvState.steadfastConsignmentId,
-          invoice: currentInvState.invoiceNumber
+          invoice: currentInvState.steadfastInvoiceNo || currentInvState.invoiceNumber
         });
         currentInvState.steadfastStatus = res.delivery_status || currentInvState.steadfastStatus || 'in_review';
         if (res.consignment_id) currentInvState.steadfastConsignmentId = res.consignment_id;
@@ -10186,7 +10265,7 @@ Thank you for shopping with us!
         const res = await callSteadfastRelay({
           action: 'check_status',
           consignment_id: inv.steadfastConsignmentId,
-          invoice: inv.invoiceNumber
+          invoice: inv.steadfastInvoiceNo || inv.invoiceNumber
         });
         inv.steadfastStatus = res.delivery_status || inv.steadfastStatus || 'in_review';
         if (res.consignment_id) inv.steadfastConsignmentId = res.consignment_id;

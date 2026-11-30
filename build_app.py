@@ -3831,12 +3831,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         <button class="master-tab-btn" id="tab-btn-expense" onclick="switchMainTab('expense')">
           <i class="fa-solid fa-receipt"></i>
           <span>Expense Tracker</span>
-          <span class="master-tab-badge red" id="nav-badge-expense-total">Expense: ৳ ••••</span>
+          <span class="master-tab-badge red" id="nav-badge-expense-total">Expense: ৳ 0</span>
         </button>
         <button class="master-tab-btn" id="tab-btn-partner" onclick="switchMainTab('partner')">
           <i class="fa-solid fa-handshake"></i>
           <span>4 Partners Friday Fund</span>
-          <span class="master-tab-badge purple" id="nav-badge-partner-balance">Fund: ৳ ••••</span>
+          <span class="master-tab-badge purple" id="nav-badge-partner-balance">Fund: ৳ 0</span>
         </button>
       </div>
     </section>
@@ -4224,12 +4224,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         <div class="kpi-grid">
 
           <!-- Total Expense KPI -->
-          <div class="kpi-card exp-total privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide Total Expenses">
+          <div class="kpi-card exp-total">
             <div class="kpi-header">
               <span class="kpi-title">Total Expenses</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-receipt"></i></div>
             </div>
-            <div class="kpi-value" style="color: var(--accent-red);"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="exp-total-amount">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+            <div class="kpi-value" style="color: var(--accent-red);">৳ <span id="exp-total-amount">0</span></div>
             <div class="kpi-meta">
               <i class="fa-solid fa-chart-line" style="color: var(--accent-red);"></i>
               <span>Total Entries: <strong id="exp-total-count" style="color: var(--text-strong);">0</strong></span>
@@ -4237,12 +4237,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           </div>
 
           <!-- This Month Expense KPI -->
-          <div class="kpi-card exp-month privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide This Month Expenses">
+          <div class="kpi-card exp-month">
             <div class="kpi-header">
               <span class="kpi-title">This Month Expenses</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-calendar-days"></i></div>
             </div>
-            <div class="kpi-value" style="color: var(--accent-amber);"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="exp-month-amount">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+            <div class="kpi-value" style="color: var(--accent-amber);">৳ <span id="exp-month-amount">0</span></div>
             <div class="kpi-meta">
               <i class="fa-regular fa-calendar-check" style="color: var(--accent-amber);"></i>
               <span>All expenses recorded this month</span>
@@ -4250,12 +4250,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           </div>
 
           <!-- Today Expense KPI -->
-          <div class="kpi-card exp-today privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide Today's Expenses">
+          <div class="kpi-card exp-today">
             <div class="kpi-header">
               <span class="kpi-title">Today's Expenses</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-fire"></i></div>
             </div>
-            <div class="kpi-value" style="color: var(--accent-rose);"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="exp-today-amount">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+            <div class="kpi-value" style="color: var(--accent-rose);">৳ <span id="exp-today-amount">0</span></div>
             <div class="kpi-meta">
               <i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-rose);"></i>
               <span>Total spent today</span>
@@ -4263,7 +4263,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           </div>
 
           <!-- Top Category KPI -->
-          <div class="kpi-card exp-top privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide spent amount">
+          <div class="kpi-card exp-top">
             <div class="kpi-header">
               <span class="kpi-title">Top Expense Category</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-chart-pie"></i></div>
@@ -4271,7 +4271,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             <div class="kpi-value" style="font-size: 1.35rem; color: var(--accent-purple); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="exp-top-category">None</div>
             <div class="kpi-meta">
               <i class="fa-solid fa-tag" style="color: var(--accent-purple);"></i>
-              <span>Spent: <span class="privacy-sub-amount">৳ <strong id="exp-top-category-amount" style="color: var(--text-strong);">0</strong></span></span>
+              <span>Spent: ৳ <strong id="exp-top-category-amount" style="color: var(--text-strong);">0</strong></span>
             </div>
           </div>
 
@@ -4400,12 +4400,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         <div class="kpi-grid">
 
           <!-- Total Fund Collected -->
-          <div class="kpi-card partner-dep privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide Total Deposits">
+          <div class="kpi-card partner-dep">
             <div class="kpi-header">
               <span class="kpi-title">Total Deposits</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-piggy-bank"></i></div>
             </div>
-            <div class="kpi-value" style="color: var(--accent-purple);"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="partner-kpi-total-deposit">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+            <div class="kpi-value" style="color: var(--accent-purple);">৳ <span id="partner-kpi-total-deposit">0</span></div>
             <div class="kpi-meta">
               <i class="fa-solid fa-coins" style="color: var(--accent-purple);"></i>
               <span>৳250 weekly Friday contribution per partner</span>
@@ -4413,12 +4413,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           </div>
 
           <!-- Total Spent from Fund -->
-          <div class="kpi-card partner-spent privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide Total Fund Spent">
+          <div class="kpi-card partner-spent">
             <div class="kpi-header">
               <span class="kpi-title">Total Fund Spent</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-money-bill-transfer"></i></div>
             </div>
-            <div class="kpi-value" style="color: var(--accent-red);"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="partner-kpi-total-spent">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+            <div class="kpi-value" style="color: var(--accent-red);">৳ <span id="partner-kpi-total-spent">0</span></div>
             <div class="kpi-meta">
               <i class="fa-solid fa-arrow-trend-down" style="color: var(--accent-red);"></i>
               <span>Expenses paid out from partner fund</span>
@@ -4426,12 +4426,12 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           </div>
 
           <!-- Available Net Fund Balance -->
-          <div class="kpi-card partner-bal privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide Net Fund Balance">
+          <div class="kpi-card partner-bal">
             <div class="kpi-header">
               <span class="kpi-title">Net Fund Balance</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-vault"></i></div>
             </div>
-            <div class="kpi-value" style="color: var(--accent-green);"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="partner-kpi-net-balance">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+            <div class="kpi-value" style="color: var(--accent-green);">৳ <span id="partner-kpi-net-balance">0</span></div>
             <div class="kpi-meta">
               <i class="fa-solid fa-shield-halved" style="color: var(--accent-green);"></i>
               <span>Total Deposits - Total Spent = Available Fund</span>
@@ -5190,30 +5190,30 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               <div class="kpi-meta"><i class="fa-solid fa-cloud" style="color: var(--accent-green);"></i> <span>Stored in Firebase Cloud Database</span></div>
             </div>
 
-            <div class="kpi-card clients privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide Total Invoiced Value">
+            <div class="kpi-card clients">
               <div class="kpi-header">
                 <span class="kpi-title">Total Invoiced Value</span>
                 <div class="kpi-icon-wrap"><i class="fa-solid fa-coins"></i></div>
               </div>
-              <div class="kpi-value"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="inv-kpi-total">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+              <div class="kpi-value">৳ <span id="inv-kpi-total">0</span></div>
               <div class="kpi-meta"><i class="fa-solid fa-bag-shopping"></i> <span>Combined value of saved invoices</span></div>
             </div>
 
-            <div class="kpi-card received privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide Total Collected">
+            <div class="kpi-card received">
               <div class="kpi-header">
                 <span class="kpi-title">Total Collected</span>
                 <div class="kpi-icon-wrap"><i class="fa-solid fa-circle-check"></i></div>
               </div>
-              <div class="kpi-value"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="inv-kpi-paid">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+              <div class="kpi-value">৳ <span id="inv-kpi-paid">0</span></div>
               <div class="kpi-meta"><i class="fa-solid fa-wallet" style="color: var(--accent-green);"></i> <span>Total collected across invoices</span></div>
             </div>
 
-            <div class="kpi-card due privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide Total Receivable">
+            <div class="kpi-card due">
               <div class="kpi-header">
                 <span class="kpi-title">Total Receivable (Due)</span>
                 <div class="kpi-icon-wrap"><i class="fa-solid fa-clock"></i></div>
               </div>
-              <div class="kpi-value"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="inv-kpi-due">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+              <div class="kpi-value">৳ <span id="inv-kpi-due">0</span></div>
               <div class="kpi-meta"><i class="fa-solid fa-truck-ramp-box" style="color: var(--accent-red);"></i> <span>Pending COD / balance due</span></div>
             </div>
           </div>
@@ -6741,7 +6741,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       if (elTopCatAmt) elTopCatAmt.textContent = formatBDT(topCatAmt);
 
       // Update Master Nav badge
-      setPrivacyNavBadge(document.getElementById('nav-badge-expense-total'), 'Expense', formatBDT(totalExp));
+      const elNavExp = document.getElementById('nav-badge-expense-total');
+      if (elNavExp) elNavExp.textContent = `Expense: ৳ ${formatBDT(totalExp)}`;
 
       renderExpenseTable();
       // Sync Total Funds in Cash & bKash Register so all expenses deduct from Total Funds
@@ -7355,7 +7356,8 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       });
 
       // Update Nav Badge
-      setPrivacyNavBadge(document.getElementById('nav-badge-partner-balance'), 'Fund', formatBDT(netBalance));
+      const elNavPart = document.getElementById('nav-badge-partner-balance');
+      if (elNavPart) elNavPart.textContent = `Fund: ৳ ${formatBDT(netBalance)}`;
 
       renderPartnerTable();
     }
@@ -9557,11 +9559,11 @@ Thank you for shopping with us!
     }
 
     function refreshAllPrivacyNavBadges() {
-      ['nav-badge-cash-net', 'nav-badge-bkash-net', 'nav-badge-expense-total', 'nav-badge-partner-balance'].forEach(id => {
+      ['nav-badge-cash-net', 'nav-badge-bkash-net'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         if (!el.dataset.realBadgeText) {
-          const prefix = (el.textContent || '').split(':')[0].trim() || 'Fund';
+          const prefix = (el.textContent || '').split(':')[0].trim() || 'Cash';
           el.dataset.realBadgeText = el.textContent;
           el.dataset.maskedBadgeText = `${prefix}: ৳ ••••`;
         }

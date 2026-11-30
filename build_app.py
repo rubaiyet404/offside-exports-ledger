@@ -12,6 +12,12 @@ if os.path.exists('logo_base64.txt'):
     with open('logo_base64.txt', 'r', encoding='utf-8') as f:
         logo_base64 = f.read().strip()
 
+# Read the safe Google Apps Script relay template if available
+steadfast_relay_gs = ""
+if os.path.exists('steadfast_apps_script_relay.gs'):
+    with open('steadfast_apps_script_relay.gs', 'r', encoding='utf-8') as f:
+        steadfast_relay_gs = f.read().replace('</script>', '<\\/script>')
+
 HTML_CONTENT = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3380,6 +3386,125 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       border-color: rgba(37, 99, 235, 0.28);
     }
 
+
+    /* ==========================================================================
+       STEADFAST COURIER AUTO-BOOKING & TRACKING STYLES
+       ========================================================================== */
+    .btn-steadfast {
+      background: linear-gradient(135deg, #0d9488 0%, #059669 100%);
+      color: #ffffff;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+    }
+    .btn-steadfast:hover {
+      background: linear-gradient(135deg, #0f766e 0%, #047857 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.45);
+    }
+    .btn-steadfast:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .sf-conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+      display: inline-block;
+    }
+    .sf-conn-dot.connected {
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+    }
+    .sf-dispatch-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: rgba(13, 148, 136, 0.08);
+      border: 1px solid rgba(13, 148, 136, 0.28);
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+    }
+    .sf-dispatch-strip.booked {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.38);
+    }
+    .sf-dispatch-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--text-strong);
+      font-weight: 600;
+    }
+    .sf-auto-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .sf-auto-label input[type="checkbox"] {
+      accent-color: #10b981;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .sf-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .sf-badge.booked {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--accent-green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .sf-badge.pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .sf-badge.unbooked {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+    .sf-code-box {
+      width: 100%;
+      min-height: 120px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      resize: vertical;
+    }
+    :root[data-theme="light"] .sf-dispatch-strip {
+      background: rgba(13, 148, 136, 0.06);
+      border-color: rgba(13, 148, 136, 0.28);
+    }
+    :root[data-theme="light"] .sf-dispatch-strip.booked {
+      background: rgba(16, 185, 129, 0.09);
+      border-color: rgba(5, 150, 105, 0.35);
+    }
+
   </style>
   <script>
     (function() {
@@ -4769,6 +4894,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <button type="button" class="filter-pill" id="inv-subbtn-saved" onclick="invSwitchSubTab('saved')">
             <i class="fa-solid fa-folder-open"></i> Saved Invoices <span class="count-tag" id="inv-saved-tab-count">0</span>
           </button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-steadfast-settings" onclick="openSteadfastSettingsModal()" title="Configure Steadfast Courier Auto-Booking Relay">
+            <span class="sf-conn-dot" id="sf-conn-dot"></span>
+            <i class="fa-solid fa-truck-fast" style="color: #14b8a6;"></i>
+            <span id="sf-topbar-btn-label">Steadfast Settings</span>
+          </button>
           <button type="button" class="btn btn-outline btn-sm" onclick="switchMainTab('customer')" title="Return to Customer Ledger">
             <i class="fa-solid fa-arrow-left"></i> Back to Ledger
           </button>
@@ -4963,9 +5093,30 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 </div>
               </div>
 
+              <!-- Steadfast Auto-Dispatch Status & Quick Toggle -->
+              <div class="sf-dispatch-strip" id="inv-sf-status-banner">
+                <div class="sf-dispatch-left" id="inv-sf-banner-info">
+                  <i class="fa-solid fa-truck-fast" style="color: #14b8a6;"></i>
+                  <span>Steadfast Courier:</span>
+                  <span class="sf-badge unbooked" id="inv-sf-status-chip">Not Booked Yet</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <label class="sf-auto-label" title="Automatically create a Steadfast parcel when you Save or Download an unbooked invoice">
+                    <input type="checkbox" id="inv-sf-quick-auto" onchange="handleQuickAutoSteadfastToggle(this.checked)">
+                    <span>Auto-book on Save / Download</span>
+                  </label>
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-inv-sf-track" style="display: none; padding: 4px 9px; font-size: 0.74rem;" onclick="invRefreshCurrentSteadfastStatus()">
+                    <i class="fa-solid fa-arrows-rotate"></i> Track
+                  </button>
+                </div>
+              </div>
+
               <div class="inv-action-bar">
                 <button type="button" class="btn btn-gold" onclick="invSaveCurrent(true)" title="Save invoice to Firebase Cloud Database">
                   <i class="fa-solid fa-floppy-disk"></i> Save Invoice
+                </button>
+                <button type="button" class="btn btn-steadfast" id="btn-inv-send-steadfast" onclick="invSendCurrentToSteadfast()" title="Add this parcel to Steadfast Courier now">
+                  <i class="fa-solid fa-truck-fast"></i> Send to Steadfast
                 </button>
                 <button type="button" class="btn btn-primary" onclick="invDownloadPDF()" title="Download A4 PDF">
                   <i class="fa-solid fa-file-pdf"></i> Download PDF
@@ -5228,6 +5379,9 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 <input type="text" id="inv-saved-search" class="search-input" placeholder="Search by invoice #, customer name, phone, or address..." oninput="invRenderSavedTable()">
               </div>
               <div class="toolbar-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="invExportSteadfastCSV()" title="Download Steadfast Bulk Upload CSV for unbooked invoices">
+                  <i class="fa-solid fa-file-csv" style="color: #14b8a6;"></i> Steadfast CSV
+                </button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="invExportSavedJSON()">
                   <i class="fa-solid fa-download" style="color: var(--accent-blue);"></i> Backup JSON
                 </button>
@@ -5274,6 +5428,7 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                     <th class="text-right">Paid</th>
                     <th class="text-right">Due</th>
                     <th class="text-center">Status</th>
+                    <th class="text-center">Steadfast Courier</th>
                     <th class="text-center">Actions</th>
                   </tr>
                 </thead>
@@ -6000,6 +6155,85 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       </div>
     </div>
   </div>
+
+
+  <!-- ==========================================================================
+       MODAL: STEADFAST COURIER SETTINGS & RELAY SETUP
+       ========================================================================== -->
+  <div class="modal-overlay" id="steadfast-settings-modal">
+    <div class="modal-box" style="max-width: 650px;">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i class="fa-solid fa-truck-fast" style="color: #14b8a6;"></i>
+          <span>Steadfast Courier Integration &amp; Auto-Booking</span>
+        </div>
+        <button class="modal-close" onclick="closeSteadfastSettingsModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 74vh; overflow-y: auto;">
+        <div id="sf-modal-status-banner" class="sf-dispatch-strip" style="margin-bottom: 14px;">
+          <div class="sf-dispatch-left">
+            <span class="sf-conn-dot" id="sf-modal-dot"></span>
+            <span id="sf-modal-status-text">Not Configured — Connect your secure Google Apps Script Relay below</span>
+          </div>
+          <span id="sf-modal-balance-pill" class="sf-badge booked" style="display: none;">Balance: ৳ 0</span>
+        </div>
+
+        <form id="steadfast-settings-form" onsubmit="handleSaveSteadfastSettings(event)">
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label class="form-label">Google Apps Script Relay Web App URL <span class="req">*</span></label>
+            <input type="url" id="sf-relay-url-input" class="form-control" placeholder="https://script.google.com/macros/s/.../exec">
+            <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 5px;">
+              Only Super Admin can change this URL. Steadfast API keys stay hidden safely inside your Google Apps Script account.
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
+            <label class="sf-auto-label" style="background: var(--bg-card); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+              <input type="checkbox" id="sf-auto-save-toggle">
+              <span>Auto-book on Save Invoice</span>
+            </label>
+            <label class="sf-auto-label" style="background: var(--bg-card); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+              <input type="checkbox" id="sf-auto-download-toggle">
+              <span>Auto-book on Download PDF/PNG</span>
+            </label>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;" id="sf-admin-actions-row">
+            <button type="submit" class="btn btn-steadfast" id="btn-sf-save-test">
+              <i class="fa-solid fa-plug-circle-check"></i> Save &amp; Test Connection
+            </button>
+            <button type="button" class="btn btn-outline" id="btn-sf-test-only" onclick="testSteadfastConnection()">
+              <i class="fa-solid fa-wifi"></i> Test Existing Relay
+            </button>
+          </div>
+        </form>
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+            <strong style="font-size: 0.86rem; color: var(--text-strong);">
+              <i class="fa-solid fa-code" style="color: var(--accent-blue);"></i> 1-Minute Secure Setup Guide (Free)
+            </strong>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copySteadfastRelayScript()">
+              <i class="fa-regular fa-copy"></i> Copy Apps Script Code
+            </button>
+          </div>
+          <ol style="margin: 0 0 10px 18px; padding: 0; font-size: 0.77rem; color: var(--text-muted); line-height: 1.55;">
+            <li>Open <a href="https://script.google.com" target="_blank" rel="noopener noreferrer" style="color: var(--accent-cyan);">script.google.com</a> &rarr; click <strong>New Project</strong>.</li>
+            <li>Click <strong>Copy Apps Script Code</strong> above and paste it into <code>Code.gs</code>.</li>
+            <li>Open <a href="https://portal.packzy.com" target="_blank" rel="noopener noreferrer" style="color: var(--accent-cyan);">portal.packzy.com</a> &rarr; <strong>API</strong>, copy your <code>Api-Key</code> &amp; <code>Secret-Key</code>, and paste them into the top two lines of <code>Code.gs</code>.</li>
+            <li>Click <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>), copy the <code>/exec</code> URL, and paste it above.</li>
+          </ol>
+          <textarea id="sf-gs-code-box" class="sf-code-box" readonly></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeSteadfastSettingsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safe Apps Script Template Store (Zero real keys inside) -->
+  <script type="text/plain" id="steadfast-relay-source">__STEADFAST_RELAY_GS__</script>
 
   </div><!-- End of #app-protected-shell -->
 
@@ -8848,6 +9082,7 @@ Thank you!
 
       invRenderProductsForm();
       invHandleCalculations();
+      invRenderSteadfastBanner();
     }
 
     function invRegenerateNumber() {
@@ -8855,8 +9090,13 @@ Thank you!
       const newNum = 'OE-' + new Date().getFullYear() + '-' + rand;
       currentInvState.id = null;
       currentInvState.invoiceNumber = newNum;
+      delete currentInvState.steadfastConsignmentId;
+      delete currentInvState.steadfastTrackingCode;
+      delete currentInvState.steadfastStatus;
+      delete currentInvState.steadfastBookedAt;
       document.getElementById('inv-number-input').value = newNum;
       invUpdatePreview();
+      invRenderSteadfastBanner();
       showToast('🆕 Generated new invoice number: ' + newNum);
     }
 
@@ -8867,6 +9107,7 @@ Thank you!
       currentInvState.invoiceNumber = document.getElementById('inv-number-input').value || 'OE-0000';
       currentInvState.date = document.getElementById('inv-date-input').value || formatLocalDateISO(new Date());
       invUpdatePreview();
+      invRenderSteadfastBanner();
     }
 
     function invHandleZoneChange() {
@@ -9091,7 +9332,7 @@ Thank you!
       if (sumDue) sumDue.textContent = `৳ ${formatBDT(currentInvState.dueAmount)}`;
     }
 
-    async function invSaveCurrent(showNotice = true) {
+    async function invSaveCurrent(showNotice = true, opts = {}) {
       const name = (currentInvState.customerName || '').trim();
       if (!name) {
         showToast('⚠️ Enter customer name before saving!');
@@ -9127,8 +9368,14 @@ Thank you!
       invUpdateCountsAndKPIs();
       invRenderSavedTable();
 
+      invRenderSteadfastBanner();
+
       if (showNotice) {
         showToast(`✅ Invoice #${invoiceObj.invoiceNumber} saved to cloud database!`);
+      }
+
+      if (!opts.skipSteadfastAuto && isAutoSteadfastActive('save') && steadfastSettings.relayUrl && !isInvoiceAlreadyBooked(currentInvState)) {
+        invSendCurrentToSteadfast({ autoTriggered: true });
       }
       return true;
     }
@@ -9162,6 +9409,7 @@ Thank you!
       };
 
       invInitForm(true);
+      invRenderSteadfastBanner();
       showToast('🆕 Blank invoice form ready!');
     }
 
@@ -9242,6 +9490,7 @@ Thank you!
       window.html2pdf().set(opt).from(clone).save().then(() => {
         wrap.remove();
         showToast('✅ Invoice PDF downloaded!');
+        invMaybeAutoSendOnDownload();
       }).catch(err => {
         console.error(err);
         wrap.remove();
@@ -9275,6 +9524,7 @@ Thank you!
         link.remove();
         wrap.remove();
         showToast('✅ Invoice PNG downloaded and ready to share!');
+        invMaybeAutoSendOnDownload();
       }).catch(err => {
         console.error(err);
         wrap.remove();
@@ -9449,6 +9699,7 @@ Thank you for shopping with us!
             </span>
           </td>
           <td class="text-center">${statusBadge}</td>
+          <td class="text-center">${invRenderSteadfastCell(inv)}</td>
           <td class="text-center">
             <div class="row-actions" style="justify-content: center;">
               <button class="action-btn" onclick="invLoadIntoEditor(${inv.id})" title="Open, Edit & Download">
@@ -9482,6 +9733,503 @@ Thank you for shopping with us!
       a.remove();
       showToast('💾 All saved invoices exported as JSON backup');
     }
+
+    // ==========================================================================
+    // STEADFAST COURIER AUTO-BOOKING, LIVE TRACKING & BULK CSV ENGINE
+    // ==========================================================================
+    let steadfastSettings = {
+      relayUrl: '',
+      autoOnSave: false,
+      autoOnDownload: true
+    };
+    let steadfastSettingsRef = null;
+    let isBookingSteadfast = false;
+    let invSessionAutoSteadfast = null; // local session override for non-admin checkbox convenience
+
+    function normalizeBDPhone(raw) {
+      let digits = String(raw || '').replace(/[^0-9]/g, '');
+      if (digits.startsWith('8801') && digits.length >= 13) {
+        digits = digits.substring(2);
+      } else if (digits.startsWith('88') && digits.length === 13) {
+        digits = digits.substring(2);
+      } else if (digits.length === 10 && digits.startsWith('1')) {
+        digits = '0' + digits;
+      }
+      return digits;
+    }
+
+    function isValidBDMobile(phone) {
+      return /^01[3-9]\d{8}$/.test(String(phone || ''));
+    }
+
+    function isInvoiceAlreadyBooked(inv) {
+      if (!inv) return false;
+      if (inv.steadfastInvoiceNo && inv.invoiceNumber && inv.steadfastInvoiceNo !== inv.invoiceNumber) {
+        return false;
+      }
+      if (inv.steadfastConsignmentId) return true;
+      if (inv.steadfastBookedAt && inv.steadfastStatus && inv.steadfastStatus !== 'cancelled') return true;
+      return false;
+    }
+
+    function isAutoSteadfastActive(triggerType) {
+      if (invSessionAutoSteadfast !== null) return Boolean(invSessionAutoSteadfast);
+      if (triggerType === 'save') return Boolean(steadfastSettings.autoOnSave);
+      if (triggerType === 'download') return Boolean(steadfastSettings.autoOnDownload);
+      return Boolean(steadfastSettings.autoOnSave || steadfastSettings.autoOnDownload);
+    }
+
+    function initSteadfastSettingsRealtime() {
+      if (!activeUnlockedUid || !rtdb) return;
+      steadfastSettingsRef = rtdb.ref('settings/steadfast');
+      steadfastSettingsRef.on('value', (snap) => {
+        const val = snap.val();
+        if (val && typeof val === 'object') {
+          steadfastSettings = {
+            relayUrl: String(val.relayUrl || '').trim(),
+            autoOnSave: Boolean(val.autoOnSave),
+            autoOnDownload: val.autoOnDownload === undefined ? true : Boolean(val.autoOnDownload)
+          };
+        } else {
+          steadfastSettings = { relayUrl: '', autoOnSave: false, autoOnDownload: true };
+        }
+        invRenderSteadfastBanner();
+        invUpdateSteadfastConnectionIndicators();
+      }, (err) => {
+        console.warn('Steadfast settings sync error:', err);
+        handleRealtimePermissionError(err);
+      });
+      invUpdateSteadfastConnectionIndicators();
+    }
+
+    function invUpdateSteadfastConnectionIndicators() {
+      const configured = Boolean(steadfastSettings.relayUrl && steadfastSettings.relayUrl.startsWith('https://script.google.com/'));
+      const topDot = document.getElementById('sf-conn-dot');
+      const topLbl = document.getElementById('sf-topbar-btn-label');
+      const modalDot = document.getElementById('sf-modal-dot');
+      const modalTxt = document.getElementById('sf-modal-status-text');
+
+      if (topDot) topDot.classList.toggle('connected', configured);
+      if (topLbl) topLbl.textContent = configured ? 'Steadfast Ready' : 'Steadfast Setup';
+      if (modalDot) modalDot.classList.toggle('connected', configured);
+      if (modalTxt) {
+        modalTxt.textContent = configured
+          ? 'Relay Connected — Ready to auto-book & track Steadfast parcels'
+          : 'Not Configured — Connect your secure Google Apps Script Relay below';
+      }
+    }
+
+    function handleQuickAutoSteadfastToggle(checked) {
+      invSessionAutoSteadfast = Boolean(checked);
+      if (activeIsSuperAdmin && rtdb && steadfastSettings.relayUrl) {
+        rtdb.ref('settings/steadfast').update({
+          autoOnSave: checked,
+          autoOnDownload: checked,
+          updatedAt: Date.now()
+        }).catch(() => {});
+      }
+      showToast(checked
+        ? '🚚 Auto-book to Steadfast enabled for Save / Download'
+        : '⏸️ Auto-book paused (you can still click "Send to Steadfast" manually)');
+    }
+
+    function invRenderSteadfastBanner() {
+      const banner = document.getElementById('inv-sf-status-banner');
+      const infoEl = document.getElementById('inv-sf-banner-info');
+      const trackBtn = document.getElementById('btn-inv-sf-track');
+      const sendBtn = document.getElementById('btn-inv-send-steadfast');
+      const autoBox = document.getElementById('inv-sf-quick-auto');
+      if (!banner || !infoEl) return;
+
+      const isBooked = isInvoiceAlreadyBooked(currentInvState);
+      banner.classList.toggle('booked', isBooked);
+
+      if (autoBox) {
+        autoBox.checked = isAutoSteadfastActive('download');
+      }
+
+      if (isBooked) {
+        const cid = escapeHtml(String(currentInvState.steadfastConsignmentId || '-'));
+        const trk = escapeHtml(String(currentInvState.steadfastTrackingCode || ''));
+        const st = escapeHtml(String(currentInvState.steadfastStatus || 'in_review').replace(/_/g, ' '));
+        infoEl.innerHTML = `
+          <i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i>
+          <span>Steadfast Booked:</span>
+          <span class="sf-badge booked">CID #${cid}</span>
+          ${trk ? `<span class="sf-badge pending">Track: ${trk}</span>` : ''}
+          <span class="sf-badge unbooked" style="text-transform: capitalize;">Status: ${st}</span>
+        `;
+        if (trackBtn) trackBtn.style.display = 'inline-flex';
+        if (sendBtn) {
+          sendBtn.innerHTML = `<i class="fa-solid fa-check-double"></i> Booked (#${cid})`;
+          sendBtn.title = 'Already booked in Steadfast — click to refresh status';
+        }
+      } else {
+        const configured = Boolean(steadfastSettings.relayUrl && steadfastSettings.relayUrl.startsWith('https://script.google.com/'));
+        infoEl.innerHTML = `
+          <i class="fa-solid fa-truck-fast" style="color: #14b8a6;"></i>
+          <span>Steadfast Courier:</span>
+          <span class="sf-badge ${configured ? 'unbooked' : 'pending'}">${configured ? 'Ready to Dispatch' : 'Relay Not Setup'}</span>
+        `;
+        if (trackBtn) trackBtn.style.display = 'none';
+        if (sendBtn) {
+          sendBtn.innerHTML = '<i class="fa-solid fa-truck-fast"></i> Send to Steadfast';
+          sendBtn.title = 'Add this parcel to Steadfast Courier now';
+        }
+      }
+    }
+
+    async function callSteadfastRelay(payload, explicitRelayUrl = null) {
+      const url = String(explicitRelayUrl || steadfastSettings.relayUrl || '').trim();
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        throw new Error('Please set a valid Google Apps Script Web App URL (https://script.google.com/...) in Steadfast Settings.');
+      }
+      if (!fbAuth || !fbAuth.currentUser) {
+        throw new Error('Member authentication required.');
+      }
+      const idToken = await fbAuth.currentUser.getIdToken();
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, idToken })
+      });
+      const rawText = await resp.text();
+      let json = null;
+      try {
+        json = JSON.parse(rawText);
+      } catch (e) {
+        throw new Error('Unexpected relay response. Make sure the Web App is deployed with access "Anyone".');
+      }
+      if (!json || !json.ok) {
+        throw new Error((json && json.error) || 'Steadfast API request failed.');
+      }
+      return json;
+    }
+
+    async function invMaybeAutoSendOnDownload() {
+      if (!steadfastSettings.relayUrl || !steadfastSettings.relayUrl.startsWith('https://script.google.com/')) {
+        return;
+      }
+      if (!isAutoSteadfastActive('download')) return;
+      if (isInvoiceAlreadyBooked(currentInvState)) return;
+      await invSendCurrentToSteadfast({ autoTriggered: true });
+    }
+
+    async function invSendCurrentToSteadfast(opts = {}) {
+      const autoTriggered = Boolean(opts.autoTriggered);
+
+      if (!steadfastSettings.relayUrl || !steadfastSettings.relayUrl.startsWith('https://script.google.com/')) {
+        if (!autoTriggered) {
+          showToast('ℹ️ Setup Steadfast Relay first to enable 1-click booking');
+          openSteadfastSettingsModal();
+        }
+        return false;
+      }
+
+      if (isInvoiceAlreadyBooked(currentInvState)) {
+        if (!autoTriggered) {
+          showToast(`ℹ️ Invoice #${currentInvState.invoiceNumber} is already booked (CID #${currentInvState.steadfastConsignmentId || '-'}). Refreshing status...`);
+          await invRefreshCurrentSteadfastStatus();
+        }
+        return true;
+      }
+
+      if (isBookingSteadfast) return false;
+
+      const custName = (currentInvState.customerName || '').trim();
+      const custPhone = normalizeBDPhone(currentInvState.customerPhone || '');
+      const custAddress = (currentInvState.customerAddress || '').trim();
+
+      if (!custName || !custAddress || !isValidBDMobile(custPhone)) {
+        const msg = !isValidBDMobile(custPhone)
+          ? 'Valid 11-digit BD mobile number (01XXXXXXXXX) required for Steadfast.'
+          : 'Customer Name & Delivery Address are required for Steadfast.';
+        showToast(`⚠️ ${autoTriggered ? 'Auto-book skipped: ' : ''}${msg}`, autoTriggered ? 'success' : 'error');
+        return false;
+      }
+
+      isBookingSteadfast = true;
+      const sendBtn = document.getElementById('btn-inv-send-steadfast');
+      if (sendBtn) sendBtn.disabled = true;
+
+      try {
+        // Save invoice first without triggering nested auto-send
+        const savedOk = await invSaveCurrent(false, { skipSteadfastAuto: true });
+        if (!savedOk) return false;
+
+        if (!autoTriggered) {
+          showToast(`🚚 Booking parcel for Invoice #${currentInvState.invoiceNumber} on Steadfast...`);
+        }
+
+        const noteSummary = (currentInvState.items || [])
+          .map(it => `${it.name} (${it.size}x${it.qty})`)
+          .join(', ')
+          .substring(0, 240);
+
+        const res = await callSteadfastRelay({
+          action: 'create_order',
+          invoice: currentInvState.invoiceNumber,
+          recipient_name: custName,
+          recipient_phone: custPhone,
+          recipient_address: custAddress,
+          cod_amount: Math.max(0, Math.round(Number(currentInvState.dueAmount || 0))),
+          note: noteSummary || ('Offside Exports Order ' + currentInvState.invoiceNumber)
+        });
+
+        const c = res.consignment || {};
+        currentInvState.steadfastConsignmentId = c.consignment_id || res.consignment_id || 'BOOKED';
+        currentInvState.steadfastTrackingCode = c.tracking_code || res.tracking_code || '';
+        currentInvState.steadfastStatus = c.status || res.delivery_status || 'in_review';
+        currentInvState.steadfastInvoiceNo = currentInvState.invoiceNumber;
+        currentInvState.steadfastBookedAt = Date.now();
+        currentInvState.updatedAt = Date.now();
+
+        await invPersistSteadfastMeta(currentInvState);
+        invRenderSteadfastBanner();
+        invRenderSavedTable();
+
+        showToast(res.alreadyBooked
+          ? `ℹ️ Found existing Steadfast parcel (#${currentInvState.steadfastConsignmentId})!`
+          : `✅ Parcel booked in Steadfast! CID #${currentInvState.steadfastConsignmentId}${currentInvState.steadfastTrackingCode ? ' • Track: ' + currentInvState.steadfastTrackingCode : ''}`);
+        return true;
+      } catch (err) {
+        console.error('Steadfast booking error:', err);
+        showToast('❌ Steadfast error: ' + err.message, 'error');
+        return false;
+      } finally {
+        isBookingSteadfast = false;
+        if (sendBtn) sendBtn.disabled = false;
+      }
+    }
+
+    async function invPersistSteadfastMeta(invObj) {
+      if (!invObj || !invObj.id) return;
+      const copy = JSON.parse(JSON.stringify(invObj));
+      if (rtdb) {
+        try {
+          await rtdb.ref('invoices/' + copy.id).set(copy);
+        } catch (err) {
+          console.warn('Steadfast meta Firebase save warning:', err);
+        }
+      }
+      const idx = allSavedInvoices.findIndex(i => Number(i.id) === Number(copy.id));
+      if (idx !== -1) allSavedInvoices[idx] = copy;
+      else allSavedInvoices.unshift(copy);
+      saveInvoicesToLocalStorage(allSavedInvoices);
+      invUpdateCountsAndKPIs();
+    }
+
+    async function invRefreshCurrentSteadfastStatus() {
+      if (!isInvoiceAlreadyBooked(currentInvState)) return;
+      try {
+        const res = await callSteadfastRelay({
+          action: 'check_status',
+          consignment_id: currentInvState.steadfastConsignmentId,
+          invoice: currentInvState.invoiceNumber
+        });
+        currentInvState.steadfastStatus = res.delivery_status || currentInvState.steadfastStatus || 'in_review';
+        if (res.consignment_id) currentInvState.steadfastConsignmentId = res.consignment_id;
+        if (res.tracking_code) currentInvState.steadfastTrackingCode = res.tracking_code;
+        await invPersistSteadfastMeta(currentInvState);
+        invRenderSteadfastBanner();
+        invRenderSavedTable();
+        showToast(`📦 Steadfast Status: ${currentInvState.steadfastStatus.replace(/_/g, ' ')}`);
+      } catch (err) {
+        showToast('⚠️ Status refresh failed: ' + err.message, 'error');
+      }
+    }
+
+    async function invSendSavedToSteadfast(id) {
+      const inv = allSavedInvoices.find(i => Number(i.id) === Number(id));
+      if (!inv) return;
+      currentInvState = JSON.parse(JSON.stringify(inv));
+      invInitForm(true);
+      await invSendCurrentToSteadfast({ autoTriggered: false });
+    }
+
+    async function invRefreshSteadfastStatus(id) {
+      const inv = allSavedInvoices.find(i => Number(i.id) === Number(id));
+      if (!inv) return;
+      try {
+        const res = await callSteadfastRelay({
+          action: 'check_status',
+          consignment_id: inv.steadfastConsignmentId,
+          invoice: inv.invoiceNumber
+        });
+        inv.steadfastStatus = res.delivery_status || inv.steadfastStatus || 'in_review';
+        if (res.consignment_id) inv.steadfastConsignmentId = res.consignment_id;
+        if (res.tracking_code) inv.steadfastTrackingCode = res.tracking_code;
+        inv.updatedAt = Date.now();
+        if (Number(currentInvState.id) === Number(inv.id)) {
+          currentInvState = JSON.parse(JSON.stringify(inv));
+          invRenderSteadfastBanner();
+        }
+        await invPersistSteadfastMeta(inv);
+        invRenderSavedTable();
+        showToast(`📦 Invoice #${inv.invoiceNumber}: ${inv.steadfastStatus.replace(/_/g, ' ')}`);
+      } catch (err) {
+        showToast('⚠️ Status check failed: ' + err.message, 'error');
+      }
+    }
+
+    function invRenderSteadfastCell(inv) {
+      if (isInvoiceAlreadyBooked(inv)) {
+        const cid = escapeHtml(String(inv.steadfastConsignmentId || '-'));
+        const st = escapeHtml(String(inv.steadfastStatus || 'in_review').replace(/_/g, ' '));
+        const trk = inv.steadfastTrackingCode ? `<div style="font-size:0.68rem;color:var(--text-dim);margin-top:2px;">Track: ${escapeHtml(inv.steadfastTrackingCode)}</div>` : '';
+        return `
+          <div style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;">
+            <div style="display:inline-flex;align-items:center;gap:5px;">
+              <span class="sf-badge booked" style="text-transform:capitalize;">#${cid} &bull; ${st}</span>
+              <button type="button" class="action-btn" style="width:24px;height:24px;font-size:0.7rem;" onclick="invRefreshSteadfastStatus(${inv.id})" title="Refresh Steadfast Delivery Status">
+                <i class="fa-solid fa-arrows-rotate"></i>
+              </button>
+            </div>
+            ${trk}
+          </div>
+        `;
+      }
+      return `
+        <button type="button" class="btn btn-steadfast btn-sm" style="padding: 4px 10px; font-size: 0.72rem;" onclick="invSendSavedToSteadfast(${inv.id})" title="Book Parcel in Steadfast">
+          <i class="fa-solid fa-truck-fast"></i> Send Parcel
+        </button>
+      `;
+    }
+
+    function invExportSteadfastCSV() {
+      const targets = allSavedInvoices.filter(i => !isInvoiceAlreadyBooked(i));
+      const rows = targets.length > 0 ? targets : allSavedInvoices;
+      if (rows.length === 0) {
+        alert('No saved invoices available for Steadfast CSV export.');
+        return;
+      }
+      let csv = '\uFEFFInvoice,Name,Address,Phone,Amount,Note\r\n';
+      rows.forEach(inv => {
+        const note = (inv.items || []).map(it => `${it.name} (${it.size}x${it.qty})`).join('; ');
+        const phone = normalizeBDPhone(inv.customerPhone || '');
+        const cod = Math.max(0, Math.round(Number(inv.dueAmount || 0)));
+        csv += `"${(inv.invoiceNumber || '').replace(/"/g, '""')}","${(inv.customerName || '').replace(/"/g, '""')}","${(inv.customerAddress || '').replace(/"/g, '""')}","${phone}",${cod},"${note.replace(/"/g, '""')}"\r\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Steadfast_Bulk_Parcels_${formatLocalDateISO(new Date())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(`📥 Exported ${rows.length} parcel(s) in Steadfast Bulk CSV format`);
+    }
+
+    function openSteadfastSettingsModal() {
+      const modal = document.getElementById('steadfast-settings-modal');
+      const urlInp = document.getElementById('sf-relay-url-input');
+      const saveChk = document.getElementById('sf-auto-save-toggle');
+      const dlChk = document.getElementById('sf-auto-download-toggle');
+      const codeBox = document.getElementById('sf-gs-code-box');
+      const srcEl = document.getElementById('steadfast-relay-source');
+      const adminActions = document.getElementById('sf-admin-actions-row');
+
+      if (urlInp) {
+        urlInp.value = steadfastSettings.relayUrl || '';
+        urlInp.disabled = !activeIsSuperAdmin;
+      }
+      if (saveChk) {
+        saveChk.checked = Boolean(steadfastSettings.autoOnSave);
+        saveChk.disabled = !activeIsSuperAdmin;
+      }
+      if (dlChk) {
+        dlChk.checked = steadfastSettings.autoOnDownload === undefined ? true : Boolean(steadfastSettings.autoOnDownload);
+        dlChk.disabled = !activeIsSuperAdmin;
+      }
+      if (adminActions) {
+        const saveBtn = document.getElementById('btn-sf-save-test');
+        if (saveBtn) saveBtn.style.display = activeIsSuperAdmin ? 'inline-flex' : 'none';
+      }
+      if (codeBox && srcEl) {
+        codeBox.value = srcEl.textContent.trim();
+      }
+      invUpdateSteadfastConnectionIndicators();
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeSteadfastSettingsModal() {
+      const modal = document.getElementById('steadfast-settings-modal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function copySteadfastRelayScript() {
+      const srcEl = document.getElementById('steadfast-relay-source');
+      const text = srcEl ? srcEl.textContent.trim() : '';
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('📋 Google Apps Script relay code copied!');
+      }).catch(() => {
+        const box = document.getElementById('sf-gs-code-box');
+        if (box) { box.select(); document.execCommand('copy'); }
+        showToast('📋 Relay code copied!');
+      });
+    }
+
+    async function handleSaveSteadfastSettings(e) {
+      e.preventDefault();
+      if (!activeIsSuperAdmin) {
+        return showToast('🔒 Only Super Admin can update Steadfast settings.', 'error');
+      }
+      const relayUrl = (document.getElementById('sf-relay-url-input')?.value || '').trim();
+      const autoOnSave = Boolean(document.getElementById('sf-auto-save-toggle')?.checked);
+      const autoOnDownload = Boolean(document.getElementById('sf-auto-download-toggle')?.checked);
+
+      if (relayUrl && !relayUrl.startsWith('https://script.google.com/')) {
+        return showToast('⚠️ Relay URL must start with https://script.google.com/', 'error');
+      }
+
+      const btn = document.getElementById('btn-sf-save-test');
+      if (btn) btn.disabled = true;
+
+      try {
+        if (rtdb) {
+          await rtdb.ref('settings/steadfast').set({
+            relayUrl,
+            autoOnSave,
+            autoOnDownload,
+            updatedBy: SUPER_ADMIN_EMAIL,
+            updatedAt: Date.now()
+          });
+        }
+        steadfastSettings = { relayUrl, autoOnSave, autoOnDownload };
+        invSessionAutoSteadfast = null;
+        invUpdateSteadfastConnectionIndicators();
+        invRenderSteadfastBanner();
+
+        if (relayUrl) {
+          await testSteadfastConnection(relayUrl);
+        } else {
+          showToast('⚙️ Steadfast settings cleared');
+        }
+      } catch (err) {
+        showToast('❌ Failed to save settings: ' + err.message, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function testSteadfastConnection(customUrl = null) {
+      const balPill = document.getElementById('sf-modal-balance-pill');
+      try {
+        showToast('🔄 Testing Steadfast connection...');
+        const res = await callSteadfastRelay({ action: 'test_connection' }, customUrl);
+        if (balPill) {
+          balPill.style.display = 'inline-flex';
+          balPill.textContent = `Balance: ৳ ${formatBDT(res.balance || 0)}`;
+        }
+        showToast(`✅ Steadfast Connected! Merchant Balance: ৳ ${formatBDT(res.balance || 0)}`);
+      } catch (err) {
+        if (balPill) balPill.style.display = 'none';
+        showToast('❌ Connection failed: ' + err.message, 'error');
+      }
+    }
+
 
     // ==========================================================================
     // THEME SWITCHER (DARK MODE <-> LIGHT / WHITE MODE)
@@ -9653,6 +10401,11 @@ Thank you for shopping with us!
           rtdb.ref('partner_fund').off();
           rtdb.ref('partner_phones').off();
           rtdb.ref('invoices').off();
+          rtdb.ref('settings/steadfast').off();
+        }
+        if (steadfastSettingsRef) {
+          steadfastSettingsRef.off();
+          steadfastSettingsRef = null;
         }
         if (pendingApprovalListenerRef) {
           pendingApprovalListenerRef.off();
@@ -9677,6 +10430,8 @@ Thank you for shopping with us!
       allExpenseRecords = [];
       allPartnerRecords = [];
       allSavedInvoices = [];
+      steadfastSettings = { relayUrl: '', autoOnSave: false, autoOnDownload: true };
+      invSessionAutoSteadfast = null;
       partnerPhoneNumbers = { 'Ifty': '', 'Ratul': '', 'Hasib': '', 'Tanjir': '' };
       adminPendingRequests = {};
       adminApprovedMembers = {};
@@ -9960,6 +10715,8 @@ Thank you for shopping with us!
       const gate = document.getElementById('auth-gate-screen');
       const teamModal = document.getElementById('team-access-modal');
       if (teamModal) teamModal.classList.remove('active');
+      const sfModal = document.getElementById('steadfast-settings-modal');
+      if (sfModal) sfModal.classList.remove('active');
       applyGlobalPrivacyState(false, false);
       if (loading) loading.style.display = 'none';
       if (shell) shell.style.display = 'none';
@@ -10393,6 +11150,7 @@ Thank you for shopping with us!
       initExpenseRealtime();
       initPartnerRealtime();
       initInvoiceRealtime();
+      initSteadfastSettingsRealtime();
 
       if (isAdmin) {
         initAdminTeamListeners();
@@ -10593,7 +11351,11 @@ Thank you for shopping with us!
 '''
 
 # Replace placeholders
-final_html = HTML_CONTENT.replace('__LOGO_DATA__', logo_base64)
+final_html = (
+    HTML_CONTENT
+    .replace('__LOGO_DATA__', logo_base64)
+    .replace('__STEADFAST_RELAY_GS__', steadfast_relay_gs)
+)
 
 with open('index.html', 'w', encoding='utf-8') as f:
     f.write(final_html)

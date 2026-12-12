@@ -3511,6 +3511,105 @@
       border-color: rgba(5, 150, 105, 0.35);
     }
 
+    /* === Enhanced UI Animations === */
+    @keyframes oeFadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes oeSoftFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes oeBookedPop {
+      0% { transform: scale(0.97); opacity: 0.7; }
+      60% { transform: scale(1.015); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes oeSheen {
+      0% { left: -75%; }
+      100% { left: 125%; }
+    }
+
+    .tab-content.active,
+    .view-section.active {
+      animation: oeFadeSlideUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .stat-card {
+      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.26s ease,
+                  border-color 0.26s ease !important;
+      animation: oeFadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .stat-card:nth-child(1) { animation-delay: 0.03s; }
+    .stat-card:nth-child(2) { animation-delay: 0.08s; }
+    .stat-card:nth-child(3) { animation-delay: 0.13s; }
+    .stat-card:nth-child(4) { animation-delay: 0.18s; }
+    .stat-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 14px 28px -10px rgba(16, 185, 129, 0.22);
+    }
+
+    .card, .panel, .section-card {
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn, button {
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.2s ease,
+                  background-color 0.2s ease,
+                  border-color 0.2s ease;
+    }
+    .btn:active, button:active {
+      transform: scale(0.97);
+    }
+    .btn-primary, .btn-teal, .btn-emerald {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::after, .btn-teal::after, .btn-emerald::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: skewX(-20deg);
+      pointer-events: none;
+    }
+    .btn-primary:hover::after, .btn-teal:hover::after, .btn-emerald:hover::after {
+      animation: oeSheen 0.65s ease;
+    }
+
+    tbody tr {
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+    tbody tr:hover {
+      transform: translateX(2px);
+    }
+
+    .sf-dispatch-strip.booked {
+      animation: oeBookedPop 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .brand-logo, .logo-badge {
+      animation: oeSoftFloat 3.6s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
   </style>
   <script>
     (function() {

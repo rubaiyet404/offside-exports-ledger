@@ -4089,6 +4089,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <span>Customer Ledger</span>
           <span class="master-tab-badge" id="nav-badge-customer-count">0 Clients</span>
         </button>
+        <button class="master-tab-btn" id="tab-btn-profit" onclick="switchMainTab('profit')">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Product Profit</span>
+          <span class="master-tab-badge green" id="nav-badge-profit-month">Month: ৳ 0</span>
+        </button>
         <button class="master-tab-btn" id="tab-btn-cashbook" onclick="switchMainTab('cashbook')">
           <i class="fa-solid fa-wallet"></i>
           <span>Cash & bKash Register</span>
@@ -4104,11 +4109,6 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <i class="fa-solid fa-handshake"></i>
           <span>4 Partners Friday Fund</span>
           <span class="master-tab-badge purple" id="nav-badge-partner-balance">Fund: ৳ 0</span>
-        </button>
-        <button class="master-tab-btn" id="tab-btn-profit" onclick="switchMainTab('profit')">
-          <i class="fa-solid fa-chart-line"></i>
-          <span>Product Profit</span>
-          <span class="master-tab-badge green" id="nav-badge-profit-month">Month: ৳ 0</span>
         </button>
       </div>
     </section>
@@ -5026,14 +5026,20 @@ HTML_CONTENT = r'''<!DOCTYPE html>
          ========================================================================== -->
     <div id="view-profit-tracker" style="display: none;">
       <section class="summary-section">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
-          <div>
-            <h2 style="margin:0;font-size:1.15rem;color:var(--text-main);"><i class="fa-solid fa-chart-line" style="color:var(--accent-green);margin-right:8px;"></i>Product Profit Tracker</h2>
-            <p style="margin:2px 0 0;font-size:0.82rem;color:var(--text-muted);">Track buying vs selling price per product. Automatically starts fresh each new month.</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:18px;padding:16px 20px;border-radius:16px;background:linear-gradient(135deg, rgba(16,185,129,0.12), rgba(56,189,248,0.06));border:1px solid rgba(16,185,129,0.24);">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:42px;height:42px;border-radius:12px;background:rgba(16,185,129,0.18);color:var(--accent-green);display:flex;align-items:center;justify-content:center;font-size:1.15rem;">
+              <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <div>
+              <h2 style="margin:0;font-size:1.15rem;color:var(--text-main);font-weight:700;">Product Profit Tracker</h2>
+              <p style="margin:2px 0 0;font-size:0.8rem;color:var(--text-muted);">Buying vs Selling profit per item • Auto-resets each new month • Synced &amp; Saved</p>
+            </div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <label for="profit-month-filter" style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Month:</label>
-            <input type="month" id="profit-month-filter" onchange="renderProfitTracker()" style="padding:7px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.85rem;">
+          <div style="display:flex;align-items:center;gap:10px;background:var(--bg-card);padding:6px 12px;border-radius:12px;border:1px solid var(--border-subtle);">
+            <i class="fa-regular fa-calendar-days" style="color:var(--accent-green);"></i>
+            <label for="profit-month-filter" style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Month:</label>
+            <input type="month" id="profit-month-filter" onchange="renderProfitTracker()" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.85rem;font-weight:600;">
           </div>
         </div>
 

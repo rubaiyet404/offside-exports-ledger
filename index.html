@@ -4042,6 +4042,23 @@
 
   <main class="container">
 
+    <!-- Live Bangladesh Standard Time & Date Bar -->
+    <div id="bd-clock-bar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;margin-bottom:14px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-subtle);font-size:0.86rem;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:rgba(16,185,129,0.14);color:var(--accent-green);">
+          <i class="fa-regular fa-clock"></i>
+        </span>
+        <div>
+          <span id="bd-date-display" style="font-weight:600;color:var(--text-main);">Loading date...</span>
+          <span style="margin:0 8px;color:var(--text-dim);">•</span>
+          <span id="bd-time-display" style="font-family:'Outfit',monospace;font-weight:700;color:var(--accent-green);letter-spacing:0.4px;">--:--:--</span>
+        </div>
+      </div>
+      <span style="font-size:0.75rem;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.1);color:var(--accent-green);border:1px solid rgba(16,185,129,0.22);">
+        <i class="fa-solid fa-location-dot" style="margin-right:4px;"></i> Dhaka, Bangladesh (BST / UTC+6)
+      </span>
+    </div>
+
     <!-- ==========================================================================
          MASTER TABS: 1. Customer Ledger  |  2. Cash & bKash Register
          ========================================================================== -->
@@ -4067,6 +4084,11 @@
           <i class="fa-solid fa-handshake"></i>
           <span>4 Partners Friday Fund</span>
           <span class="master-tab-badge purple" id="nav-badge-partner-balance">Fund: ৳ 0</span>
+        </button>
+        <button class="master-tab-btn" id="tab-btn-profit" onclick="switchMainTab('profit')">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Product Profit</span>
+          <span class="master-tab-badge green" id="nav-badge-profit-month">Month: ৳ 0</span>
         </button>
       </div>
     </section>
@@ -4978,6 +5000,116 @@
       </section>
 
     </div><!-- End of view-partner-fund -->
+
+    <!-- ==========================================================================
+         VIEW 5: PRODUCT PROFIT TRACKER (Monthly Resetting)
+         ========================================================================== -->
+    <div id="view-profit-tracker" style="display: none;">
+      <section class="summary-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;font-size:1.15rem;color:var(--text-main);"><i class="fa-solid fa-chart-line" style="color:var(--accent-green);margin-right:8px;"></i>Product Profit Tracker</h2>
+            <p style="margin:2px 0 0;font-size:0.82rem;color:var(--text-muted);">Track buying vs selling price per product. Automatically starts fresh each new month.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="profit-month-filter" style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Month:</label>
+            <input type="month" id="profit-month-filter" onchange="renderProfitTracker()" style="padding:7px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.85rem;">
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card bill">
+            <div class="kpi-header">
+              <span class="kpi-title">Monthly Sales</span>
+              <div class="kpi-icon-wrap"><i class="fa-solid fa-bag-shopping"></i></div>
+            </div>
+            <div class="kpi-value">৳ <span id="profit-kpi-sales">0</span></div>
+            <div class="kpi-sub"><span id="profit-month-label">Current Month</span></div>
+          </div>
+          <div class="kpi-card due">
+            <div class="kpi-header">
+              <span class="kpi-title">Buying Cost</span>
+              <div class="kpi-icon-wrap"><i class="fa-solid fa-tags"></i></div>
+            </div>
+            <div class="kpi-value">৳ <span id="profit-kpi-cost">0</span></div>
+            <div class="kpi-sub">Total product cost</div>
+          </div>
+          <div class="kpi-card received">
+            <div class="kpi-header">
+              <span class="kpi-title">Net Profit</span>
+              <div class="kpi-icon-wrap"><i class="fa-solid fa-sack-dollar"></i></div>
+            </div>
+            <div class="kpi-value" id="profit-kpi-net-wrap">৳ <span id="profit-kpi-net">0</span></div>
+            <div class="kpi-sub" id="profit-kpi-margin">0% avg margin</div>
+          </div>
+          <div class="kpi-card rate">
+            <div class="kpi-header">
+              <span class="kpi-title">Items Sold</span>
+              <div class="kpi-icon-wrap"><i class="fa-solid fa-boxes-stacked"></i></div>
+            </div>
+            <div class="kpi-value"><span id="profit-kpi-count">0</span></div>
+            <div class="kpi-sub">Entries this month</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="table-section" style="margin-bottom:18px;padding:18px;">
+        <h3 style="margin:0 0 12px;font-size:0.98rem;color:var(--text-main);"><i class="fa-solid fa-plus-circle" style="color:var(--accent-green);margin-right:6px;"></i>Add Product Sale & Profit</h3>
+        <form id="profit-entry-form" onsubmit="handleProfitFormSubmit(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end;">
+          <div>
+            <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Product Name *</label>
+            <input type="text" id="profit-product-name" required placeholder="e.g. T-Shirt" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+          </div>
+          <div>
+            <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Quantity</label>
+            <input type="number" id="profit-qty" min="1" value="1" oninput="updateProfitLivePreview()" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+          </div>
+          <div>
+            <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Buying Price (৳) *</label>
+            <input type="number" id="profit-buy-price" min="0" step="any" required placeholder="e.g. 350" oninput="updateProfitLivePreview()" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+          </div>
+          <div>
+            <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Selling Price (৳) *</label>
+            <input type="number" id="profit-sell-price" min="0" step="any" required placeholder="e.g. 600" oninput="updateProfitLivePreview()" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+          </div>
+          <div>
+            <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Date *</label>
+            <input type="date" id="profit-date" required style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <span id="profit-live-preview" style="font-size:0.82rem;font-weight:700;color:var(--accent-green);">Profit: ৳ 0</span>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+              <i class="fa-solid fa-plus"></i> Add Profit
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="table-section">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width:46px;">#</th>
+                <th>Date</th>
+                <th>Product</th>
+                <th class="text-center">Qty</th>
+                <th class="text-right">Buying Price</th>
+                <th class="text-right">Selling Price</th>
+                <th class="text-right">Profit</th>
+                <th class="text-center">Margin</th>
+                <th class="text-center" style="width:70px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="profit-table-body"></tbody>
+          </table>
+        </div>
+        <div id="profit-empty-state" class="empty-state" style="display:none;padding:36px 20px;text-align:center;">
+          <i class="fa-solid fa-chart-line" style="font-size:2rem;color:var(--text-dim);margin-bottom:10px;"></i>
+          <p style="margin:0;color:var(--text-muted);">No product profit entries for this month yet.</p>
+        </div>
+      </section>
+    </div><!-- End of view-profit-tracker -->
 
 
     <!-- ==========================================================================
@@ -6792,23 +6924,27 @@ function doPost(e) {
       const btnCash = document.getElementById('tab-btn-cashbook');
       const btnExp = document.getElementById('tab-btn-expense');
       const btnPartner = document.getElementById('tab-btn-partner');
+      const btnProfit = document.getElementById('tab-btn-profit');
       const btnInv = document.getElementById('header-btn-invoice');
       const viewCust = document.getElementById('view-customer-ledger');
       const viewCash = document.getElementById('view-cash-register');
       const viewExp = document.getElementById('view-expense-tracker');
       const viewPartner = document.getElementById('view-partner-fund');
+      const viewProfit = document.getElementById('view-profit-tracker');
       const viewInv = document.getElementById('view-invoice-generator');
 
       btnCust.classList.toggle('active', tab === 'customer');
       btnCash.classList.toggle('active', tab === 'cashbook');
       if (btnExp) btnExp.classList.toggle('active', tab === 'expense');
       if (btnPartner) btnPartner.classList.toggle('active', tab === 'partner');
+      if (btnProfit) btnProfit.classList.toggle('active', tab === 'profit');
       if (btnInv) btnInv.classList.toggle('active', tab === 'invoice');
 
       viewCust.style.display = (tab === 'customer') ? 'block' : 'none';
       viewCash.style.display = (tab === 'cashbook') ? 'block' : 'none';
       if (viewExp) viewExp.style.display = (tab === 'expense') ? 'block' : 'none';
       if (viewPartner) viewPartner.style.display = (tab === 'partner') ? 'block' : 'none';
+      if (viewProfit) viewProfit.style.display = (tab === 'profit') ? 'block' : 'none';
       if (viewInv) viewInv.style.display = (tab === 'invoice') ? 'block' : 'none';
 
       if (tab === 'customer') {
@@ -6819,6 +6955,9 @@ function doPost(e) {
         updateExpenseUI();
       } else if (tab === 'partner') {
         updatePartnerUI();
+      } else if (tab === 'profit') {
+        initProfitTrackerDefaults();
+        renderProfitTracker();
       } else if (tab === 'invoice') {
         invInitForm();
         invRenderSavedTable();
@@ -8931,7 +9070,10 @@ Please send your deposit and confirm in the Partners Fund ledger or group chat. 
           <td style="font-family: 'Outfit', sans-serif; font-size: 0.82rem; color: var(--text-muted);">
             ${r.invoice_no ? escapeHtml(r.invoice_no) : '-'}
           </td>
-          <td class="text-right amount-val">৳ ${formatBDT(bill)}</td>
+          <td class="text-right amount-val">
+            <div>৳ ${formatBDT(bill)}</div>
+            ${Array.isArray(r.bill_history) && r.bill_history.length > 1 ? `<div style="font-size:0.7rem;color:var(--text-muted);font-weight:500;margin-top:2px;">${r.bill_history.map(v => formatBDT(v)).join(' + ')}</div>` : ''}
+          </td>
           <td class="text-right amount-val" style="color: var(--accent-green);">${rcvd > 0 ? `৳ ${formatBDT(rcvd)}` : '-'}</td>
           <td class="text-right">
             <span class="amount-due-highlight ${due <= 0 ? 'cleared' : ''}">
@@ -8946,6 +9088,9 @@ Please send your deposit and confirm in the Partners Fund ledger or group chat. 
           </td>
           <td>
             <div class="row-actions">
+              <button class="action-btn" style="color:var(--accent-blue,#38bdf8);" onclick="quickAddSale(${r.id})" title="Add New Sale to Total Bill">
+                <i class="fa-solid fa-cart-plus"></i>
+              </button>
               <button class="action-btn pay" onclick="openQuickPayModal(${r.id})" title="Receive Payment">
                 <i class="fa-solid fa-plus"></i>
               </button>
@@ -9083,11 +9228,29 @@ Please send your deposit and confirm in the Partners Fund ledger or group chat. 
       const receivableDue = totalBill - amountReceived;
       const status = computeStatus(totalBill, amountReceived);
 
+      let billHistory = [totalBill];
+      if (idVal) {
+        const existingRec = allRecords.find(r => r.id === parseInt(idVal, 10));
+        if (existingRec) {
+          const prevBill = parseFloat(existingRec.total_bill || 0);
+          const prevHist = Array.isArray(existingRec.bill_history) && existingRec.bill_history.length > 0
+            ? existingRec.bill_history.slice()
+            : (prevBill > 0 ? [prevBill] : []);
+          if (totalBill > prevBill) {
+            prevHist.push(totalBill - prevBill);
+          } else if (totalBill !== prevBill) {
+            prevHist.splice(0, prevHist.length, totalBill);
+          }
+          billHistory = prevHist;
+        }
+      }
+
       const recordObj = {
         date,
         client_name: clientName,
         invoice_no: invoiceNo,
         total_bill: totalBill,
+        bill_history: billHistory,
         amount_received: amountReceived,
         receivable_due: receivableDue,
         payment_method: paymentMethod,
@@ -11944,6 +12107,271 @@ Thank you for shopping with us!
         showAuthAlert('Authentication service failed to load. Please refresh the page.', 'error');
       }
     });
+
+    // ==========================================================================
+    // 1. LIVE BANGLADESH TIME & DATE (Asia/Dhaka)
+    // ==========================================================================
+    function getBDTodayISO() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Dhaka',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date());
+      const y = parts.find(p => p.type === 'year').value;
+      const m = parts.find(p => p.type === 'month').value;
+      const d = parts.find(p => p.type === 'day').value;
+      return `${y}-${m}-${d}`;
+    }
+
+    function getBDCurrentMonth() {
+      return getBDTodayISO().slice(0, 7);
+    }
+
+    function startBangladeshClock() {
+      const dateEl = document.getElementById('bd-date-display');
+      const timeEl = document.getElementById('bd-time-display');
+      if (!dateEl || !timeEl) return;
+
+      const update = () => {
+        const now = new Date();
+        dateEl.textContent = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Dhaka',
+          weekday: 'long',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        }).format(now);
+        timeEl.textContent = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Dhaka',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        }).format(now) + ' BST';
+      };
+      update();
+      setInterval(update, 1000);
+    }
+    startBangladeshClock();
+
+    // ==========================================================================
+    // 2. CUSTOMER LEDGER: QUICK ADD NEW SALE TO TOTAL BILL
+    // ==========================================================================
+    async function quickAddSale(recordId) {
+      const rec = allRecords.find(r => r.id === recordId);
+      if (!rec) return;
+      const input = prompt(`Add new sale amount (৳) for ${rec.client_name}:\nCurrent Total Bill: ৳ ${formatBDT(rec.total_bill || 0)}`);
+      if (input === null) return;
+      const addAmt = parseFloat(input);
+      if (isNaN(addAmt) || addAmt <= 0) {
+        showToast('Please enter a valid positive sale amount.', 'error');
+        return;
+      }
+      const prevBill = parseFloat(rec.total_bill || 0);
+      const history = Array.isArray(rec.bill_history) && rec.bill_history.length > 0
+        ? rec.bill_history.slice()
+        : (prevBill > 0 ? [prevBill] : []);
+      history.push(addAmt);
+
+      const newBill = prevBill + addAmt;
+      const rcvd = parseFloat(rec.amount_received || 0);
+      const updated = {
+        ...rec,
+        total_bill: newBill,
+        bill_history: history,
+        receivable_due: newBill - rcvd,
+        status: computeStatus(newBill, rcvd)
+      };
+      await saveRecord(updated);
+      showToast(`Added ৳ ${formatBDT(addAmt)} (${history.map(v => formatBDT(v)).join(' + ')} = ৳ ${formatBDT(newBill)})`, 'success');
+    }
+
+    // ==========================================================================
+    // 3. PRODUCT PROFIT TRACKER (Monthly Resetting + Firebase Sync)
+    // ==========================================================================
+    const PROFIT_STORAGE_KEY = 'offside_product_profits_v1';
+    let allProfitEntries = [];
+
+    function loadProfitsFromLocal() {
+      try {
+        const raw = localStorage.getItem(PROFIT_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveProfitsToLocal(list) {
+      try {
+        localStorage.setItem(PROFIT_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function initProfitTrackerDefaults() {
+      const monthInput = document.getElementById('profit-month-filter');
+      const dateInput = document.getElementById('profit-date');
+      if (monthInput && !monthInput.value) {
+        monthInput.value = getBDCurrentMonth();
+      }
+      if (dateInput && !dateInput.value) {
+        dateInput.value = getBDTodayISO();
+      }
+    }
+
+    function updateProfitLivePreview() {
+      const qty = Math.max(1, parseFloat(document.getElementById('profit-qty')?.value || 1));
+      const buy = parseFloat(document.getElementById('profit-buy-price')?.value || 0);
+      const sell = parseFloat(document.getElementById('profit-sell-price')?.value || 0);
+      const profit = (sell - buy) * qty;
+      const el = document.getElementById('profit-live-preview');
+      if (el) {
+        el.textContent = `Profit: ${profit >= 0 ? '+' : ''}৳ ${formatBDT(profit)}`;
+        el.style.color = profit >= 0 ? 'var(--accent-green)' : 'var(--accent-red, #ef4444)';
+      }
+    }
+
+    async function handleProfitFormSubmit(e) {
+      e.preventDefault();
+      const product = document.getElementById('profit-product-name').value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById('profit-qty').value || '1', 10));
+      const buyPrice = parseFloat(document.getElementById('profit-buy-price').value || 0);
+      const sellPrice = parseFloat(document.getElementById('profit-sell-price').value || 0);
+      const date = document.getElementById('profit-date').value || getBDTodayISO();
+      if (!product) return;
+
+      const entry = {
+        id: Date.now(),
+        product,
+        qty,
+        buy_price: buyPrice,
+        sell_price: sellPrice,
+        total_cost: buyPrice * qty,
+        total_sale: sellPrice * qty,
+        profit: (sellPrice - buyPrice) * qty,
+        date,
+        month: date.slice(0, 7)
+      };
+
+      allProfitEntries.unshift(entry);
+      saveProfitsToLocal(allProfitEntries);
+
+      if (typeof rtdb !== 'undefined' && rtdb) {
+        try {
+          await rtdb.ref('product_profits/' + entry.id).set(entry);
+        } catch (err) {
+          console.error('Firebase profit save failed:', err);
+        }
+      }
+
+      document.getElementById('profit-product-name').value = '';
+      document.getElementById('profit-qty').value = '1';
+      document.getElementById('profit-buy-price').value = '';
+      document.getElementById('profit-sell-price').value = '';
+      updateProfitLivePreview();
+      renderProfitTracker();
+      showToast(`Saved profit for ${product}: ৳ ${formatBDT(entry.profit)}`, 'success');
+    }
+
+    async function deleteProfitEntry(entryId) {
+      if (!confirm('Delete this profit entry?')) return;
+      allProfitEntries = allProfitEntries.filter(p => p.id !== entryId);
+      saveProfitsToLocal(allProfitEntries);
+      if (typeof rtdb !== 'undefined' && rtdb) {
+        try {
+          await rtdb.ref('product_profits/' + entryId).remove();
+        } catch (err) {
+          console.error('Firebase profit delete failed:', err);
+        }
+      }
+      renderProfitTracker();
+      showToast('Profit entry deleted.', 'success');
+    }
+
+    function updateProfitNavBadge() {
+      const curMonth = getBDCurrentMonth();
+      const monthNet = allProfitEntries
+        .filter(p => (p.month || (p.date || '').slice(0, 7)) === curMonth)
+        .reduce((sum, p) => sum + parseFloat(p.profit || 0), 0);
+      const badge = document.getElementById('nav-badge-profit-month');
+      if (badge) {
+        const monthShort = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'Asia/Dhaka' }).format(new Date());
+        badge.textContent = `${monthShort}: ৳ ${formatBDT(monthNet)}`;
+      }
+    }
+
+    function renderProfitTracker() {
+      initProfitTrackerDefaults();
+      const selectedMonth = document.getElementById('profit-month-filter')?.value || getBDCurrentMonth();
+      const filtered = allProfitEntries.filter(p => (p.month || (p.date || '').slice(0, 7)) === selectedMonth);
+
+      let totalSales = 0, totalCost = 0, totalProfit = 0;
+      filtered.forEach(p => {
+        totalSales += parseFloat(p.total_sale || 0);
+        totalCost += parseFloat(p.total_cost || 0);
+        totalProfit += parseFloat(p.profit || 0);
+      });
+
+      const margin = totalCost > 0 ? ((totalProfit / totalCost) * 100).toFixed(1) : '0.0';
+      const [yr, mo] = selectedMonth.split('-');
+      const monthLabel = yr && mo ? new Date(Number(yr), Number(mo) - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }) : selectedMonth;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('profit-kpi-sales', formatBDT(totalSales));
+      setTxt('profit-kpi-cost', formatBDT(totalCost));
+      setTxt('profit-kpi-net', formatBDT(totalProfit));
+      setTxt('profit-kpi-count', String(filtered.length));
+      setTxt('profit-month-label', monthLabel);
+      setTxt('profit-kpi-margin', `${margin}% avg margin`);
+
+      const tbody = document.getElementById('profit-table-body');
+      const emptyEl = document.getElementById('profit-empty-state');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        if (emptyEl) emptyEl.style.display = 'block';
+      } else {
+        if (emptyEl) emptyEl.style.display = 'none';
+        filtered.forEach((p, idx) => {
+          const prof = parseFloat(p.profit || 0);
+          const mPct = p.total_cost > 0 ? ((prof / p.total_cost) * 100).toFixed(1) : '0.0';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="text-center" style="color:var(--text-dim);font-size:0.78rem;">${idx + 1}</td>
+            <td style="white-space:nowrap;font-size:0.82rem;">${formatDateDisplay(p.date)}</td>
+            <td style="font-weight:600;">${escapeHtml(p.product)}</td>
+            <td class="text-center">${p.qty || 1}</td>
+            <td class="text-right">৳ ${formatBDT(p.total_cost)}</td>
+            <td class="text-right">৳ ${formatBDT(p.total_sale)}</td>
+            <td class="text-right" style="font-weight:700;color:${prof >= 0 ? 'var(--accent-green)' : 'var(--accent-red,#ef4444)'};">${prof >= 0 ? '+' : ''}৳ ${formatBDT(prof)}</td>
+            <td class="text-center" style="font-size:0.8rem;color:var(--text-muted);">${mPct}%</td>
+            <td class="text-center">
+              <button class="action-btn del" onclick="deleteProfitEntry(${p.id})" title="Delete Entry">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+      updateProfitNavBadge();
+    }
+
+    // Initialize local + Firebase listener for Product Profits
+    allProfitEntries = loadProfitsFromLocal();
+    updateProfitNavBadge();
+    if (typeof rtdb !== 'undefined' && rtdb) {
+      rtdb.ref('product_profits').on('value', (snapshot) => {
+        const val = snapshot.val();
+        if (val) {
+          allProfitEntries = Object.values(val).sort((a, b) => (b.id || 0) - (a.id || 0));
+          saveProfitsToLocal(allProfitEntries);
+        }
+        updateProfitNavBadge();
+        if (currentMainTab === 'profit') renderProfitTracker();
+      });
+    }
   </script>
 </body>
 </html>

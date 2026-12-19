@@ -5111,32 +5111,17 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         </form>
       </section>
 
-      <section class="table-section" style="border-radius:16px;overflow:hidden;border:1px solid var(--border-subtle);">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border-subtle);background:rgba(16,185,129,0.04);">
-          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.95rem;color:var(--text-main);">
-            <i class="fa-solid fa-list-check" style="color:var(--accent-green);"></i>
-            <span>Monthly Product Profit List</span>
+      <section class="table-section" style="border-radius:18px;padding:18px;border:1px solid var(--border-subtle);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle);">
+          <div style="display:flex;align-items:center;gap:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:1.05rem;color:var(--text-main);">
+            <span style="width:32px;height:32px;border-radius:10px;background:rgba(16,185,129,0.14);color:var(--accent-green);display:inline-flex;align-items:center;justify-content:center;">
+              <i class="fa-solid fa-cubes"></i>
+            </span>
+            <span>Monthly Product Profit Cards</span>
           </div>
-          <span id="profit-table-count-pill" style="font-size:0.75rem;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.12);color:var(--accent-green);">0 items</span>
+          <span id="profit-table-count-pill" style="font-size:0.78rem;font-weight:700;padding:5px 12px;border-radius:999px;background:rgba(16,185,129,0.14);color:var(--accent-green);letter-spacing:0.3px;">0 items</span>
         </div>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th class="text-center" style="width:46px;">#</th>
-                <th>Date</th>
-                <th>Product Name</th>
-                <th class="text-center">Qty</th>
-                <th class="text-right">Buying Price</th>
-                <th class="text-right">Selling Price</th>
-                <th class="text-right">Net Profit</th>
-                <th class="text-center">Margin</th>
-                <th class="text-center" style="width:70px;">Action</th>
-              </tr>
-            </thead>
-            <tbody id="profit-table-body"></tbody>
-          </table>
-        </div>
+        <div id="profit-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:16px;"></div>
         <div id="profit-empty-state" class="empty-state" style="display:none;padding:36px 20px;text-align:center;">
           <i class="fa-solid fa-chart-line" style="font-size:2rem;color:var(--text-dim);margin-bottom:10px;"></i>
           <p style="margin:0;color:var(--text-muted);">No product profit entries for this month yet.</p>
@@ -12059,51 +12044,61 @@ Thank you for shopping with us!
       setTxt('profit-kpi-margin', `${margin}% avg margin`);
       setTxt('profit-table-count-pill', `${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`);
 
-      const tbody = document.getElementById('profit-table-body');
+      const grid = document.getElementById('profit-cards-grid');
       const emptyEl = document.getElementById('profit-empty-state');
-      if (!tbody) return;
-      tbody.innerHTML = '';
+      if (!grid) return;
+      grid.innerHTML = '';
 
       if (filtered.length === 0) {
         if (emptyEl) emptyEl.style.display = 'block';
       } else {
         if (emptyEl) emptyEl.style.display = 'none';
-        filtered.forEach((p, idx) => {
+        filtered.forEach((p) => {
           const prof = parseFloat(p.profit || 0);
           const mPct = p.total_cost > 0 ? ((prof / p.total_cost) * 100).toFixed(1) : '0.0';
           const isPos = prof >= 0;
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="text-center" style="color:var(--text-dim);font-size:0.78rem;">${idx + 1}</td>
-            <td style="white-space:nowrap;font-size:0.82rem;color:var(--text-muted);">${formatDateDisplay(p.date)}</td>
-            <td>
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span style="width:30px;height:30px;border-radius:8px;background:rgba(16,185,129,0.12);color:var(--accent-green);display:inline-flex;align-items:center;justify-content:center;font-size:0.82rem;flex-shrink:0;">
-                  <i class="fa-solid fa-box-open"></i>
+          const accent = isPos ? 'var(--accent-green)' : 'var(--accent-red, #ef4444)';
+          const accentBg = isPos ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)';
+          const card = document.createElement('div');
+          card.style.cssText = `background:var(--bg-card);border:1px solid var(--border-subtle);border-top:3px solid ${accent};border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;transition:transform 0.22s ease,box-shadow 0.22s ease;box-shadow:0 6px 18px -8px rgba(0,0,0,0.25);`;
+          card.onmouseenter = () => { card.style.transform = 'translateY(-3px)'; };
+          card.onmouseleave = () => { card.style.transform = 'translateY(0)'; };
+          card.innerHTML = `
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <span style="width:38px;height:38px;border-radius:11px;background:${accentBg};color:${accent};display:inline-flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">
+                  <i class="fa-solid fa-bag-shopping"></i>
                 </span>
-                <span style="font-weight:600;color:var(--text-main);">${escapeHtml(p.product)}</span>
+                <div style="min-width:0;">
+                  <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:1.05rem;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.product)}</div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">
+                    <i class="fa-regular fa-calendar" style="margin-right:4px;"></i>${formatDateDisplay(p.date)} • <strong>${p.qty || 1} pcs</strong>
+                  </div>
+                </div>
               </div>
-            </td>
-            <td class="text-center">
-              <span style="padding:3px 9px;border-radius:999px;background:var(--bg-input);border:1px solid var(--border-subtle);font-size:0.78rem;font-weight:600;">${p.qty || 1} pcs</span>
-            </td>
-            <td class="text-right" style="color:var(--text-muted);">৳ ${formatBDT(p.total_cost)}</td>
-            <td class="text-right" style="font-weight:600;">৳ ${formatBDT(p.total_sale)}</td>
-            <td class="text-right">
-              <span style="display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:0.82rem;background:${isPos ? 'rgba(16,185,129,0.14)' : 'rgba(239,68,68,0.14)'};color:${isPos ? 'var(--accent-green)' : 'var(--accent-red,#ef4444)'};">
-                ${isPos ? '+' : ''}৳ ${formatBDT(prof)}
-              </span>
-            </td>
-            <td class="text-center">
-              <span style="padding:3px 8px;border-radius:8px;font-size:0.78rem;font-weight:600;background:rgba(56,189,248,0.1);color:#38bdf8;">${mPct}%</span>
-            </td>
-            <td class="text-center">
-              <button class="action-btn del" onclick="deleteProfitEntry(${p.id})" title="Delete Entry">
+              <button class="action-btn del" onclick="deleteProfitEntry(${p.id})" title="Delete Entry" style="flex-shrink:0;">
                 <i class="fa-solid fa-trash"></i>
               </button>
-            </td>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div style="background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:10px;padding:9px 11px;">
+                <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);">Buying Price</div>
+                <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:0.95rem;color:var(--text-main);margin-top:2px;">৳ ${formatBDT(p.total_cost)}</div>
+              </div>
+              <div style="background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:10px;padding:9px 11px;">
+                <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);">Selling Price</div>
+                <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:0.95rem;color:var(--text-main);margin-top:2px;">৳ ${formatBDT(p.total_sale)}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:11px;background:${accentBg};">
+              <div>
+                <div style="font-size:0.7rem;font-weight:600;color:${accent};text-transform:uppercase;letter-spacing:0.5px;">Net Profit</div>
+                <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:1.18rem;color:${accent};">${isPos ? '+' : ''}৳ ${formatBDT(prof)}</div>
+              </div>
+              <span style="padding:5px 10px;border-radius:999px;font-size:0.76rem;font-weight:700;background:var(--bg-card);color:${accent};border:1px solid ${accent};">${mPct}% Margin</span>
+            </div>
           `;
-          tbody.appendChild(tr);
+          grid.appendChild(card);
         });
       }
       updateProfitNavBadge();

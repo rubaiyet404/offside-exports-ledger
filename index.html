@@ -5091,18 +5091,25 @@
         </form>
       </section>
 
-      <section class="table-section">
+      <section class="table-section" style="border-radius:16px;overflow:hidden;border:1px solid var(--border-subtle);">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border-subtle);background:rgba(16,185,129,0.04);">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.95rem;color:var(--text-main);">
+            <i class="fa-solid fa-list-check" style="color:var(--accent-green);"></i>
+            <span>Monthly Product Profit List</span>
+          </div>
+          <span id="profit-table-count-pill" style="font-size:0.75rem;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.12);color:var(--accent-green);">0 items</span>
+        </div>
         <div class="table-responsive">
           <table>
             <thead>
               <tr>
                 <th class="text-center" style="width:46px;">#</th>
                 <th>Date</th>
-                <th>Product</th>
+                <th>Product Name</th>
                 <th class="text-center">Qty</th>
                 <th class="text-right">Buying Price</th>
                 <th class="text-right">Selling Price</th>
-                <th class="text-right">Profit</th>
+                <th class="text-right">Net Profit</th>
                 <th class="text-center">Margin</th>
                 <th class="text-center" style="width:70px;">Action</th>
               </tr>
@@ -12329,6 +12336,7 @@ Thank you for shopping with us!
       setTxt('profit-kpi-count', String(filtered.length));
       setTxt('profit-month-label', monthLabel);
       setTxt('profit-kpi-margin', `${margin}% avg margin`);
+      setTxt('profit-table-count-pill', `${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`);
 
       const tbody = document.getElementById('profit-table-body');
       const emptyEl = document.getElementById('profit-empty-state');
@@ -12342,16 +12350,32 @@ Thank you for shopping with us!
         filtered.forEach((p, idx) => {
           const prof = parseFloat(p.profit || 0);
           const mPct = p.total_cost > 0 ? ((prof / p.total_cost) * 100).toFixed(1) : '0.0';
+          const isPos = prof >= 0;
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td class="text-center" style="color:var(--text-dim);font-size:0.78rem;">${idx + 1}</td>
-            <td style="white-space:nowrap;font-size:0.82rem;">${formatDateDisplay(p.date)}</td>
-            <td style="font-weight:600;">${escapeHtml(p.product)}</td>
-            <td class="text-center">${p.qty || 1}</td>
-            <td class="text-right">৳ ${formatBDT(p.total_cost)}</td>
-            <td class="text-right">৳ ${formatBDT(p.total_sale)}</td>
-            <td class="text-right" style="font-weight:700;color:${prof >= 0 ? 'var(--accent-green)' : 'var(--accent-red,#ef4444)'};">${prof >= 0 ? '+' : ''}৳ ${formatBDT(prof)}</td>
-            <td class="text-center" style="font-size:0.8rem;color:var(--text-muted);">${mPct}%</td>
+            <td style="white-space:nowrap;font-size:0.82rem;color:var(--text-muted);">${formatDateDisplay(p.date)}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="width:30px;height:30px;border-radius:8px;background:rgba(16,185,129,0.12);color:var(--accent-green);display:inline-flex;align-items:center;justify-content:center;font-size:0.82rem;flex-shrink:0;">
+                  <i class="fa-solid fa-box-open"></i>
+                </span>
+                <span style="font-weight:600;color:var(--text-main);">${escapeHtml(p.product)}</span>
+              </div>
+            </td>
+            <td class="text-center">
+              <span style="padding:3px 9px;border-radius:999px;background:var(--bg-input);border:1px solid var(--border-subtle);font-size:0.78rem;font-weight:600;">${p.qty || 1} pcs</span>
+            </td>
+            <td class="text-right" style="color:var(--text-muted);">৳ ${formatBDT(p.total_cost)}</td>
+            <td class="text-right" style="font-weight:600;">৳ ${formatBDT(p.total_sale)}</td>
+            <td class="text-right">
+              <span style="display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:0.82rem;background:${isPos ? 'rgba(16,185,129,0.14)' : 'rgba(239,68,68,0.14)'};color:${isPos ? 'var(--accent-green)' : 'var(--accent-red,#ef4444)'};">
+                ${isPos ? '+' : ''}৳ ${formatBDT(prof)}
+              </span>
+            </td>
+            <td class="text-center">
+              <span style="padding:3px 8px;border-radius:8px;font-size:0.78rem;font-weight:600;background:rgba(56,189,248,0.1);color:#38bdf8;">${mPct}%</span>
+            </td>
             <td class="text-center">
               <button class="action-btn del" onclick="deleteProfitEntry(${p.id})" title="Delete Entry">
                 <i class="fa-solid fa-trash"></i>

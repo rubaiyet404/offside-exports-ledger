@@ -5882,54 +5882,63 @@
         <button class="modal-close-btn" style="color: #64748b;" onclick="closeReceiptModal()">&times;</button>
       </div>
 
-      <div class="modal-body" id="printable-receipt-content" style="padding: 20px;">
-        <div class="receipt-container">
-          <div class="receipt-header">
-            <h2>OFFSIDE EXPORTS</h2>
-            <div style="font-size: 0.72rem; color: #64748b; font-weight: 600;">ESTD 2026 • WEAR CONFIDENCE</div>
-            <div class="receipt-contacts">
-              <div><strong>bKash:</strong> 01834093932 | <strong>Rocket:</strong> 018927170930</div>
-              <div><strong>WhatsApp:</strong> 01892717093 | Facebook: Offside Exports</div>
+      <div class="modal-body" id="printable-receipt-content" style="padding: 18px; background: #f8fafc;">
+        <div class="receipt-container" style="background: #ffffff; border-radius: 18px; overflow: hidden; box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.16); border: 1px solid #e2e8f0;">
+          <!-- Colorful Gradient Brand Header -->
+          <div class="receipt-header" style="background: linear-gradient(135deg, #0f172a 0%, #0d9488 55%, #10b981 100%); color: #ffffff; padding: 22px 20px 18px; text-align: center; border-bottom: none; margin-bottom: 0;">
+            <div style="display: inline-block; padding: 3px 12px; border-radius: 999px; background: rgba(255,255,255,0.16); font-size: 0.68rem; font-weight: 700; letter-spacing: 1.2px; margin-bottom: 8px;">OFFICIAL MONEY RECEIPT</div>
+            <h2 style="margin: 0; font-size: 1.55rem; font-weight: 800; letter-spacing: 0.8px; color: #ffffff;">OFFSIDE EXPORTS</h2>
+            <div style="font-size: 0.74rem; color: rgba(255,255,255,0.88); font-weight: 600; margin-top: 3px;">ESTD 2026 • WEAR CONFIDENCE</div>
+            <div class="receipt-contacts" style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.28); font-size: 0.73rem; color: rgba(255,255,255,0.95); line-height: 1.55;">
+              <div><strong>bKash:</strong> 01834093932 &nbsp;|&nbsp; <strong>Rocket:</strong> 018927170930</div>
+              <div><strong>WhatsApp:</strong> 01892717093 &nbsp;|&nbsp; <strong>FB:</strong> Offside Exports</div>
             </div>
           </div>
 
-          <table class="receipt-table">
-            <tr>
-              <td><strong>Receipt / Order #:</strong></td>
-              <td class="text-right" id="rcpt-inv-no">-</td>
-            </tr>
-            <tr>
-              <td><strong>Date:</strong></td>
-              <td class="text-right" id="rcpt-date">-</td>
-            </tr>
-            <tr>
-              <td><strong>Client Name:</strong></td>
-              <td class="text-right" id="rcpt-client-name">-</td>
-            </tr>
-            <tr>
-              <td><strong>Total Bill:</strong></td>
-              <td class="text-right" style="font-weight: 700;" id="rcpt-bill">৳ 0</td>
-            </tr>
-            <tr>
-              <td><strong>Amount Received:</strong></td>
-              <td class="text-right" style="font-weight: 700; color: #16a34a;" id="rcpt-received">৳ 0</td>
-            </tr>
-            <tr class="receipt-total-row">
-              <td style="padding-top: 10px;"><strong>Balance Due:</strong></td>
-              <td class="text-right" style="padding-top: 10px; color: #dc2626; font-size: 1.1rem;" id="rcpt-due">৳ 0</td>
-            </tr>
-            <tr>
-              <td><strong>Payment Method:</strong></td>
-              <td class="text-right" id="rcpt-method">-</td>
-            </tr>
-            <tr>
-              <td><strong>Notes / Remarks:</strong></td>
-              <td class="text-right" id="rcpt-notes">-</td>
-            </tr>
-          </table>
+          <div style="padding: 18px 20px;">
+            <!-- Client & Order Info Strip -->
+            <div style="display: flex; justify-content: space-between; align-items: center; background: #f1f5f9; padding: 10px 14px; border-radius: 12px; margin-bottom: 14px;">
+              <div>
+                <div style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.6px; color: #64748b; font-weight: 700;">Billed To</div>
+                <div id="rcpt-client-name" style="font-size: 1rem; font-weight: 800; color: #0f172a;">-</div>
+              </div>
+              <div style="text-align: right;">
+                <div id="rcpt-inv-no" style="font-size: 0.78rem; font-weight: 700; color: #0d9488;">-</div>
+                <div id="rcpt-date" style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">-</div>
+              </div>
+            </div>
 
-          <div style="text-align: center; font-size: 0.75rem; color: #64748b; margin-top: 18px; border-top: 1px solid #f1f5f9; padding-top: 12px;">
-            Thank you for your business! — Offside Exports
+            <!-- Colorful 3-Box Amount Summary -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;">
+              <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 10px 8px; text-align: center;">
+                <div style="font-size: 0.66rem; font-weight: 700; color: #2563eb; text-transform: uppercase;">Total Bill</div>
+                <div id="rcpt-bill" style="font-size: 0.95rem; font-weight: 800; color: #1e3a8a; margin-top: 3px;">৳ 0</div>
+              </div>
+              <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 10px 8px; text-align: center;">
+                <div style="font-size: 0.66rem; font-weight: 700; color: #059669; text-transform: uppercase;">Received</div>
+                <div id="rcpt-received" style="font-size: 0.95rem; font-weight: 800; color: #065f46; margin-top: 3px;">৳ 0</div>
+              </div>
+              <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 10px 8px; text-align: center;">
+                <div style="font-size: 0.66rem; font-weight: 700; color: #e11d48; text-transform: uppercase;">Balance Due</div>
+                <div id="rcpt-due" style="font-size: 0.95rem; font-weight: 800; color: #9f1239; margin-top: 3px;">৳ 0</div>
+              </div>
+            </div>
+
+            <!-- Payment Method & Notes -->
+            <table class="receipt-table" style="width: 100%; border-collapse: collapse; font-size: 0.82rem; color: #334155;">
+              <tr>
+                <td style="padding: 8px 0; border-bottom: 1px dashed #e2e8f0; color: #64748b;"><strong>Payment Method:</strong></td>
+                <td class="text-right" style="padding: 8px 0; border-bottom: 1px dashed #e2e8f0; font-weight: 700; color: #0f172a;" id="rcpt-method">-</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; color: #64748b;"><strong>Notes / Remarks:</strong></td>
+                <td class="text-right" style="padding: 8px 0; color: #334155;" id="rcpt-notes">-</td>
+              </tr>
+            </table>
+
+            <div style="text-align: center; font-size: 0.76rem; color: #0d9488; font-weight: 700; margin-top: 14px; background: #f0fdfa; border: 1px solid #ccfbf1; padding: 9px 12px; border-radius: 10px;">
+              Thank you for shopping with Offside Exports!
+            </div>
           </div>
         </div>
       </div>
@@ -9342,13 +9351,9 @@ Please send your deposit and confirm in the Partners Fund ledger or group chat. 
         <head>
           <title>Money Receipt - Offside Exports</title>
           <style>
-            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 30px; }
-            .receipt-container { max-width: 450px; margin: 0 auto; border: 1px solid #ddd; padding: 24px; border-radius: 8px; }
-            .receipt-header { text-align: center; border-bottom: 2px dashed #999; padding-bottom: 14px; margin-bottom: 14px; }
-            .receipt-header h2 { margin: 0; font-size: 24px; }
-            .receipt-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
-            .receipt-table td { padding: 8px 0; border-bottom: 1px solid #eee; }
-            .receipt-total-row { font-weight: bold; border-top: 2px solid #000; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 24px; background: #f8fafc; }
+            .receipt-container { max-width: 460px; margin: 0 auto; }
             .text-right { text-align: right; }
           </style>
         </head>

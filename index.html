@@ -4059,6 +4059,43 @@
       </span>
     </div>
 
+    <!-- Daily / Monthly Full Business Summary (At a Glance) -->
+    <section id="business-summary-widget" style="margin-bottom:16px;padding:14px 18px;border-radius:16px;background:var(--bg-card);border:1px solid var(--border-subtle);box-shadow:0 6px 20px -10px rgba(0,0,0,0.25);">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:9px;">
+          <span style="width:30px;height:30px;border-radius:9px;background:rgba(56,189,248,0.14);color:#38bdf8;display:inline-flex;align-items:center;justify-content:center;font-size:0.9rem;">
+            <i class="fa-solid fa-chart-pie"></i>
+          </span>
+          <div>
+            <span style="font-family:'Outfit',sans-serif;font-weight:700;font-size:0.96rem;color:var(--text-main);">Business Summary</span>
+            <span id="bs-period-label" style="font-size:0.76rem;color:var(--text-muted);margin-left:6px;">• Today</span>
+          </div>
+        </div>
+        <div style="display:inline-flex;background:var(--bg-input);padding:3px;border-radius:10px;border:1px solid var(--border-subtle);gap:3px;">
+          <button type="button" id="bs-btn-today" onclick="setBusinessSummaryMode('today')" style="padding:5px 12px;border-radius:8px;border:none;font-size:0.78rem;font-weight:700;cursor:pointer;background:var(--accent-green);color:#0f172a;">Today</button>
+          <button type="button" id="bs-btn-month" onclick="setBusinessSummaryMode('month')" style="padding:5px 12px;border-radius:8px;border:none;font-size:0.78rem;font-weight:700;cursor:pointer;background:transparent;color:var(--text-muted);">This Month</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+        <div style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.22);border-radius:12px;padding:10px 14px;">
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#60a5fa;">Total Sales</div>
+          <div id="bs-val-sales" style="font-family:'Outfit',sans-serif;font-weight:800;font-size:1.15rem;color:var(--text-main);margin-top:3px;">৳ 0</div>
+        </div>
+        <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.22);border-radius:12px;padding:10px 14px;">
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--accent-green);">Collected</div>
+          <div id="bs-val-collected" style="font-family:'Outfit',sans-serif;font-weight:800;font-size:1.15rem;color:var(--accent-green);margin-top:3px;">৳ 0</div>
+        </div>
+        <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.22);border-radius:12px;padding:10px 14px;">
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#f87171;">Expenses</div>
+          <div id="bs-val-expense" style="font-family:'Outfit',sans-serif;font-weight:800;font-size:1.15rem;color:#f87171;margin-top:3px;">৳ 0</div>
+        </div>
+        <div style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.24);border-radius:12px;padding:10px 14px;">
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#c084fc;">Product Profit</div>
+          <div id="bs-val-profit" style="font-family:'Outfit',sans-serif;font-weight:800;font-size:1.15rem;color:#c084fc;margin-top:3px;">৳ 0</div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==========================================================================
          MASTER TABS: 1. Customer Ledger  |  2. Cash & bKash Register
          ========================================================================== -->
@@ -12479,8 +12516,73 @@ Thank you for shopping with us!
         }
         updateProfitNavBadge();
         if (currentMainTab === 'profit') renderProfitTracker();
+        updateBusinessSummary();
       });
     }
+
+    // ==========================================================================
+    // 4. DAILY / MONTHLY FULL BUSINESS SUMMARY
+    // ==========================================================================
+    let businessSummaryMode = 'today';
+
+    function setBusinessSummaryMode(mode) {
+      businessSummaryMode = mode === 'month' ? 'month' : 'today';
+      const btnToday = document.getElementById('bs-btn-today');
+      const btnMonth = document.getElementById('bs-btn-month');
+      if (btnToday && btnMonth) {
+        const isToday = businessSummaryMode === 'today';
+        btnToday.style.background = isToday ? 'var(--accent-green)' : 'transparent';
+        btnToday.style.color = isToday ? '#0f172a' : 'var(--text-muted)';
+        btnMonth.style.background = !isToday ? 'var(--accent-green)' : 'transparent';
+        btnMonth.style.color = !isToday ? '#0f172a' : 'var(--text-muted)';
+      }
+      updateBusinessSummary();
+    }
+
+    function updateBusinessSummary() {
+      const todayISO = getBDTodayISO();
+      const monthISO = getBDCurrentMonth();
+      const isToday = businessSummaryMode === 'today';
+      const matchPeriod = (d) => {
+        if (!d) return false;
+        const s = String(d).trim();
+        return isToday ? s === todayISO : s.slice(0, 7) === monthISO;
+      };
+
+      let sales = 0, collected = 0, expenses = 0, profit = 0;
+      if (Array.isArray(allRecords)) {
+        allRecords.forEach(r => {
+          if (matchPeriod(r.date)) {
+            sales += parseFloat(r.total_bill || 0);
+            collected += parseFloat(r.amount_received || 0);
+          }
+        });
+      }
+      if (Array.isArray(allExpenseRecords)) {
+        allExpenseRecords.forEach(e => {
+          if (matchPeriod(e.date)) {
+            expenses += parseFloat(e.amount || 0);
+          }
+        });
+      }
+      if (Array.isArray(allProfitEntries)) {
+        allProfitEntries.forEach(p => {
+          if (matchPeriod(p.date)) {
+            profit += parseFloat(p.profit || 0);
+          }
+        });
+      }
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('bs-period-label', isToday ? `• Today (${todayISO})` : `• This Month (${monthISO})`);
+      setTxt('bs-val-sales', `৳ ${formatBDT(sales)}`);
+      setTxt('bs-val-collected', `৳ ${formatBDT(collected)}`);
+      setTxt('bs-val-expense', `৳ ${formatBDT(expenses)}`);
+      setTxt('bs-val-profit', `${profit >= 0 ? '' : '-'}৳ ${formatBDT(Math.abs(profit))}`);
+    }
+
+    updateBusinessSummary();
+    setInterval(updateBusinessSummary, 5000);
   </script>
 </body>
 </html>

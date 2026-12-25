@@ -9776,9 +9776,10 @@ Thank you!
       invRenderSavedTable();
 
       invRenderSteadfastBanner();
+      await syncInvoiceToLedgerAndProfit(invoiceObj);
 
       if (showNotice) {
-        showToast(`✅ Invoice #${invoiceObj.invoiceNumber} saved to cloud database!`);
+        showToast(`✅ Invoice #${invoiceObj.invoiceNumber} saved & synced to Ledger!`);
       }
 
       if (!opts.skipSteadfastAuto && isAutoSteadfastActive('save') && steadfastSettings.relayUrl && !isInvoiceAlreadyBooked(currentInvState)) {
@@ -12304,6 +12305,96 @@ Thank you for shopping with us!
 
     updateBusinessSummary();
     setInterval(updateBusinessSummary, 5000);
+
+    // ==========================================================================
+    // 5. INVOICE -> CUSTOMER LEDGER & PRODUCT PROFIT AUTO-SYNC
+    // ==========================================================================
+    async function syncInvoiceToLedgerAndProfit(invoiceObj) {
+      if (!invoiceObj || !invoiceObj.invoiceNumber) return;
+
+      // 1) Sync to Customer Ledger
+      const totalBill = parseFloat(invoiceObj.totalAmount || 0);
+      const paidAmt = parseFloat(invoiceObj.paidAmount || 0);
+      const dueAmt = totalBill - paidAmt;
+      const existingLedger = Array.isArray(allRecords)
+        ? allRecords.find(r => (r.invoice_no || '').trim() === invoiceObj.invoiceNumber.trim())
+        : null;
+
+      const ledgerPayload = {
+        ...(existingLedger || {}),
+        date: invoiceObj.date || getBDTodayISO(),
+        client_name: invoiceObj.customerName || 'Customer',
+        phone: invoiceObj.customerPhone || '',
+        invoice_no: invoiceObj.invoiceNumber,
+        total_bill: totalBill,
+        bill_history: existingLedger && Array.isArray(existingLedger.bill_history) && existingLedger.bill_history.length > 1
+          ? existingLedger.bill_history
+          : [totalBill],
+        amount_received: paidAmt,
+        receivable_due: dueAmt,
+        payment_method: invoiceObj.paymentMethod || 'Cash on Delivery (COD)',
+        notes: (existingLedger && existingLedger.notes) || 'Auto-synced from Invoice Studio',
+        status: computeStatus(totalBill, paidAmt)
+      };
+
+      if (typeof saveRecord === 'function') {
+        try {
+          await saveRecord(ledgerPayload);
+        } catch (err) {
+          console.warn('Invoice -> Ledger sync failed:', err);
+        }
+      }
+
+      // 2) Sync items to Product Profit Tracker
+      if (Array.isArray(invoiceObj.items) && invoiceObj.items.length > 0) {
+        const invDate = invoiceObj.date || getBDTodayISO();
+        const invMonth = invDate.slice(0, 7);
+        for (let i = 0; i < invoiceObj.items.length; i++) {
+          const item = invoiceObj.items[i];
+          if (!item || !item.name) continue;
+          const entryId = Number(invoiceObj.id) * 100 + i;
+          const existingProfit = allProfitEntries.find(p => Number(p.id) === entryId);
+          const qty = Math.max(1, parseInt(item.qty || 1, 10));
+          const sellPrice = parseFloat(item.unitPrice || 0);
+          const buyPrice = existingProfit ? parseFloat(existingProfit.buy_price || 0) : 0;
+          const totalSale = parseFloat(item.total != null ? item.total : (sellPrice * qty));
+          const totalCost = buyPrice * qty;
+
+          const profitEntry = {
+            id: entryId,
+            product: `${item.name}${item.size ? ' (' + item.size + ')' : ''}`,
+            qty,
+            buy_price: buyPrice,
+            sell_price: sellPrice,
+            total_cost: totalCost,
+            total_sale: totalSale,
+            profit: totalSale - totalCost,
+            date: invDate,
+            month: invMonth
+          };
+
+          const pIdx = allProfitEntries.findIndex(p => Number(p.id) === entryId);
+          if (pIdx !== -1) {
+            allProfitEntries[pIdx] = profitEntry;
+          } else {
+            allProfitEntries.unshift(profitEntry);
+          }
+
+          if (typeof rtdb !== 'undefined' && rtdb) {
+            try {
+              await rtdb.ref('product_profits/' + entryId).set(profitEntry);
+            } catch (err) {
+              console.warn('Invoice -> Profit Firebase sync failed:', err);
+            }
+          }
+        }
+        saveProfitsToLocal(allProfitEntries);
+        updateProfitNavBadge();
+        if (currentMainTab === 'profit') renderProfitTracker();
+      }
+
+      updateBusinessSummary();
+    }
   </script>
 </body>
 </html>

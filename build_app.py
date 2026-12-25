@@ -8800,7 +8800,7 @@ Please send your deposit and confirm in the Partners Fund ledger or group chat. 
           </td>
           <td class="text-right amount-val">
             <div>৳ ${formatBDT(bill)}</div>
-            ${Array.isArray(r.bill_history) && r.bill_history.length > 1 ? `<div style="font-size:0.7rem;color:var(--text-muted);font-weight:500;margin-top:2px;">${r.bill_history.map(v => formatBDT(v)).join(' + ')}</div>` : ''}
+            ${Array.isArray(r.bill_history) && r.bill_history.length > 1 ? `<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px;font-size:0.7rem;color:var(--text-muted);font-weight:500;margin-top:3px;">${r.bill_history.map((v, i) => `<button type="button" onclick="editBillHistoryItem(${r.id}, ${i})" title="Click to edit or remove this sale entry" style="background:var(--bg-input);border:1px solid var(--border-subtle);color:var(--text-main);border-radius:6px;padding:1px 6px;font-size:0.68rem;cursor:pointer;display:inline-flex;align-items:center;gap:3px;">${formatBDT(v)} <i class="fa-solid fa-pen" style="font-size:0.55rem;opacity:0.65;"></i></button>`).join('<span>+</span>')}</div>` : ''}
           </td>
           <td class="text-right amount-val" style="color: var(--accent-green);">${rcvd > 0 ? `৳ ${formatBDT(rcvd)}` : '-'}</td>
           <td class="text-right">
@@ -11947,6 +11947,47 @@ Thank you for shopping with us!
       };
       await saveRecord(updated);
       showToast(`Added ৳ ${formatBDT(addAmt)} (${history.map(v => formatBDT(v)).join(' + ')} = ৳ ${formatBDT(newBill)})`, 'success');
+    }
+
+    async function editBillHistoryItem(recordId, itemIndex) {
+      const rec = allRecords.find(r => r.id === recordId);
+      if (!rec || !Array.isArray(rec.bill_history) || itemIndex < 0 || itemIndex >= rec.bill_history.length) return;
+
+      const currentVal = parseFloat(rec.bill_history[itemIndex] || 0);
+      const input = prompt(
+        `Edit sale entry #${itemIndex + 1} for ${rec.client_name}:\n(Enter 0 to remove this entry)`,
+        String(currentVal)
+      );
+      if (input === null) return;
+
+      const newVal = parseFloat(input.trim());
+      if (isNaN(newVal) || newVal < 0) {
+        showToast('Please enter a valid amount (0 or greater).', 'error');
+        return;
+      }
+
+      const history = rec.bill_history.slice();
+      if (newVal === 0) {
+        if (history.length <= 1) {
+          showToast('Cannot remove the only remaining bill entry.', 'error');
+          return;
+        }
+        history.splice(itemIndex, 1);
+      } else {
+        history[itemIndex] = newVal;
+      }
+
+      const newBill = history.reduce((sum, v) => sum + parseFloat(v || 0), 0);
+      const rcvd = parseFloat(rec.amount_received || 0);
+      const updated = {
+        ...rec,
+        total_bill: newBill,
+        bill_history: history,
+        receivable_due: newBill - rcvd,
+        status: computeStatus(newBill, rcvd)
+      };
+      await saveRecord(updated);
+      showToast(`Updated bill: ${history.map(v => formatBDT(v)).join(' + ')} = ৳ ${formatBDT(newBill)}`, 'success');
     }
 
     // ==========================================================================

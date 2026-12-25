@@ -4034,6 +4034,10 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           <i class="fa-solid fa-sun" id="theme-toggle-icon"></i>
         </button>
 
+        <button type="button" class="theme-toggle-btn" id="btn-activity-log" onclick="openActivityLogModal()" title="View Edit History & Activity Log" aria-label="View Edit History">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </button>
+
         <button class="btn btn-primary" onclick="openAddModal()">
           <i class="fa-solid fa-user-plus"></i>
           <span>Add Record</span>
@@ -5929,6 +5933,28 @@ HTML_CONTENT = r'''<!DOCTYPE html>
   <!-- ==========================================================================
        MODAL 3: MONEY RECEIPT & INVOICE PRINT VIEW
        ========================================================================== -->
+  <div class="modal-overlay" id="activity-log-modal">
+    <div class="modal-box" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-green);"></i>
+          <span>Edit History &amp; Activity Log</span>
+        </h3>
+        <button class="modal-close-btn" onclick="closeActivityLogModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 65vh; overflow-y: auto; padding: 16px;">
+        <div id="activity-log-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        <div id="activity-log-empty" style="display: none; text-align: center; padding: 30px; color: var(--text-muted);">
+          <i class="fa-solid fa-clock-rotate-left" style="font-size: 1.8rem; opacity: 0.4; margin-bottom: 8px;"></i>
+          <p style="margin: 0;">No edit history recorded yet.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline btn-sm" onclick="closeActivityLogModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="receipt-modal">
     <div class="modal-box" style="max-width: 480px; background: #ffffff;">
       <div class="modal-header" style="background: #ffffff; border-bottom: 1px solid #e2e8f0;">
@@ -11984,6 +12010,7 @@ Thank you for shopping with us!
         status: computeStatus(newBill, rcvd)
       };
       await saveRecord(updated);
+      logActivity('Sale Added', rec.client_name, `Added ৳ ${formatBDT(addAmt)} (Total: ৳ ${formatBDT(newBill)})`);
       showToast(`Added ৳ ${formatBDT(addAmt)} (${history.map(v => formatBDT(v)).join(' + ')} = ৳ ${formatBDT(newBill)})`, 'success');
     }
 
@@ -12025,6 +12052,7 @@ Thank you for shopping with us!
         status: computeStatus(newBill, rcvd)
       };
       await saveRecord(updated);
+      logActivity('Edited Bill', rec.client_name, `Entry #${itemIndex + 1}: ৳ ${formatBDT(currentVal)} → ৳ ${formatBDT(newVal)} (Total: ৳ ${formatBDT(newBill)})`);
       showToast(`Updated bill: ${history.map(v => formatBDT(v)).join(' + ')} = ৳ ${formatBDT(newBill)}`, 'success');
     }
 
@@ -12394,6 +12422,97 @@ Thank you for shopping with us!
       }
 
       updateBusinessSummary();
+    }
+
+    // ==========================================================================
+    // 6. EDIT HISTORY / ACTIVITY LOG (Firebase + LocalStorage)
+    // ==========================================================================
+    const ACTIVITY_LOG_KEY = 'offside_activity_logs_v1';
+    let allActivityLogs = [];
+
+    try {
+      const rawLogs = localStorage.getItem(ACTIVITY_LOG_KEY);
+      allActivityLogs = rawLogs ? JSON.parse(rawLogs) : [];
+    } catch (e) {
+      allActivityLogs = [];
+    }
+
+    function logActivity(action, target, details) {
+      const userObj = (typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser) ? fbAuth.currentUser : null;
+      const userName = userObj ? (userObj.displayName || userObj.email || 'Member') : 'Member';
+      const nowStr = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Dhaka',
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      }).format(new Date());
+
+      const entry = {
+        id: Date.now(),
+        time: nowStr + ' BST',
+        user: userName,
+        action,
+        target: target || '-',
+        details: details || ''
+      };
+
+      allActivityLogs.unshift(entry);
+      if (allActivityLogs.length > 100) allActivityLogs = allActivityLogs.slice(0, 100);
+      try {
+        localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(allActivityLogs));
+      } catch (e) {}
+
+      if (typeof rtdb !== 'undefined' && rtdb) {
+        rtdb.ref('activity_logs/' + entry.id).set(entry).catch(() => {});
+      }
+    }
+
+    function openActivityLogModal() {
+      const listEl = document.getElementById('activity-log-list');
+      const emptyEl = document.getElementById('activity-log-empty');
+      if (listEl) {
+        listEl.innerHTML = '';
+        if (!allActivityLogs.length) {
+          if (emptyEl) emptyEl.style.display = 'block';
+        } else {
+          if (emptyEl) emptyEl.style.display = 'none';
+          allActivityLogs.slice(0, 50).forEach(log => {
+            const div = document.createElement('div');
+            div.style.cssText = 'padding:10px 12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;';
+            div.innerHTML = `
+              <div style="min-width:0;">
+                <div style="font-size:0.82rem;font-weight:700;color:var(--text-main);">
+                  <span style="color:var(--accent-green);margin-right:6px;">[${escapeHtml(log.action)}]</span>
+                  ${escapeHtml(log.target)}
+                </div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(log.details)}</div>
+                <div style="font-size:0.7rem;color:var(--text-dim);margin-top:4px;"><i class="fa-regular fa-user" style="margin-right:4px;"></i>${escapeHtml(log.user)}</div>
+              </div>
+              <span style="font-size:0.7rem;color:var(--text-muted);white-space:nowrap;">${escapeHtml(log.time)}</span>
+            `;
+            listEl.appendChild(div);
+          });
+        }
+      }
+      document.getElementById('activity-log-modal')?.classList.add('active');
+    }
+
+    function closeActivityLogModal() {
+      document.getElementById('activity-log-modal')?.classList.remove('active');
+    }
+
+    if (typeof rtdb !== 'undefined' && rtdb) {
+      rtdb.ref('activity_logs').limitToLast(100).on('value', (snap) => {
+        const val = snap.val();
+        if (val) {
+          allActivityLogs = Object.values(val).sort((a, b) => (b.id || 0) - (a.id || 0));
+          try {
+            localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(allActivityLogs));
+          } catch (e) {}
+        }
+      });
     }
   </script>
 </body>

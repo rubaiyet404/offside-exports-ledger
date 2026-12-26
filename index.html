@@ -4046,56 +4046,26 @@
 
   <main class="container">
 
-    <!-- Live Bangladesh Standard Time & Date Bar -->
-    <div id="bd-clock-bar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;margin-bottom:14px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-subtle);font-size:0.86rem;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:rgba(16,185,129,0.14);color:var(--accent-green);">
+    <!-- Compact Top Bar: Live BD Time + Business Summary (At a Glance) -->
+    <section id="business-summary-widget" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:9px 14px;margin-bottom:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-subtle);">
+      <div id="bd-clock-bar" style="display:flex;align-items:center;gap:8px;font-size:0.8rem;">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:rgba(16,185,129,0.14);color:var(--accent-green);font-size:0.78rem;">
           <i class="fa-regular fa-clock"></i>
         </span>
-        <div>
-          <span id="bd-date-display" style="font-weight:600;color:var(--text-main);">Loading date...</span>
-          <span style="margin:0 8px;color:var(--text-dim);">•</span>
-          <span id="bd-time-display" style="font-family:'Outfit',monospace;font-weight:700;color:var(--accent-green);letter-spacing:0.4px;">--:--:--</span>
-        </div>
+        <span id="bd-date-display" style="font-weight:600;color:var(--text-main);">Loading...</span>
+        <span style="color:var(--text-dim);">•</span>
+        <span id="bd-time-display" style="font-family:'Outfit',monospace;font-weight:700;color:var(--accent-green);">--:--:--</span>
       </div>
-      <span style="font-size:0.75rem;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.1);color:var(--accent-green);border:1px solid rgba(16,185,129,0.22);">
-        <i class="fa-solid fa-location-dot" style="margin-right:4px;"></i> Dhaka, Bangladesh (BST / UTC+6)
-      </span>
-    </div>
 
-    <!-- Daily / Monthly Full Business Summary (At a Glance) -->
-    <section id="business-summary-widget" style="margin-bottom:16px;padding:14px 18px;border-radius:16px;background:var(--bg-card);border:1px solid var(--border-subtle);box-shadow:0 6px 20px -10px rgba(0,0,0,0.25);">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-        <div style="display:flex;align-items:center;gap:9px;">
-          <span style="width:30px;height:30px;border-radius:9px;background:rgba(56,189,248,0.14);color:#38bdf8;display:inline-flex;align-items:center;justify-content:center;font-size:0.9rem;">
-            <i class="fa-solid fa-chart-pie"></i>
-          </span>
-          <div>
-            <span style="font-family:'Outfit',sans-serif;font-weight:700;font-size:0.96rem;color:var(--text-main);">Business Summary</span>
-            <span id="bs-period-label" style="font-size:0.76rem;color:var(--text-muted);margin-left:6px;">• Today</span>
-          </div>
-        </div>
-        <div style="display:inline-flex;background:var(--bg-input);padding:3px;border-radius:10px;border:1px solid var(--border-subtle);gap:3px;">
-          <button type="button" id="bs-btn-today" onclick="setBusinessSummaryMode('today')" style="padding:5px 12px;border-radius:8px;border:none;font-size:0.78rem;font-weight:700;cursor:pointer;background:var(--accent-green);color:#0f172a;">Today</button>
-          <button type="button" id="bs-btn-month" onclick="setBusinessSummaryMode('month')" style="padding:5px 12px;border-radius:8px;border:none;font-size:0.78rem;font-weight:700;cursor:pointer;background:transparent;color:var(--text-muted);">This Month</button>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
-        <div style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.22);border-radius:12px;padding:10px 14px;">
-          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#60a5fa;">Total Sales</div>
-          <div id="bs-val-sales" style="font-family:'Outfit',sans-serif;font-weight:800;font-size:1.15rem;color:var(--text-main);margin-top:3px;">৳ 0</div>
-        </div>
-        <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.22);border-radius:12px;padding:10px 14px;">
-          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--accent-green);">Collected</div>
-          <div id="bs-val-collected" style="font-family:'Outfit',sans-serif;font-weight:800;font-size:1.15rem;color:var(--accent-green);margin-top:3px;">৳ 0</div>
-        </div>
-        <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.22);border-radius:12px;padding:10px 14px;">
-          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#f87171;">Expenses</div>
-          <div id="bs-val-expense" style="font-family:'Outfit',sans-serif;font-weight:800;font-size:1.15rem;color:#f87171;margin-top:3px;">৳ 0</div>
-        </div>
-        <div style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.24);border-radius:12px;padding:10px 14px;">
-          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#c084fc;">Product Profit</div>
-          <div id="bs-val-profit" style="font-family:'Outfit',sans-serif;font-weight:800;font-size:1.15rem;color:#c084fc;margin-top:3px;">৳ 0</div>
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:0.72rem;font-weight:700;padding:4px 9px;border-radius:8px;background:rgba(59,130,246,0.1);color:#60a5fa;border:1px solid rgba(59,130,246,0.2);">Sales: <strong id="bs-val-sales" style="color:var(--text-main);">৳ 0</strong></span>
+        <span style="font-size:0.72rem;font-weight:700;padding:4px 9px;border-radius:8px;background:rgba(16,185,129,0.1);color:var(--accent-green);border:1px solid rgba(16,185,129,0.2);">Collected: <strong id="bs-val-collected">৳ 0</strong></span>
+        <span style="font-size:0.72rem;font-weight:700;padding:4px 9px;border-radius:8px;background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.2);">Expense: <strong id="bs-val-expense">৳ 0</strong></span>
+        <span style="font-size:0.72rem;font-weight:700;padding:4px 9px;border-radius:8px;background:rgba(168,85,247,0.1);color:#c084fc;border:1px solid rgba(168,85,247,0.2);">Profit: <strong id="bs-val-profit">৳ 0</strong></span>
+
+        <div style="display:inline-flex;background:var(--bg-input);padding:2px;border-radius:8px;border:1px solid var(--border-subtle);gap:2px;margin-left:4px;">
+          <button type="button" id="bs-btn-today" onclick="setBusinessSummaryMode('today')" style="padding:3px 9px;border-radius:6px;border:none;font-size:0.72rem;font-weight:700;cursor:pointer;background:var(--accent-green);color:#0f172a;">Today</button>
+          <button type="button" id="bs-btn-month" onclick="setBusinessSummaryMode('month')" style="padding:3px 9px;border-radius:6px;border:none;font-size:0.72rem;font-weight:700;cursor:pointer;background:transparent;color:var(--text-muted);">Month</button>
         </div>
       </div>
     </section>

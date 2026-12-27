@@ -5058,6 +5058,22 @@
         </div>
       </section>
 
+      <!-- Monthly Sales, Expense & Profit Visual Chart (Last 6 Months) -->
+      <section class="table-section" style="margin-bottom:18px;padding:18px;border-radius:16px;border:1px solid var(--border-subtle);">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:8px;font-family:'Outfit',sans-serif;font-weight:700;font-size:0.98rem;color:var(--text-main);">
+            <i class="fa-solid fa-chart-column" style="color:#38bdf8;"></i>
+            <span>6-Month Sales, Expense &amp; Profit Chart</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;font-size:0.74rem;font-weight:600;color:var(--text-muted);">
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#3b82f6;margin-right:4px;"></span>Sales</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#ef4444;margin-right:4px;"></span>Expense</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#10b981;margin-right:4px;"></span>Profit</span>
+          </div>
+        </div>
+        <div id="monthly-profit-chart" style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;height:185px;padding:14px 8px 6px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-subtle);"></div>
+      </section>
+
       <section class="table-section" style="margin-bottom:18px;padding:18px;">
         <h3 style="margin:0 0 12px;font-size:0.98rem;color:var(--text-main);"><i class="fa-solid fa-plus-circle" style="color:var(--accent-green);margin-right:6px;"></i>Add Product Sale & Profit</h3>
         <form id="profit-entry-form" onsubmit="handleProfitFormSubmit(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end;">
@@ -12548,6 +12564,66 @@ Thank you for shopping with us!
         });
       }
       updateProfitNavBadge();
+      renderMonthlyProfitChart();
+    }
+
+    function renderMonthlyProfitChart() {
+      const container = document.getElementById('monthly-profit-chart');
+      if (!container) return;
+
+      // Build last 6 months in YYYY-MM based on BD date
+      const todayParts = getBDTodayISO().split('-');
+      const baseYear = parseInt(todayParts[0], 10);
+      const baseMonth = parseInt(todayParts[1], 10) - 1;
+      const months = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(baseYear, baseMonth - i, 1);
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const label = d.toLocaleString('en-US', { month: 'short' });
+        months.push({ ym, label, sales: 0, expense: 0, profit: 0 });
+      }
+
+      const monthMap = Object.fromEntries(months.map(m => [m.ym, m]));
+      if (Array.isArray(allRecords)) {
+        allRecords.forEach(r => {
+          const ym = String(r.date || '').slice(0, 7);
+          if (monthMap[ym]) monthMap[ym].sales += parseFloat(r.total_bill || 0);
+        });
+      }
+      if (Array.isArray(allExpenseRecords)) {
+        allExpenseRecords.forEach(e => {
+          const ym = String(e.date || '').slice(0, 7);
+          if (monthMap[ym]) monthMap[ym].expense += parseFloat(e.amount || 0);
+        });
+      }
+      if (Array.isArray(allProfitEntries)) {
+        allProfitEntries.forEach(p => {
+          const ym = p.month || String(p.date || '').slice(0, 7);
+          if (monthMap[ym]) monthMap[ym].profit += Math.max(0, parseFloat(p.profit || 0));
+        });
+      }
+
+      const maxVal = Math.max(
+        1,
+        ...months.flatMap(m => [m.sales, m.expense, m.profit])
+      );
+
+      container.innerHTML = months.map(m => {
+        const hSales = Math.max(4, Math.round((m.sales / maxVal) * 118));
+        const hExp = Math.max(4, Math.round((m.expense / maxVal) * 118));
+        const hProf = Math.max(4, Math.round((m.profit / maxVal) * 118));
+        return `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;">
+            <div style="display:flex;align-items:flex-end;gap:4px;height:124px;width:100%;justify-content:center;">
+              <div title="Sales: ৳ ${formatBDT(m.sales)}" style="width:12px;height:${hSales}px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#60a5fa,#2563eb);transition:height 0.4s ease;"></div>
+              <div title="Expense: ৳ ${formatBDT(m.expense)}" style="width:12px;height:${hExp}px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#f87171,#dc2626);transition:height 0.4s ease;"></div>
+              <div title="Profit: ৳ ${formatBDT(m.profit)}" style="width:12px;height:${hProf}px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#34d399,#059669);transition:height 0.4s ease;"></div>
+            </div>
+            <div style="font-size:0.74rem;font-weight:700;color:var(--text-main);">${m.label}</div>
+            <div style="font-size:0.65rem;color:var(--accent-green);font-weight:600;">৳${formatBDT(m.profit)}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     // Initialize local + Firebase listener for Product Profits

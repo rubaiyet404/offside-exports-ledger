@@ -5614,6 +5614,9 @@
                 <input type="text" id="inv-saved-search" class="search-input" placeholder="Search by invoice #, customer name, phone, or address..." oninput="invRenderSavedTable()">
               </div>
               <div class="toolbar-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-sf-bulk-refresh" onclick="invBulkRefreshSteadfastStatus()" title="Refresh delivery status for all active Steadfast parcels">
+                  <i class="fa-solid fa-arrows-rotate" style="color: var(--accent-green);"></i> <span>Refresh All Status</span>
+                </button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="invExportSteadfastCSV()" title="Download Steadfast Bulk Upload CSV for unbooked invoices">
                   <i class="fa-solid fa-file-csv" style="color: #14b8a6;"></i> Steadfast CSV
                 </button>
@@ -10879,6 +10882,59 @@ Thank you for shopping with us!
         showToast(`📦 Invoice #${inv.invoiceNumber}: ${inv.steadfastStatus.replace(/_/g, ' ')}`);
       } catch (err) {
         showToast('⚠️ Status check failed: ' + err.message, 'error');
+      }
+    }
+
+    async function invBulkRefreshSteadfastStatus() {
+      const targets = allSavedInvoices.filter(inv => {
+        if (!isInvoiceAlreadyBooked(inv)) return false;
+        const st = String(inv.steadfastStatus || '').toLowerCase();
+        return st !== 'delivered' && st !== 'cancelled';
+      });
+      if (!targets.length) {
+        showToast('No active Steadfast parcels to refresh.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-sf-bulk-refresh');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) btn.disabled = true;
+
+      let updated = 0;
+      let failed = 0;
+      try {
+        for (let i = 0; i < targets.length; i++) {
+          const inv = targets[i];
+          if (btn) {
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="color: var(--accent-green);"></i> <span>Refreshing ${i + 1}/${targets.length}...</span>`;
+          }
+          try {
+            const res = await callSteadfastRelay({
+              action: 'check_status',
+              consignment_id: inv.steadfastConsignmentId,
+              invoice: inv.steadfastInvoiceNo || inv.invoiceNumber
+            });
+            inv.steadfastStatus = res.delivery_status || inv.steadfastStatus || 'in_review';
+            if (res.consignment_id) inv.steadfastConsignmentId = res.consignment_id;
+            if (res.tracking_code) inv.steadfastTrackingCode = res.tracking_code;
+            inv.updatedAt = Date.now();
+            if (Number(currentInvState.id) === Number(inv.id)) {
+              currentInvState = JSON.parse(JSON.stringify(inv));
+              invRenderSteadfastBanner();
+            }
+            await invPersistSteadfastMeta(inv);
+            updated++;
+          } catch (e) {
+            failed++;
+          }
+        }
+        invRenderSavedTable();
+        showToast(`📦 Refreshed ${updated} parcel(s)${failed ? ` (${failed} failed)` : ''}!`, failed && !updated ? 'error' : 'success');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
       }
     }
 

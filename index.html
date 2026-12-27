@@ -5171,22 +5171,6 @@
         </div>
       </section>
 
-      <!-- Monthly Sales, Expense & Profit Visual Chart (Last 6 Months) -->
-      <section class="table-section" style="margin-bottom:18px;padding:18px;border-radius:16px;border:1px solid var(--border-subtle);">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <div style="display:flex;align-items:center;gap:8px;font-family:'Outfit',sans-serif;font-weight:700;font-size:0.98rem;color:var(--text-main);">
-            <i class="fa-solid fa-chart-column" style="color:#38bdf8;"></i>
-            <span>6-Month Sales, Expense &amp; Profit Chart</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:12px;font-size:0.74rem;font-weight:600;color:var(--text-muted);">
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#3b82f6;margin-right:4px;"></span>Sales</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#ef4444;margin-right:4px;"></span>Expense</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#10b981;margin-right:4px;"></span>Profit</span>
-          </div>
-        </div>
-        <div id="monthly-profit-chart" style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;height:185px;padding:14px 8px 6px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-subtle);"></div>
-      </section>
-
       <section class="table-section" style="margin-bottom:18px;padding:18px;">
         <h3 style="margin:0 0 12px;font-size:0.98rem;color:var(--text-main);"><i class="fa-solid fa-plus-circle" style="color:var(--accent-green);margin-right:6px;"></i>Add Product Sale & Profit</h3>
         <form id="profit-entry-form" onsubmit="handleProfitFormSubmit(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end;">
@@ -5233,7 +5217,7 @@
         </form>
       </section>
 
-      <section class="table-section" style="border-radius:18px;padding:18px;border:1px solid var(--border-subtle);">
+      <section class="table-section" style="margin-bottom:18px;border-radius:18px;padding:18px;border:1px solid var(--border-subtle);">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle);">
           <div style="display:flex;align-items:center;gap:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:1.05rem;color:var(--text-main);">
             <span style="width:32px;height:32px;border-radius:10px;background:rgba(16,185,129,0.14);color:var(--accent-green);display:inline-flex;align-items:center;justify-content:center;">
@@ -5248,6 +5232,22 @@
           <i class="fa-solid fa-chart-line" style="font-size:2rem;color:var(--text-dim);margin-bottom:10px;"></i>
           <p style="margin:0;color:var(--text-muted);">No product profit entries for this month yet.</p>
         </div>
+      </section>
+
+      <!-- Monthly Sales, Expense & Profit Visual Chart (Last 6 Months) -->
+      <section class="table-section" style="padding:18px;border-radius:16px;border:1px solid var(--border-subtle);">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:8px;font-family:'Outfit',sans-serif;font-weight:700;font-size:0.98rem;color:var(--text-main);">
+            <i class="fa-solid fa-chart-column" style="color:#38bdf8;"></i>
+            <span>6-Month Sales, Expense &amp; Profit Chart</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;font-size:0.74rem;font-weight:600;color:var(--text-muted);">
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#3b82f6;margin-right:4px;"></span>Sales</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#ef4444;margin-right:4px;"></span>Expense</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#10b981;margin-right:4px;"></span>Profit</span>
+          </div>
+        </div>
+        <div id="monthly-profit-chart" style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;height:185px;padding:14px 8px 6px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-subtle);"></div>
       </section>
     </div><!-- End of view-profit-tracker -->
 
@@ -12224,6 +12224,9 @@ Thank you for shopping with us!
       initPartnerRealtime();
       initInvoiceRealtime();
       initSteadfastSettingsRealtime();
+      if (typeof initProfitAndActivityRealtime === 'function') {
+        initProfitAndActivityRealtime();
+      }
 
       if (isAdmin) {
         initAdminTeamListeners();
@@ -12901,10 +12904,13 @@ Thank you for shopping with us!
       }).join('');
     }
 
-    // Initialize local + Firebase listener for Product Profits
+    // Initialize local + Firebase listener for Product Profits (attached after auth)
     allProfitEntries = loadProfitsFromLocal();
     updateProfitNavBadge();
-    if (typeof rtdb !== 'undefined' && rtdb) {
+    let profitSyncBound = false;
+    function initProfitAndActivityRealtime() {
+      if (typeof rtdb === 'undefined' || !rtdb || profitSyncBound) return;
+      profitSyncBound = true;
       rtdb.ref('product_profits').on('value', (snapshot) => {
         const val = snapshot.val();
         if (val) {
@@ -12914,6 +12920,15 @@ Thank you for shopping with us!
         updateProfitNavBadge();
         if (currentMainTab === 'profit') renderProfitTracker();
         updateBusinessSummary();
+      });
+      rtdb.ref('activity_logs').limitToLast(100).on('value', (snap) => {
+        const val = snap.val();
+        if (val) {
+          allActivityLogs = Object.values(val).sort((a, b) => (b.id || 0) - (a.id || 0));
+          try {
+            localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(allActivityLogs));
+          } catch (e) {}
+        }
       });
     }
 
@@ -13148,18 +13163,6 @@ Thank you for shopping with us!
 
     function closeActivityLogModal() {
       document.getElementById('activity-log-modal')?.classList.remove('active');
-    }
-
-    if (typeof rtdb !== 'undefined' && rtdb) {
-      rtdb.ref('activity_logs').limitToLast(100).on('value', (snap) => {
-        const val = snap.val();
-        if (val) {
-          allActivityLogs = Object.values(val).sort((a, b) => (b.id || 0) - (a.id || 0));
-          try {
-            localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(allActivityLogs));
-          } catch (e) {}
-        }
-      });
     }
   </script>
 </body>

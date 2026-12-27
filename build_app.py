@@ -5099,7 +5099,21 @@ HTML_CONTENT = r'''<!DOCTYPE html>
         <form id="profit-entry-form" onsubmit="handleProfitFormSubmit(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end;">
           <div>
             <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Product Name *</label>
-            <input type="text" id="profit-product-name" required placeholder="e.g. T-Shirt" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+            <select id="profit-product-name" required onchange="toggleCustomProfitProduct(this.value)" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+              <option value="">Select Product...</option>
+              <option value="Jacket">Jacket</option>
+              <option value="Hoodie">Hoodie</option>
+              <option value="T-Shirt">T-Shirt</option>
+              <option value="Underwear">Underwear</option>
+              <option value="Polo">Polo</option>
+              <option value="Jeans">Jeans</option>
+              <option value="Sweatshirt">Sweatshirt</option>
+              <option value="Shirt">Shirt</option>
+              <option value="Two Quarter">Two Quarter</option>
+              <option value="Three Quarter">Three Quarter</option>
+              <option value="__custom__">Other (Custom)...</option>
+            </select>
+            <input type="text" id="profit-product-custom" placeholder="Type product name..." style="display:none;width:100%;margin-top:6px;padding:8px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
           </div>
           <div>
             <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Quantity</label>
@@ -12133,14 +12147,33 @@ Thank you for shopping with us!
       }
     }
 
+    function toggleCustomProfitProduct(val) {
+      const customEl = document.getElementById('profit-product-custom');
+      if (!customEl) return;
+      if (val === '__custom__') {
+        customEl.style.display = 'block';
+        customEl.required = true;
+        customEl.focus();
+      } else {
+        customEl.style.display = 'none';
+        customEl.required = false;
+        customEl.value = '';
+      }
+    }
+
     async function handleProfitFormSubmit(e) {
       e.preventDefault();
-      const product = document.getElementById('profit-product-name').value.trim();
+      const selVal = document.getElementById('profit-product-name').value.trim();
+      const customVal = (document.getElementById('profit-product-custom')?.value || '').trim();
+      const product = selVal === '__custom__' ? customVal : selVal;
       const qty = Math.max(1, parseInt(document.getElementById('profit-qty').value || '1', 10));
       const buyPrice = parseFloat(document.getElementById('profit-buy-price').value || 0);
       const sellPrice = parseFloat(document.getElementById('profit-sell-price').value || 0);
       const date = document.getElementById('profit-date').value || getBDTodayISO();
-      if (!product) return;
+      if (!product) {
+        showToast('Please select or enter a product name.', 'error');
+        return;
+      }
 
       const entry = {
         id: Date.now(),
@@ -12167,6 +12200,7 @@ Thank you for shopping with us!
       }
 
       document.getElementById('profit-product-name').value = '';
+      toggleCustomProfitProduct('');
       document.getElementById('profit-qty').value = '1';
       document.getElementById('profit-buy-price').value = '';
       document.getElementById('profit-sell-price').value = '';

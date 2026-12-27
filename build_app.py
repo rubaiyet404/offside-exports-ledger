@@ -4189,6 +4189,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
           </div>
 
           <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-sf-ledger-refresh" onclick="invBulkRefreshSteadfastStatus()" title="Refresh delivery status for all active Steadfast parcels">
+              <i class="fa-solid fa-truck-fast" style="color: #14b8a6;"></i>
+              <span>Steadfast Status</span>
+            </button>
+
             <button class="btn btn-outline btn-sm" onclick="exportToExcelCSV()" title="Download Excel / CSV file">
               <i class="fa-solid fa-file-excel" style="color: #10b981;"></i>
               <span>Excel (CSV)</span>
@@ -10617,18 +10622,21 @@ Thank you for shopping with us!
         return;
       }
 
-      const btn = document.getElementById('btn-sf-bulk-refresh');
-      const origHtml = btn ? btn.innerHTML : '';
-      if (btn) btn.disabled = true;
+      const btns = [
+        document.getElementById('btn-sf-bulk-refresh'),
+        document.getElementById('btn-sf-ledger-refresh')
+      ].filter(Boolean);
+      const origHtmls = btns.map(b => b.innerHTML);
+      btns.forEach(b => { b.disabled = true; });
 
       let updated = 0;
       let failed = 0;
       try {
         for (let i = 0; i < targets.length; i++) {
           const inv = targets[i];
-          if (btn) {
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="color: var(--accent-green);"></i> <span>Refreshing ${i + 1}/${targets.length}...</span>`;
-          }
+          btns.forEach(b => {
+            b.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="color: var(--accent-green);"></i> <span>Refreshing ${i + 1}/${targets.length}...</span>`;
+          });
           try {
             const res = await callSteadfastRelay({
               action: 'check_status',
@@ -10652,10 +10660,10 @@ Thank you for shopping with us!
         invRenderSavedTable();
         showToast(`📦 Refreshed ${updated} parcel(s)${failed ? ` (${failed} failed)` : ''}!`, failed && !updated ? 'error' : 'success');
       } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = origHtml;
-        }
+        btns.forEach((b, idx) => {
+          b.disabled = false;
+          b.innerHTML = origHtmls[idx];
+        });
       }
     }
 

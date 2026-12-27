@@ -5904,6 +5904,52 @@
   <!-- ==========================================================================
        MODAL 3: MONEY RECEIPT & INVOICE PRINT VIEW
        ========================================================================== -->
+  <div class="modal-overlay" id="edit-profit-modal">
+    <div class="modal-box" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-pen-to-square" style="color: var(--accent-green);"></i>
+          <span>Edit Product Profit</span>
+        </h3>
+        <button class="modal-close-btn" onclick="closeEditProfitModal()">&times;</button>
+      </div>
+      <form onsubmit="saveEditedProfitEntry(event)">
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;padding:18px;">
+          <input type="hidden" id="edit-profit-id">
+          <div>
+            <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Product Name *</label>
+            <input type="text" id="edit-profit-product" required style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Quantity *</label>
+              <input type="number" id="edit-profit-qty" min="1" required oninput="updateEditProfitPreview()" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+            </div>
+            <div>
+              <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Date *</label>
+              <input type="date" id="edit-profit-date" required style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Buying Price (per pcs ৳) *</label>
+              <input type="number" id="edit-profit-buy" min="0" step="any" required oninput="updateEditProfitPreview()" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+            </div>
+            <div>
+              <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">Selling Price (per pcs ৳) *</label>
+              <input type="number" id="edit-profit-sell" min="0" step="any" required oninput="updateEditProfitPreview()" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);">
+            </div>
+          </div>
+          <div id="edit-profit-preview" style="padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.1);color:var(--accent-green);font-weight:700;font-size:0.86rem;text-align:center;">Profit: ৳ 0</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeEditProfitModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-check"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="activity-log-modal">
     <div class="modal-box" style="max-width: 600px;">
       <div class="modal-header">
@@ -12503,6 +12549,83 @@ Thank you for shopping with us!
       showToast('Profit entry deleted.', 'success');
     }
 
+    function editProfitEntry(entryId) {
+      const entry = allProfitEntries.find(p => Number(p.id) === Number(entryId));
+      if (!entry) return;
+      document.getElementById('edit-profit-id').value = entry.id;
+      document.getElementById('edit-profit-product').value = entry.product || '';
+      document.getElementById('edit-profit-qty').value = entry.qty || 1;
+      document.getElementById('edit-profit-buy').value = entry.buy_price != null ? entry.buy_price : 0;
+      document.getElementById('edit-profit-sell').value = entry.sell_price != null ? entry.sell_price : 0;
+      document.getElementById('edit-profit-date').value = entry.date || getBDTodayISO();
+      updateEditProfitPreview();
+      document.getElementById('edit-profit-modal')?.classList.add('active');
+    }
+
+    function closeEditProfitModal() {
+      document.getElementById('edit-profit-modal')?.classList.remove('active');
+    }
+
+    function updateEditProfitPreview() {
+      const qty = Math.max(1, parseInt(document.getElementById('edit-profit-qty')?.value || '1', 10));
+      const buy = parseFloat(document.getElementById('edit-profit-buy')?.value || 0);
+      const sell = parseFloat(document.getElementById('edit-profit-sell')?.value || 0);
+      const profit = (sell - buy) * qty;
+      const el = document.getElementById('edit-profit-preview');
+      if (el) {
+        el.textContent = `Updated Net Profit: ${profit >= 0 ? '+' : ''}৳ ${formatBDT(profit)}`;
+        el.style.color = profit >= 0 ? 'var(--accent-green)' : 'var(--accent-red, #ef4444)';
+        el.style.background = profit >= 0 ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)';
+      }
+    }
+
+    async function saveEditedProfitEntry(e) {
+      e.preventDefault();
+      const entryId = Number(document.getElementById('edit-profit-id').value);
+      const idx = allProfitEntries.findIndex(p => Number(p.id) === entryId);
+      if (idx === -1) return;
+
+      const product = document.getElementById('edit-profit-product').value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById('edit-profit-qty').value || '1', 10));
+      const buyPrice = parseFloat(document.getElementById('edit-profit-buy').value || 0);
+      const sellPrice = parseFloat(document.getElementById('edit-profit-sell').value || 0);
+      const date = document.getElementById('edit-profit-date').value || getBDTodayISO();
+      if (!product) return;
+
+      const prevProfit = parseFloat(allProfitEntries[idx].profit || 0);
+      const updated = {
+        ...allProfitEntries[idx],
+        id: entryId,
+        product,
+        qty,
+        buy_price: buyPrice,
+        sell_price: sellPrice,
+        total_cost: buyPrice * qty,
+        total_sale: sellPrice * qty,
+        profit: (sellPrice - buyPrice) * qty,
+        date,
+        month: date.slice(0, 7)
+      };
+
+      allProfitEntries[idx] = updated;
+      saveProfitsToLocal(allProfitEntries);
+      if (typeof rtdb !== 'undefined' && rtdb) {
+        try {
+          await rtdb.ref('product_profits/' + entryId).set(updated);
+        } catch (err) {
+          console.error('Firebase profit update failed:', err);
+        }
+      }
+
+      closeEditProfitModal();
+      renderProfitTracker();
+      updateBusinessSummary();
+      if (typeof logActivity === 'function') {
+        logActivity('Edited Profit', product, `Profit: ৳ ${formatBDT(prevProfit)} → ৳ ${formatBDT(updated.profit)}`);
+      }
+      showToast(`Updated ${product} (Profit: ৳ ${formatBDT(updated.profit)})`, 'success');
+    }
+
     function updateProfitNavBadge() {
       const curMonth = getBDCurrentMonth();
       const monthNet = allProfitEntries
@@ -12572,9 +12695,14 @@ Thank you for shopping with us!
                   </div>
                 </div>
               </div>
-              <button class="action-btn del" onclick="deleteProfitEntry(${p.id})" title="Delete Entry" style="flex-shrink:0;">
-                <i class="fa-solid fa-trash"></i>
-              </button>
+              <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                <button class="action-btn" onclick="editProfitEntry(${p.id})" title="Edit Entry">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button class="action-btn del" onclick="deleteProfitEntry(${p.id})" title="Delete Entry">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
               <div style="background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:10px;padding:9px 11px;">

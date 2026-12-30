@@ -8788,12 +8788,27 @@ Please send your deposit and confirm in the Partners Fund ledger or group chat. 
       const rec = allRecords.find(r => Number(r.id) === targetId);
       if (!rec) return false;
 
-      const newReceived = parseFloat(rec.amount_received || 0) + parseFloat(amount || 0);
+      const prevRcvd = parseFloat(rec.amount_received || 0);
+      const addAmt = parseFloat(amount || 0);
+      const payHist = Array.isArray(rec.payment_history) && rec.payment_history.length > 0
+        ? rec.payment_history.slice()
+        : (prevRcvd > 0 ? [{ amount: prevRcvd, date: rec.date || getBDTodayISO(), method: rec.payment_method || '' }] : []);
+      payHist.push({
+        amount: addAmt,
+        date: typeof getBDTodayISO === 'function' ? getBDTodayISO() : new Date().toISOString().slice(0, 10),
+        method: method || rec.payment_method || ''
+      });
+
+      const newReceived = prevRcvd + addAmt;
       const newDue = parseFloat(rec.total_bill || 0) - newReceived;
       rec.amount_received = newReceived;
+      rec.payment_history = payHist;
       rec.receivable_due = newDue;
       rec.payment_method = method || rec.payment_method;
       rec.status = computeStatus(rec.total_bill, newReceived);
+      if (typeof logActivity === 'function') {
+        logActivity('Payment', rec.client_name, `Received ৳ ${formatBDT(addAmt)} (${payHist.map(p => formatBDT(typeof p === 'object' ? p.amount : p)).join(' + ')} = ৳ ${formatBDT(newReceived)})`);
+      }
       if (notes) {
         rec.notes = rec.notes ? `${rec.notes} | [৳${amount} via ${method}: ${notes}]` : `[৳${amount} via ${method}: ${notes}]`;
       }
@@ -9015,7 +9030,14 @@ Please send your deposit and confirm in the Partners Fund ledger or group chat. 
             <div>৳ ${formatBDT(bill)}</div>
             ${Array.isArray(r.bill_history) && r.bill_history.length > 1 ? `<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px;font-size:0.7rem;color:var(--text-muted);font-weight:500;margin-top:3px;">${r.bill_history.map((v, i) => `<button type="button" onclick="editBillHistoryItem(${r.id}, ${i})" title="Click to edit or remove this sale entry" style="background:var(--bg-input);border:1px solid var(--border-subtle);color:var(--text-main);border-radius:6px;padding:1px 6px;font-size:0.68rem;cursor:pointer;display:inline-flex;align-items:center;gap:3px;">${formatBDT(v)} <i class="fa-solid fa-pen" style="font-size:0.55rem;opacity:0.65;"></i></button>`).join('<span>+</span>')}</div>` : ''}
           </td>
-          <td class="text-right amount-val" style="color: var(--accent-green);">${rcvd > 0 ? `৳ ${formatBDT(rcvd)}` : '-'}</td>
+          <td class="text-right amount-val" style="color: var(--accent-green);">
+            <div>${rcvd > 0 ? `৳ ${formatBDT(rcvd)}` : '-'}</div>
+            ${Array.isArray(r.payment_history) && r.payment_history.length > 1 ? `<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px;font-size:0.7rem;color:var(--text-muted);font-weight:500;margin-top:3px;">${r.payment_history.map((p, i) => {
+              const amt = typeof p === 'object' && p !== null ? parseFloat(p.amount || 0) : parseFloat(p || 0);
+              const meta = typeof p === 'object' && p !== null ? [p.date ? formatDateDisplay(p.date) : '', p.method || ''].filter(Boolean).join(' • ') : '';
+              return `<button type="button" onclick="editPaymentHistoryItem(${r.id}, ${i})" title="${escapeHtml(meta ? meta + ' — Click to edit' : 'Click to edit or remove')}" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.28);color:var(--accent-green);border-radius:6px;padding:1px 6px;font-size:0.68rem;cursor:pointer;display:inline-flex;align-items:center;gap:3px;">${formatBDT(amt)} <i class="fa-solid fa-pen" style="font-size:0.55rem;opacity:0.7;"></i></button>`;
+            }).join('<span>+</span>')}<span>= ${formatBDT(rcvd)}</span></div>` : ''}
+          </td>
           <td class="text-right">
             <span class="amount-due-highlight ${due <= 0 ? 'cleared' : ''}">
               ${due <= 0 ? '৳ 0 (Paid)' : `৳ ${formatBDT(due)}`}
@@ -9170,6 +9192,7 @@ Please send your deposit and confirm in the Partners Fund ledger or group chat. 
       const status = computeStatus(totalBill, amountReceived);
 
       let billHistory = [totalBill];
+      let paymentHistory = amountReceived > 0 ? [{ amount: amountReceived, date, method: paymentMethod }] : [];
       if (idVal) {
         const existingRec = allRecords.find(r => r.id === parseInt(idVal, 10));
         if (existingRec) {
@@ -9183,6 +9206,17 @@ Please send your deposit and confirm in the Partners Fund ledger or group chat. 
             prevHist.splice(0, prevHist.length, totalBill);
           }
           billHistory = prevHist;
+
+          const prevRcvd = parseFloat(existingRec.amount_received || 0);
+          const prevPayHist = Array.isArray(existingRec.payment_history) && existingRec.payment_history.length > 0
+            ? existingRec.payment_history.slice()
+            : (prevRcvd > 0 ? [{ amount: prevRcvd, date: existingRec.date || date, method: existingRec.payment_method || paymentMethod }] : []);
+          if (amountReceived > prevRcvd) {
+            prevPayHist.push({ amount: amountReceived - prevRcvd, date: typeof getBDTodayISO === 'function' ? getBDTodayISO() : date, method: paymentMethod });
+          } else if (amountReceived !== prevRcvd) {
+            prevPayHist.splice(0, prevPayHist.length, ...(amountReceived > 0 ? [{ amount: amountReceived, date, method: paymentMethod }] : []));
+          }
+          paymentHistory = prevPayHist;
         }
       }
 
@@ -9193,6 +9227,7 @@ Please send your deposit and confirm in the Partners Fund ledger or group chat. 
         total_bill: totalBill,
         bill_history: billHistory,
         amount_received: amountReceived,
+        payment_history: paymentHistory,
         receivable_due: receivableDue,
         payment_method: paymentMethod,
         expected_date: expectedDate,
@@ -12263,6 +12298,50 @@ Thank you for shopping with us!
       await saveRecord(updated);
       logActivity('Edited Bill', rec.client_name, `Entry #${itemIndex + 1}: ৳ ${formatBDT(currentVal)} → ৳ ${formatBDT(newVal)} (Total: ৳ ${formatBDT(newBill)})`);
       showToast(`Updated bill: ${history.map(v => formatBDT(v)).join(' + ')} = ৳ ${formatBDT(newBill)}`, 'success');
+    }
+
+    async function editPaymentHistoryItem(recordId, itemIndex) {
+      const rec = allRecords.find(r => r.id === recordId);
+      if (!rec || !Array.isArray(rec.payment_history) || itemIndex < 0 || itemIndex >= rec.payment_history.length) return;
+
+      const item = rec.payment_history[itemIndex];
+      const currentVal = typeof item === 'object' && item !== null ? parseFloat(item.amount || 0) : parseFloat(item || 0);
+      const dateInfo = (typeof item === 'object' && item !== null && item.date) ? ` (${formatDateDisplay(item.date)})` : '';
+      const input = prompt(
+        `Edit received payment #${itemIndex + 1}${dateInfo} for ${rec.client_name}:\n(Enter 0 to remove this payment entry)`,
+        String(currentVal)
+      );
+      if (input === null) return;
+
+      const newVal = parseFloat(input.trim());
+      if (isNaN(newVal) || newVal < 0) {
+        showToast('Please enter a valid amount (0 or greater).', 'error');
+        return;
+      }
+
+      const history = rec.payment_history.slice();
+      if (newVal === 0) {
+        history.splice(itemIndex, 1);
+      } else if (typeof item === 'object' && item !== null) {
+        history[itemIndex] = { ...item, amount: newVal };
+      } else {
+        history[itemIndex] = { amount: newVal, date: rec.date || getBDTodayISO(), method: rec.payment_method || '' };
+      }
+
+      const newRcvd = history.reduce((sum, p) => sum + parseFloat(typeof p === 'object' && p !== null ? (p.amount || 0) : (p || 0)), 0);
+      const bill = parseFloat(rec.total_bill || 0);
+      const updated = {
+        ...rec,
+        amount_received: newRcvd,
+        payment_history: history,
+        receivable_due: bill - newRcvd,
+        status: computeStatus(bill, newRcvd)
+      };
+      await saveRecord(updated);
+      if (typeof logActivity === 'function') {
+        logActivity('Edited Payment', rec.client_name, `Payment #${itemIndex + 1}: ৳ ${formatBDT(currentVal)} → ৳ ${formatBDT(newVal)} (Received: ৳ ${formatBDT(newRcvd)})`);
+      }
+      showToast(`Updated received: ${history.map(p => formatBDT(typeof p === 'object' ? p.amount : p)).join(' + ')} = ৳ ${formatBDT(newRcvd)}`, 'success');
     }
 
     // ==========================================================================

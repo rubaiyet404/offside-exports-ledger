@@ -12750,34 +12750,52 @@ Thank you for shopping with us!
     updateProfitNavBadge();
     let profitSyncBound = false;
     let profitFbPath = 'product_profits';
+    const PROFIT_FALLBACK_PATHS = ['product_profits', 'settings/product_profits', 'settings/steadfast/product_profits'];
 
     async function saveProfitItemToFirebase(entry) {
-      if (typeof rtdb === 'undefined' || !rtdb) return;
-      try {
-        await rtdb.ref(profitFbPath + '/' + entry.id).set(entry);
-      } catch (err) {
-        if (profitFbPath === 'product_profits') {
-          profitFbPath = 'settings/product_profits';
-          await rtdb.ref(profitFbPath + '/' + entry.id).set(entry).catch(() => {});
+      if (typeof rtdb === 'undefined' || !rtdb) return false;
+      const startIdx = Math.max(0, PROFIT_FALLBACK_PATHS.indexOf(profitFbPath));
+      for (let i = startIdx; i < PROFIT_FALLBACK_PATHS.length; i++) {
+        const tryPath = PROFIT_FALLBACK_PATHS[i];
+        try {
+          await rtdb.ref(tryPath + '/' + entry.id).set(entry);
+          if (tryPath !== profitFbPath) {
+            rtdb.ref(profitFbPath).off();
+            profitFbPath = tryPath;
+            bindProfitListenerAt(profitFbPath);
+          }
+          return true;
+        } catch (err) {
+          console.warn(`Firebase profit write failed at ${tryPath}:`, err && err.message ? err.message : err);
         }
       }
+      showToast('⚠️ Cloud sync failed! Please refresh and check login.', 'error');
+      return false;
     }
 
     async function removeProfitItemFromFirebase(entryId) {
       if (typeof rtdb === 'undefined' || !rtdb) return;
       try {
         await rtdb.ref(profitFbPath + '/' + entryId).remove();
-      } catch (err) {}
+      } catch (err) {
+        console.warn('Firebase profit delete failed:', err);
+      }
     }
 
     function bindProfitListenerAt(path) {
+      rtdb.ref(path).off();
       rtdb.ref(path).on('value', (snapshot) => {
         const val = snapshot.val();
         if (val) {
-          allProfitEntries = Object.values(val).sort((a, b) => (b.id || 0) - (a.id || 0));
+          const cloudEntries = Object.values(val);
+          const cloudIds = new Set(cloudEntries.map(x => Number(x.id)));
+          const localOnly = allProfitEntries.filter(x => x && x.id && !cloudIds.has(Number(x.id)));
+          if (localOnly.length > 0) {
+            localOnly.forEach(item => saveProfitItemToFirebase(item));
+          }
+          allProfitEntries = [...cloudEntries, ...localOnly].sort((a, b) => (b.id || 0) - (a.id || 0));
           saveProfitsToLocal(allProfitEntries);
         } else if (allProfitEntries.length > 0) {
-          // Push existing local entries up to Firebase so other devices (phone) receive them
           allProfitEntries.forEach(item => {
             if (item && item.id) saveProfitItemToFirebase(item);
           });
@@ -12786,8 +12804,9 @@ Thank you for shopping with us!
         renderProfitTracker();
         updateBusinessSummary();
       }, (err) => {
-        if (path === 'product_profits') {
-          profitFbPath = 'settings/product_profits';
+        const nextIdx = PROFIT_FALLBACK_PATHS.indexOf(path) + 1;
+        if (nextIdx > 0 && nextIdx < PROFIT_FALLBACK_PATHS.length) {
+          profitFbPath = PROFIT_FALLBACK_PATHS[nextIdx];
           bindProfitListenerAt(profitFbPath);
         }
       });

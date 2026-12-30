@@ -4553,11 +4553,17 @@
             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
               <input type="number" id="daily-quick-amt" min="1" step="any" placeholder="Amount (e.g. 500)" onkeydown="if(event.key==='Enter'){event.preventDefault();dailyQuickAdd('bKash');}" style="width:140px;padding:6px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.8rem;font-weight:600;">
               <input type="text" id="daily-quick-source" placeholder="Name / Note (optional)" onkeydown="if(event.key==='Enter'){event.preventDefault();dailyQuickAdd('bKash');}" style="width:150px;padding:6px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.8rem;">
-              <button type="button" class="btn btn-success btn-sm" onclick="dailyQuickAdd('Cash')" style="padding:6px 10px;font-size:0.78rem;">
+              <button type="button" class="btn btn-success btn-sm" onclick="dailyQuickAdd('Cash', 'in')" style="padding:6px 10px;font-size:0.78rem;">
                 <i class="fa-solid fa-plus"></i> Cash
               </button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="dailyQuickAdd('bKash')" style="padding:6px 10px;font-size:0.78rem;background:linear-gradient(135deg,#e2136e,#be0e5b);border:none;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="dailyQuickAdd('bKash', 'in')" style="padding:6px 10px;font-size:0.78rem;background:linear-gradient(135deg,#e2136e,#be0e5b);border:none;">
                 <i class="fa-solid fa-plus"></i> bKash
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="dailyQuickAdd('Cash', 'out')" style="padding:6px 10px;font-size:0.78rem;border-color:rgba(239,68,68,0.45);color:var(--accent-red);" title="Subtract expense from Cash">
+                <i class="fa-solid fa-minus"></i> Cash
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="dailyQuickAdd('bKash', 'out')" style="padding:6px 10px;font-size:0.78rem;border-color:rgba(239,68,68,0.45);color:var(--accent-red);" title="Subtract expense from bKash">
+                <i class="fa-solid fa-minus"></i> bKash
               </button>
             </div>
           </div>
@@ -7250,7 +7256,10 @@ function doPost(e) {
 
     function updateCashbookUI() {
       let cashIn = 0;
+      let cashIn = 0;
+      let cashOut = 0;
       let bkashIn = 0;
+      let bkashOut = 0;
       let rocketIn = 0;
       let otherIn = 0;
       let cashbookOutTotal = 0;
@@ -7263,9 +7272,10 @@ function doPost(e) {
         const type = r.type || 'in';
         const acc = (r.account || 'Cash').toLowerCase();
 
-        // Expenses / Outflows only deduct from Total Funds, never from Cash/bKash balances
         if (type === 'out') {
           cashbookOutTotal += amt;
+          if (acc.includes('cash')) cashOut += amt;
+          else if (acc.includes('bkash')) bkashOut += amt;
           return;
         }
 
@@ -7296,38 +7306,43 @@ function doPost(e) {
       const combinedExpenses = cashbookOutTotal + expenseTrackerTotal;
       const grandFund = grossInflow - combinedExpenses;
 
-      // Update Cashbook KPIs (Cash, bKash, Rocket keep full balance untouched by expenses)
+      const cashNet = cashIn - cashOut;
+      const bkashNet = bkashIn - bkashOut;
+
+      // Update Cashbook KPIs (deducts direct Cash/bKash outflows so remaining balance is exact)
       const elCashNet = document.getElementById('cash-net-total');
-      if (elCashNet) elCashNet.textContent = formatBDT(cashIn);
+      if (elCashNet) elCashNet.textContent = formatBDT(cashNet);
       const elCashIn = document.getElementById('cash-in-total');
       if (elCashIn) elCashIn.textContent = formatBDT(cashIn);
 
       const elBkashNet = document.getElementById('bkash-net-total');
-      if (elBkashNet) elBkashNet.textContent = formatBDT(bkashIn);
+      if (elBkashNet) elBkashNet.textContent = formatBDT(bkashNet);
       const elBkashIn = document.getElementById('bkash-in-total');
       if (elBkashIn) elBkashIn.textContent = formatBDT(bkashIn);
 
-      // Update 870 + 300 = 1,170 breakdown on Cash & bKash cards
-      const updateBreakdownEl = (elId, filterFn, totalAmt) => {
+      // Update 870 + 300 = 1,170 or 1,170 - 200 = 970 breakdown on Cash & bKash cards
+      const updateBreakdownEl = (elId, filterFn, totalNet) => {
         const el = document.getElementById(elId);
         if (!el) return;
         const getTs = (r) => (r && r.updated_at ? new Date(r.updated_at).getTime() : 0) || (Number(r && r.id) || 0);
-        const inflows = allCashRecords
-          .filter(r => (r.type || 'in') !== 'out' && filterFn((r.account || 'Cash').toLowerCase()) && parseFloat(r.amount || 0) > 0)
+        const txs = allCashRecords
+          .filter(r => filterFn((r.account || 'Cash').toLowerCase()) && parseFloat(r.amount || 0) > 0)
           .sort((a, b) => getTs(a) - getTs(b));
-        if (inflows.length >= 2) {
-          const lastAmt = parseFloat(inflows[inflows.length - 1].amount || 0);
-          const prevAmt = totalAmt - lastAmt;
+        if (txs.length >= 2) {
+          const lastTx = txs[txs.length - 1];
+          const isOut = (lastTx.type || 'in') === 'out';
+          const lastAmt = parseFloat(lastTx.amount || 0);
+          const prevAmt = isOut ? (totalNet + lastAmt) : (totalNet - lastAmt);
           if (prevAmt > 0) {
-            el.textContent = `${formatBDT(prevAmt)} + ${formatBDT(lastAmt)} = ৳ ${formatBDT(totalAmt)}`;
+            el.textContent = `${formatBDT(prevAmt)} ${isOut ? '-' : '+'} ${formatBDT(lastAmt)} = ৳ ${formatBDT(totalNet)}`;
             el.style.display = 'block';
             return;
           }
         }
         el.style.display = 'none';
       };
-      updateBreakdownEl('cash-breakdown-line', acc => acc.includes('cash'), cashIn);
-      updateBreakdownEl('bkash-breakdown-line', acc => acc.includes('bkash'), bkashIn);
+      updateBreakdownEl('cash-breakdown-line', acc => acc.includes('cash'), cashNet);
+      updateBreakdownEl('bkash-breakdown-line', acc => acc.includes('bkash'), bkashNet);
 
       const elRocketNet = document.getElementById('rocket-net-total');
       if (elRocketNet) elRocketNet.textContent = formatBDT(rocketIn);
@@ -7468,7 +7483,15 @@ function doPost(e) {
           <td class="text-right amount-val" style="color: var(--accent-green); font-weight: 700;">
             ${type === 'in' ? `
               <div>৳ ${formatBDT(amt)}</div>
-              ${Array.isArray(r.amount_history) && r.amount_history.length > 1 ? `<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px;font-size:0.68rem;color:var(--text-muted);font-weight:500;margin-top:2px;">${r.amount_history.map((v, i) => `<button type="button" onclick="editCashHistoryItem(${r.id}, ${i})" title="Click to edit" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.28);color:var(--accent-green);border-radius:5px;padding:1px 5px;font-size:0.66rem;cursor:pointer;">${formatBDT(v)}</button>`).join('<span>+</span>')}<span>= ${formatBDT(amt)}</span></div>` : ''}
+              ${Array.isArray(r.amount_history) && r.amount_history.length > 1 ? `<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px;font-size:0.68rem;color:var(--text-muted);font-weight:500;margin-top:2px;">${r.amount_history.map((v, i) => {
+                const num = parseFloat(v || 0);
+                const isNeg = num < 0;
+                const sep = i === 0 ? '' : (isNeg ? '<span>-</span>' : '<span>+</span>');
+                const chipBg = isNeg ? 'rgba(239,68,68,0.12)' : 'rgba(16,185,129,0.1)';
+                const chipBorder = isNeg ? 'rgba(239,68,68,0.35)' : 'rgba(16,185,129,0.28)';
+                const chipColor = isNeg ? 'var(--accent-red, #ef4444)' : 'var(--accent-green)';
+                return `${sep}<button type="button" onclick="editCashHistoryItem(${r.id}, ${i})" title="Click to edit" style="background:${chipBg};border:1px solid ${chipBorder};color:${chipColor};border-radius:5px;padding:1px 5px;font-size:0.66rem;cursor:pointer;">${formatBDT(Math.abs(num))}</button>`;
+              }).join('')}<span>= ${formatBDT(amt)}</span></div>` : ''}
             ` : '-'}
           </td>
           <td class="text-right amount-val" style="color: var(--accent-red); font-weight: 700;">
@@ -7476,7 +7499,7 @@ function doPost(e) {
           </td>
           <td class="text-center">
             <div class="row-actions" style="justify-content: center;">
-              ${type === 'in' ? `<button class="action-btn pay" onclick="addMoreToCashEntry(${r.id})" title="Add more amount (e.g. +300)"><i class="fa-solid fa-plus"></i></button>` : ''}
+              ${type === 'in' ? `<button class="action-btn pay" onclick="addMoreToCashEntry(${r.id})" title="Add more amount (e.g. +300)"><i class="fa-solid fa-plus"></i></button><button class="action-btn del" onclick="subtractFromCashEntry(${r.id})" title="Subtract expense (e.g. -200)"><i class="fa-solid fa-minus"></i></button>` : ''}
               <button class="action-btn" onclick="openCashEditModal(${r.id})" title="Edit">
                 <i class="fa-solid fa-pen-to-square"></i>
               </button>
@@ -7599,7 +7622,7 @@ function doPost(e) {
       closeCashModal();
     }
 
-    async function dailyQuickAdd(account) {
+    async function dailyQuickAdd(account, txType = 'in') {
       const amtEl = document.getElementById('daily-quick-amt');
       const srcEl = document.getElementById('daily-quick-source');
       const amount = parseFloat(amtEl?.value || 0);
@@ -7609,14 +7632,15 @@ function doPost(e) {
         return;
       }
       const isBkash = account === 'bKash';
-      const source = (srcEl?.value || '').trim() || `Quick ${isBkash ? 'bKash' : 'Cash'} Inflow`;
+      const isOut = txType === 'out';
+      const source = (srcEl?.value || '').trim() || `${isOut ? 'Expense' : 'Quick'} ${isBkash ? 'bKash' : 'Cash'}`;
       const today = typeof getBDTodayISO === 'function' ? getBDTodayISO() : new Date().toISOString().slice(0, 10);
       const recordObj = {
         id: Date.now(),
-        type: 'in',
+        type: isOut ? 'out' : 'in',
         account: isBkash ? 'bKash' : 'Cash',
         amount,
-        amount_history: [amount],
+        amount_history: [isOut ? -amount : amount],
         date: today,
         source,
         ref: '',
@@ -7626,6 +7650,32 @@ function doPost(e) {
       if (amtEl) amtEl.value = '';
       if (srcEl) srcEl.value = '';
       await saveCashRecord(recordObj);
+    }
+
+    async function subtractFromCashEntry(recordId) {
+      const rec = allCashRecords.find(r => Number(r.id) === Number(recordId));
+      if (!rec) return;
+      const prevAmt = parseFloat(rec.amount || 0);
+      const input = prompt(`Subtract expense (৳) from ${rec.source || rec.account}:\nAvailable: ৳ ${formatBDT(prevAmt)}`);
+      if (input === null) return;
+      const subAmt = parseFloat(input);
+      if (isNaN(subAmt) || subAmt <= 0) {
+        showToast('Please enter a valid positive expense amount.', 'error');
+        return;
+      }
+      const hist = Array.isArray(rec.amount_history) && rec.amount_history.length > 0
+        ? rec.amount_history.slice()
+        : (prevAmt > 0 ? [prevAmt] : []);
+      hist.push(-subAmt);
+      const newTotal = prevAmt - subAmt;
+      const updated = {
+        ...rec,
+        amount: newTotal,
+        amount_history: hist,
+        updated_at: new Date().toISOString()
+      };
+      await saveCashRecord(updated);
+      showToast(`Subtracted ৳ ${formatBDT(subAmt)} • Remaining: ৳ ${formatBDT(newTotal)}`, 'success');
     }
 
     async function addMoreToCashEntry(recordId) {

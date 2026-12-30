@@ -4438,6 +4438,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             <div class="kpi-meta" style="gap: 10px;">
               <span style="color: var(--accent-green);"><i class="fa-solid fa-arrow-down"></i> Total Cash In: <span class="privacy-sub-amount">৳<strong id="cash-in-total">0</strong></span></span>
             </div>
+            <div id="cash-breakdown-line" style="font-size:0.74rem;color:var(--accent-green);font-weight:700;margin-top:4px;display:none;"></div>
+            <div onclick="event.stopPropagation()" style="display:flex;gap:6px;margin-top:8px;">
+              <input type="number" id="inline-add-cash" min="1" step="any" placeholder="+ Add Cash (e.g. 300)" onkeydown="if(event.key==='Enter'){event.preventDefault();inlineAddCashAccount('Cash');}" style="flex:1;min-width:0;padding:5px 9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.78rem;font-weight:600;">
+              <button type="button" onclick="inlineAddCashAccount('Cash')" style="padding:5px 11px;border-radius:8px;border:none;background:var(--accent-green);color:#0f172a;font-weight:800;font-size:0.8rem;cursor:pointer;">+ Add</button>
+            </div>
           </div>
 
           <!-- bKash Balance KPI -->
@@ -4449,6 +4454,11 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             <div class="kpi-value"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="bkash-net-total">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
             <div class="kpi-meta" style="gap: 10px;">
               <span style="color: var(--accent-bkash);"><i class="fa-solid fa-arrow-down"></i> Total bKash In: <span class="privacy-sub-amount">৳<strong id="bkash-in-total">0</strong></span></span>
+            </div>
+            <div id="bkash-breakdown-line" style="font-size:0.74rem;color:var(--accent-bkash);font-weight:700;margin-top:4px;display:none;"></div>
+            <div onclick="event.stopPropagation()" style="display:flex;gap:6px;margin-top:8px;">
+              <input type="number" id="inline-add-bkash" min="1" step="any" placeholder="+ Add bKash (e.g. 300)" onkeydown="if(event.key==='Enter'){event.preventDefault();inlineAddCashAccount('bKash');}" style="flex:1;min-width:0;padding:5px 9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.78rem;font-weight:600;">
+              <button type="button" onclick="inlineAddCashAccount('bKash')" style="padding:5px 11px;border-radius:8px;border:none;background:#e2136e;color:#ffffff;font-weight:800;font-size:0.8rem;cursor:pointer;">+ Add</button>
             </div>
           </div>
 
@@ -4517,21 +4527,6 @@ HTML_CONTENT = r'''<!DOCTYPE html>
                 <span>- Expense / Draw</span>
               </button>
             </div>
-          </div>
-
-          <!-- Instant 1-Click Quick Add Bar (No Modal Needed) -->
-          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;margin-top:10px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-subtle);">
-            <span style="font-size:0.78rem;font-weight:700;color:var(--accent-green);white-space:nowrap;">
-              <i class="fa-solid fa-bolt"></i> Quick Add:
-            </span>
-            <input type="number" id="quick-cash-amount" min="1" step="any" placeholder="Amount (e.g. 500)" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCashOrBkash('Cash');}" style="flex:1 1 130px;max-width:180px;padding:7px 11px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-main);font-size:0.86rem;font-weight:600;">
-            <input type="text" id="quick-cash-note" placeholder="Note (optional)" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCashOrBkash('Cash');}" style="flex:1 1 160px;padding:7px 11px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-main);font-size:0.84rem;">
-            <button type="button" class="btn btn-success btn-sm" onclick="quickAddCashOrBkash('Cash')" style="white-space:nowrap;">
-              <i class="fa-solid fa-plus"></i> Add Cash
-            </button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="quickAddCashOrBkash('bKash')" style="background:linear-gradient(135deg,#e2136e,#be0e5b);border:none;white-space:nowrap;">
-              <i class="fa-solid fa-plus"></i> Add bKash
-            </button>
           </div>
 
           <!-- Cashbook Filters -->
@@ -7027,6 +7022,27 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       const elBkashIn = document.getElementById('bkash-in-total');
       if (elBkashIn) elBkashIn.textContent = formatBDT(bkashIn);
 
+      // Update 870 + 300 = 1,170 breakdown on Cash & bKash cards
+      const updateBreakdownEl = (elId, filterFn, totalAmt) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const inflows = allCashRecords
+          .filter(r => (r.type || 'in') !== 'out' && filterFn((r.account || 'Cash').toLowerCase()) && parseFloat(r.amount || 0) > 0)
+          .sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+        if (inflows.length >= 2) {
+          const lastAmt = parseFloat(inflows[inflows.length - 1].amount || 0);
+          const prevAmt = totalAmt - lastAmt;
+          if (prevAmt > 0) {
+            el.textContent = `${formatBDT(prevAmt)} + ${formatBDT(lastAmt)} = ৳ ${formatBDT(totalAmt)}`;
+            el.style.display = 'block';
+            return;
+          }
+        }
+        el.style.display = 'none';
+      };
+      updateBreakdownEl('cash-breakdown-line', acc => acc.includes('cash'), cashIn);
+      updateBreakdownEl('bkash-breakdown-line', acc => acc.includes('bkash'), bkashIn);
+
       const elRocketNet = document.getElementById('rocket-net-total');
       if (elRocketNet) elRocketNet.textContent = formatBDT(rocketIn);
       const elRocketIn = document.getElementById('rocket-in-total');
@@ -7293,33 +7309,31 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       closeCashModal();
     }
 
-    async function quickAddCashOrBkash(account) {
-      const amtEl = document.getElementById('quick-cash-amount');
-      const noteEl = document.getElementById('quick-cash-note');
-      const amount = parseFloat(amtEl?.value || 0);
+    async function inlineAddCashAccount(account) {
+      const isBkash = account === 'bKash';
+      const inputEl = document.getElementById(isBkash ? 'inline-add-bkash' : 'inline-add-cash');
+      const amount = parseFloat(inputEl?.value || 0);
       if (isNaN(amount) || amount <= 0) {
-        showToast('Please enter a valid amount (e.g. 500).', 'error');
-        amtEl?.focus();
+        showToast('Please enter a valid amount (e.g. 300).', 'error');
+        inputEl?.focus();
         return;
       }
-      const note = (noteEl?.value || '').trim();
       const today = typeof getBDTodayISO === 'function' ? getBDTodayISO() : new Date().toISOString().slice(0, 10);
       const recordObj = {
         id: Date.now(),
         type: 'in',
-        account: account === 'bKash' ? 'bKash' : 'Cash',
+        account: isBkash ? 'bKash' : 'Cash',
         amount,
         date: today,
-        source: note || `Quick ${account} Inflow`,
+        source: `Quick ${isBkash ? 'bKash' : 'Cash'} Add`,
         ref: '',
-        notes: note,
+        notes: '',
         updated_at: new Date().toISOString()
       };
-      if (amtEl) amtEl.value = '';
-      if (noteEl) noteEl.value = '';
+      if (inputEl) inputEl.value = '';
       await saveCashRecord(recordObj);
       if (typeof logActivity === 'function') {
-        logActivity(`Quick ${recordObj.account} In`, `৳ ${formatBDT(amount)}`, recordObj.source);
+        logActivity(`Added ${recordObj.account}`, `৳ ${formatBDT(amount)}`, `Updated ${recordObj.account} balance`);
       }
     }
 

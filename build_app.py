@@ -4439,9 +4439,9 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               <span style="color: var(--accent-green);"><i class="fa-solid fa-arrow-down"></i> Total Cash In: <span class="privacy-sub-amount">৳<strong id="cash-in-total">0</strong></span></span>
             </div>
             <div id="cash-breakdown-line" style="font-size:0.74rem;color:var(--accent-green);font-weight:700;margin-top:4px;display:none;"></div>
-            <div onclick="event.stopPropagation()" style="display:flex;gap:6px;margin-top:8px;">
-              <input type="number" id="inline-add-cash" min="1" step="any" placeholder="+ Add Cash (e.g. 300)" onkeydown="if(event.key==='Enter'){event.preventDefault();inlineAddCashAccount('Cash');}" style="flex:1;min-width:0;padding:5px 9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.78rem;font-weight:600;">
-              <button type="button" onclick="inlineAddCashAccount('Cash')" style="padding:5px 11px;border-radius:8px;border:none;background:var(--accent-green);color:#0f172a;font-weight:800;font-size:0.8rem;cursor:pointer;">+ Add</button>
+            <div onclick="event.stopPropagation()" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+              <input type="number" id="inline-add-cash" min="1" step="any" placeholder="+ Add (e.g. 300)" onkeydown="if(event.key==='Enter'){event.preventDefault();inlineAddCashAccount('Cash');}" style="flex:1 1 85px;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.8rem;font-weight:600;">
+              <button type="button" onclick="inlineAddCashAccount('Cash')" style="flex:0 0 auto;padding:6px 11px;border-radius:8px;border:none;background:var(--accent-green);color:#0f172a;font-weight:800;font-size:0.78rem;cursor:pointer;">+ Add</button>
             </div>
           </div>
 
@@ -4456,9 +4456,9 @@ HTML_CONTENT = r'''<!DOCTYPE html>
               <span style="color: var(--accent-bkash);"><i class="fa-solid fa-arrow-down"></i> Total bKash In: <span class="privacy-sub-amount">৳<strong id="bkash-in-total">0</strong></span></span>
             </div>
             <div id="bkash-breakdown-line" style="font-size:0.74rem;color:var(--accent-bkash);font-weight:700;margin-top:4px;display:none;"></div>
-            <div onclick="event.stopPropagation()" style="display:flex;gap:6px;margin-top:8px;">
-              <input type="number" id="inline-add-bkash" min="1" step="any" placeholder="+ Add bKash (e.g. 300)" onkeydown="if(event.key==='Enter'){event.preventDefault();inlineAddCashAccount('bKash');}" style="flex:1;min-width:0;padding:5px 9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.78rem;font-weight:600;">
-              <button type="button" onclick="inlineAddCashAccount('bKash')" style="padding:5px 11px;border-radius:8px;border:none;background:#e2136e;color:#ffffff;font-weight:800;font-size:0.8rem;cursor:pointer;">+ Add</button>
+            <div onclick="event.stopPropagation()" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+              <input type="number" id="inline-add-bkash" min="1" step="any" placeholder="+ Add (e.g. 300)" onkeydown="if(event.key==='Enter'){event.preventDefault();inlineAddCashAccount('bKash');}" style="flex:1 1 85px;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.8rem;font-weight:600;">
+              <button type="button" onclick="inlineAddCashAccount('bKash')" style="flex:0 0 auto;padding:6px 11px;border-radius:8px;border:none;background:#e2136e;color:#ffffff;font-weight:800;font-size:0.78rem;cursor:pointer;">+ Add</button>
             </div>
           </div>
 
@@ -7026,9 +7026,10 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       const updateBreakdownEl = (elId, filterFn, totalAmt) => {
         const el = document.getElementById(elId);
         if (!el) return;
+        const getTs = (r) => (r && r.updated_at ? new Date(r.updated_at).getTime() : 0) || (Number(r && r.id) || 0);
         const inflows = allCashRecords
           .filter(r => (r.type || 'in') !== 'out' && filterFn((r.account || 'Cash').toLowerCase()) && parseFloat(r.amount || 0) > 0)
-          .sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+          .sort((a, b) => getTs(a) - getTs(b));
         if (inflows.length >= 2) {
           const lastAmt = parseFloat(inflows[inflows.length - 1].amount || 0);
           const prevAmt = totalAmt - lastAmt;

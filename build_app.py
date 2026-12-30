@@ -6977,7 +6977,6 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
     function updateCashbookUI() {
       let cashIn = 0;
-      let cashIn = 0;
       let cashOut = 0;
       let bkashIn = 0;
       let bkashOut = 0;

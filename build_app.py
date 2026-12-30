@@ -4519,6 +4519,21 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             </div>
           </div>
 
+          <!-- Instant 1-Click Quick Add Bar (No Modal Needed) -->
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;margin-top:10px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-subtle);">
+            <span style="font-size:0.78rem;font-weight:700;color:var(--accent-green);white-space:nowrap;">
+              <i class="fa-solid fa-bolt"></i> Quick Add:
+            </span>
+            <input type="number" id="quick-cash-amount" min="1" step="any" placeholder="Amount (e.g. 500)" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCashOrBkash('Cash');}" style="flex:1 1 130px;max-width:180px;padding:7px 11px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-main);font-size:0.86rem;font-weight:600;">
+            <input type="text" id="quick-cash-note" placeholder="Note (optional)" onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddCashOrBkash('Cash');}" style="flex:1 1 160px;padding:7px 11px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-main);font-size:0.84rem;">
+            <button type="button" class="btn btn-success btn-sm" onclick="quickAddCashOrBkash('Cash')" style="white-space:nowrap;">
+              <i class="fa-solid fa-plus"></i> Add Cash
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="quickAddCashOrBkash('bKash')" style="background:linear-gradient(135deg,#e2136e,#be0e5b);border:none;white-space:nowrap;">
+              <i class="fa-solid fa-plus"></i> Add bKash
+            </button>
+          </div>
+
           <!-- Cashbook Filters -->
           <div class="filter-tabs-row">
             <div class="status-filter-pills">
@@ -7276,6 +7291,36 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
       await saveCashRecord(recordObj);
       closeCashModal();
+    }
+
+    async function quickAddCashOrBkash(account) {
+      const amtEl = document.getElementById('quick-cash-amount');
+      const noteEl = document.getElementById('quick-cash-note');
+      const amount = parseFloat(amtEl?.value || 0);
+      if (isNaN(amount) || amount <= 0) {
+        showToast('Please enter a valid amount (e.g. 500).', 'error');
+        amtEl?.focus();
+        return;
+      }
+      const note = (noteEl?.value || '').trim();
+      const today = typeof getBDTodayISO === 'function' ? getBDTodayISO() : new Date().toISOString().slice(0, 10);
+      const recordObj = {
+        id: Date.now(),
+        type: 'in',
+        account: account === 'bKash' ? 'bKash' : 'Cash',
+        amount,
+        date: today,
+        source: note || `Quick ${account} Inflow`,
+        ref: '',
+        notes: note,
+        updated_at: new Date().toISOString()
+      };
+      if (amtEl) amtEl.value = '';
+      if (noteEl) noteEl.value = '';
+      await saveCashRecord(recordObj);
+      if (typeof logActivity === 'function') {
+        logActivity(`Quick ${recordObj.account} In`, `৳ ${formatBDT(amount)}`, recordObj.source);
+      }
     }
 
     async function saveCashRecord(data) {

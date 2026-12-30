@@ -4565,14 +4565,20 @@ HTML_CONTENT = r'''<!DOCTYPE html>
       <!-- 3. Cash & bKash Master Transaction Table -->
       <section class="table-section">
         <div class="table-card">
-          <div class="table-header-meta">
+          <div class="table-header-meta" style="flex-wrap:wrap;gap:10px;">
             <div class="table-title">
               <i class="fa-solid fa-cash-register" style="color: var(--blue-glow);"></i>
               <span>Daily Cash & bKash Register</span>
             </div>
-            <div class="table-sub-hint">
-              <i class="fa-solid fa-cloud" style="color: #10b981;"></i>
-              <span>Cloud Live Sync: Updates in real time across authorized devices</span>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+              <input type="number" id="daily-quick-amt" min="1" step="any" placeholder="Amount (e.g. 500)" onkeydown="if(event.key==='Enter'){event.preventDefault();dailyQuickAdd('bKash');}" style="width:140px;padding:6px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.8rem;font-weight:600;">
+              <input type="text" id="daily-quick-source" placeholder="Name / Note (optional)" onkeydown="if(event.key==='Enter'){event.preventDefault();dailyQuickAdd('bKash');}" style="width:150px;padding:6px 10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.8rem;">
+              <button type="button" class="btn btn-success btn-sm" onclick="dailyQuickAdd('Cash')" style="padding:6px 10px;font-size:0.78rem;">
+                <i class="fa-solid fa-plus"></i> Cash
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="dailyQuickAdd('bKash')" style="padding:6px 10px;font-size:0.78rem;background:linear-gradient(135deg,#e2136e,#be0e5b);border:none;">
+                <i class="fa-solid fa-plus"></i> bKash
+              </button>
             </div>
           </div>
 
@@ -7181,13 +7187,17 @@ HTML_CONTENT = r'''<!DOCTYPE html>
             ${r.ref ? escapeHtml(r.ref) : '-'}
           </td>
           <td class="text-right amount-val" style="color: var(--accent-green); font-weight: 700;">
-            ${type === 'in' ? `৳ ${formatBDT(amt)}` : '-'}
+            ${type === 'in' ? `
+              <div>৳ ${formatBDT(amt)}</div>
+              ${Array.isArray(r.amount_history) && r.amount_history.length > 1 ? `<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px;font-size:0.68rem;color:var(--text-muted);font-weight:500;margin-top:2px;">${r.amount_history.map((v, i) => `<button type="button" onclick="editCashHistoryItem(${r.id}, ${i})" title="Click to edit" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.28);color:var(--accent-green);border-radius:5px;padding:1px 5px;font-size:0.66rem;cursor:pointer;">${formatBDT(v)}</button>`).join('<span>+</span>')}<span>= ${formatBDT(amt)}</span></div>` : ''}
+            ` : '-'}
           </td>
           <td class="text-right amount-val" style="color: var(--accent-red); font-weight: 700;">
             ${type === 'out' ? `৳ ${formatBDT(amt)}` : '-'}
           </td>
           <td class="text-center">
             <div class="row-actions" style="justify-content: center;">
+              ${type === 'in' ? `<button class="action-btn pay" onclick="addMoreToCashEntry(${r.id})" title="Add more amount (e.g. +300)"><i class="fa-solid fa-plus"></i></button>` : ''}
               <button class="action-btn" onclick="openCashEditModal(${r.id})" title="Edit">
                 <i class="fa-solid fa-pen-to-square"></i>
               </button>
@@ -7308,6 +7318,92 @@ HTML_CONTENT = r'''<!DOCTYPE html>
 
       await saveCashRecord(recordObj);
       closeCashModal();
+    }
+
+    async function dailyQuickAdd(account) {
+      const amtEl = document.getElementById('daily-quick-amt');
+      const srcEl = document.getElementById('daily-quick-source');
+      const amount = parseFloat(amtEl?.value || 0);
+      if (isNaN(amount) || amount <= 0) {
+        showToast('Please enter a valid amount (e.g. 500).', 'error');
+        amtEl?.focus();
+        return;
+      }
+      const isBkash = account === 'bKash';
+      const source = (srcEl?.value || '').trim() || `Quick ${isBkash ? 'bKash' : 'Cash'} Inflow`;
+      const today = typeof getBDTodayISO === 'function' ? getBDTodayISO() : new Date().toISOString().slice(0, 10);
+      const recordObj = {
+        id: Date.now(),
+        type: 'in',
+        account: isBkash ? 'bKash' : 'Cash',
+        amount,
+        amount_history: [amount],
+        date: today,
+        source,
+        ref: '',
+        notes: '',
+        updated_at: new Date().toISOString()
+      };
+      if (amtEl) amtEl.value = '';
+      if (srcEl) srcEl.value = '';
+      await saveCashRecord(recordObj);
+    }
+
+    async function addMoreToCashEntry(recordId) {
+      const rec = allCashRecords.find(r => Number(r.id) === Number(recordId));
+      if (!rec) return;
+      const prevAmt = parseFloat(rec.amount || 0);
+      const input = prompt(`Add more amount (৳) to ${rec.source || rec.account}:\nCurrent: ৳ ${formatBDT(prevAmt)}`);
+      if (input === null) return;
+      const addAmt = parseFloat(input);
+      if (isNaN(addAmt) || addAmt <= 0) {
+        showToast('Please enter a valid positive amount.', 'error');
+        return;
+      }
+      const hist = Array.isArray(rec.amount_history) && rec.amount_history.length > 0
+        ? rec.amount_history.slice()
+        : (prevAmt > 0 ? [prevAmt] : []);
+      hist.push(addAmt);
+      const newTotal = prevAmt + addAmt;
+      const updated = {
+        ...rec,
+        amount: newTotal,
+        amount_history: hist,
+        updated_at: new Date().toISOString()
+      };
+      await saveCashRecord(updated);
+      showToast(`Updated: ${hist.map(v => formatBDT(v)).join(' + ')} = ৳ ${formatBDT(newTotal)}`, 'success');
+    }
+
+    async function editCashHistoryItem(recordId, itemIndex) {
+      const rec = allCashRecords.find(r => Number(r.id) === Number(recordId));
+      if (!rec || !Array.isArray(rec.amount_history) || itemIndex < 0 || itemIndex >= rec.amount_history.length) return;
+      const curVal = parseFloat(rec.amount_history[itemIndex] || 0);
+      const input = prompt(`Edit entry #${itemIndex + 1} (Enter 0 to remove):`, String(curVal));
+      if (input === null) return;
+      const newVal = parseFloat(input.trim());
+      if (isNaN(newVal) || newVal < 0) {
+        showToast('Please enter a valid amount.', 'error');
+        return;
+      }
+      const hist = rec.amount_history.slice();
+      if (newVal === 0) {
+        if (hist.length <= 1) {
+          showToast('Cannot remove the only remaining entry.', 'error');
+          return;
+        }
+        hist.splice(itemIndex, 1);
+      } else {
+        hist[itemIndex] = newVal;
+      }
+      const newTotal = hist.reduce((s, v) => s + parseFloat(v || 0), 0);
+      const updated = {
+        ...rec,
+        amount: newTotal,
+        amount_history: hist,
+        updated_at: new Date().toISOString()
+      };
+      await saveCashRecord(updated);
     }
 
     async function inlineAddCashAccount(account) {

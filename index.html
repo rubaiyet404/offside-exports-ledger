@@ -70,6 +70,7 @@
       --accent-violet: #a78bfa;
       --accent-bkash: #ff529c;
       --accent-rocket: #d16ce9;
+      --accent-nagad: #fb923c;
       --accent-wa: #4ade80;
       --accent-orange: #fb923c;
       --accent-yellow: #facc15;
@@ -141,6 +142,7 @@
       --accent-violet: #6d28d9;
       --accent-bkash: #db2777;
       --accent-rocket: #7e22ce;
+      --accent-nagad: #ea580c;
       --accent-wa: #15803d;
       --accent-orange: #ea580c;
       --accent-yellow: #ca8a04;
@@ -1354,16 +1356,23 @@
       color: var(--accent-bkash);
       border: 1px solid rgba(226, 19, 110, 0.3);
     }
+    .master-tab-badge.orange {
+      background: rgba(249, 115, 22, 0.2);
+      color: var(--accent-nagad);
+      border: 1px solid rgba(249, 115, 22, 0.3);
+    }
 
     /* Cashbook Specific KPI Cards */
     .kpi-card.cash-fund::before { background: linear-gradient(90deg, #10b981, #34d399); }
     .kpi-card.bkash-fund::before { background: linear-gradient(90deg, #e2136e, #ff529c); }
     .kpi-card.rocket-fund::before { background: linear-gradient(90deg, #8b1fa8, #d16ce9); }
+    .kpi-card.nagad-fund::before { background: linear-gradient(90deg, #ea580c, #fb923c); }
     .kpi-card.total-vault::before { background: linear-gradient(90deg, #d4af37, #3b82f6); }
 
     .kpi-card.cash-fund .kpi-icon-wrap { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
     .kpi-card.bkash-fund .kpi-icon-wrap { background: rgba(226, 19, 110, 0.15); color: var(--accent-bkash); }
     .kpi-card.rocket-fund .kpi-icon-wrap { background: rgba(139, 31, 168, 0.15); color: var(--accent-rocket); }
+    .kpi-card.nagad-fund .kpi-icon-wrap { background: rgba(249, 115, 22, 0.15); color: var(--accent-nagad); }
     .kpi-card.total-vault .kpi-icon-wrap { background: rgba(212, 175, 55, 0.15); color: var(--gold-primary); }
 
     /* Type radio switcher in modal */
@@ -1459,6 +1468,11 @@
       background: rgba(139, 31, 168, 0.15);
       color: var(--accent-rocket);
       border: 1px solid rgba(139, 31, 168, 0.3);
+    }
+    .account-badge.nagad {
+      background: rgba(249, 115, 22, 0.15);
+      color: var(--accent-nagad);
+      border: 1px solid rgba(249, 115, 22, 0.3);
     }
     .account-badge.bank {
       background: rgba(59, 130, 246, 0.15);
@@ -4063,7 +4077,7 @@
   </section>
 
   <!-- Protected Application Shell (Remains hidden until Firebase Auth & Approval pass) -->
-  <div id="app-protected-shell" class="privacy-locked" style="display: none;">
+  <div id="app-protected-shell" style="display: none;">
 
   <!-- ==========================================================================
        1. TOP BRANDING & PAYMENT CHANNELS HEADER
@@ -4101,9 +4115,9 @@
           <span id="db-status-text">SQLite Database Connected</span>
         </div>
 
-        <button type="button" class="privacy-toggle-pill" id="privacy-toggle-btn" onclick="toggleAllAmountsVisibility()" title="Summary amounts hidden — click to show/hide all" aria-label="Toggle amount privacy">
-          <i class="fa-regular fa-eye-slash" id="privacy-toggle-icon"></i>
-          <span id="privacy-toggle-label">Hidden</span>
+        <button type="button" class="privacy-toggle-pill revealed" id="privacy-toggle-btn" onclick="toggleAllAmountsVisibility()" style="display: none;" title="Summary amounts visible" aria-label="Toggle amount privacy">
+          <i class="fa-regular fa-eye" id="privacy-toggle-icon"></i>
+          <span id="privacy-toggle-label">Visible</span>
         </button>
 
         <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Switch Light / Dark theme" aria-label="Toggle Light or Dark theme">
@@ -4183,9 +4197,10 @@
         </button>
         <button class="master-tab-btn" id="tab-btn-cashbook" onclick="switchMainTab('cashbook')">
           <i class="fa-solid fa-wallet"></i>
-          <span>Cash & bKash Register</span>
-          <span class="master-tab-badge green" id="nav-badge-cash-net">Cash: ৳ ••••</span>
-          <span class="master-tab-badge pink" id="nav-badge-bkash-net">bKash: ৳ ••••</span>
+          <span>Cash, bKash &amp; Nagad</span>
+          <span class="master-tab-badge green" id="nav-badge-cash-net">Cash: ৳ 0</span>
+          <span class="master-tab-badge pink" id="nav-badge-bkash-net">bKash: ৳ 0</span>
+          <span class="master-tab-badge orange" id="nav-badge-nagad-net">Nagad: ৳ 0</span>
         </button>
         <button class="master-tab-btn" id="tab-btn-expense" onclick="switchMainTab('expense')">
           <i class="fa-solid fa-receipt"></i>
@@ -4404,19 +4419,42 @@
          ========================================================================== -->
     <div id="view-cash-register" style="display: none;">
 
-      <!-- 1. Cash & bKash KPI Summary Cards -->
+      <!-- 1. Cash, bKash, Nagad & Rocket KPI Summary Cards -->
       <section class="summary-section">
-        <div class="kpi-grid">
+        <!-- Prominent Always-Visible Total Amount Banner -->
+        <div id="cashreg-total-banner" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;margin-bottom:14px;border-radius:16px;background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(59,130,246,0.10),rgba(249,115,22,0.08));border:1px solid rgba(16,185,129,0.28);">
+          <div>
+            <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:3px;">
+              <i class="fa-solid fa-wallet" style="color:var(--accent-green);margin-right:5px;"></i> Total Available Balance (Cash + bKash + Nagad + Rocket)
+            </div>
+            <div style="font-family:'Outfit',sans-serif;font-size:1.65rem;font-weight:800;color:var(--text-main);line-height:1.15;">
+              ৳ <span id="cashreg-total-net">0</span>
+            </div>
+            <div id="cashreg-total-formula" style="font-size:0.76rem;color:var(--text-muted);font-weight:600;margin-top:4px;">
+              Cash ৳0 + bKash ৳0 + Nagad ৳0 + Rocket ৳0
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <span style="font-size:0.78rem;font-weight:700;padding:6px 12px;border-radius:10px;background:rgba(16,185,129,0.14);color:var(--accent-green);border:1px solid rgba(16,185,129,0.28);">
+              Total In: ৳ <span id="cashreg-total-gross">0</span>
+            </span>
+            <span style="font-size:0.78rem;font-weight:700;padding:6px 12px;border-radius:10px;background:rgba(239,68,68,0.12);color:var(--accent-red);border:1px solid rgba(239,68,68,0.28);">
+              Total Out: ৳ <span id="cashreg-total-exp">0</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));">
 
           <!-- Cash in Hand KPI -->
-          <div class="kpi-card cash-fund privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide Cash in Hand">
+          <div class="kpi-card cash-fund" title="Cash in Hand">
             <div class="kpi-header">
               <span class="kpi-title">Cash in Hand</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-money-bill-wave"></i></div>
             </div>
-            <div class="kpi-value"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="cash-net-total">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+            <div class="kpi-value">৳ <span id="cash-net-total">0</span></div>
             <div class="kpi-meta" style="gap: 10px;">
-              <span style="color: var(--accent-green);"><i class="fa-solid fa-arrow-down"></i> Total Cash In: <span class="privacy-sub-amount">৳<strong id="cash-in-total">0</strong></span></span>
+              <span style="color: var(--accent-green);"><i class="fa-solid fa-arrow-down"></i> Total Cash In: ৳<strong id="cash-in-total">0</strong></span>
             </div>
             <div id="cash-breakdown-line" style="font-size:0.74rem;color:var(--accent-green);font-weight:700;margin-top:4px;display:none;"></div>
             <div onclick="event.stopPropagation()" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
@@ -4426,14 +4464,14 @@
           </div>
 
           <!-- bKash Balance KPI -->
-          <div class="kpi-card bkash-fund privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide bKash Balance">
+          <div class="kpi-card bkash-fund" title="bKash Balance">
             <div class="kpi-header">
               <span class="kpi-title">bKash Balance (01834093932)</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-mobile-screen-button"></i></div>
             </div>
-            <div class="kpi-value"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="bkash-net-total">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+            <div class="kpi-value">৳ <span id="bkash-net-total">0</span></div>
             <div class="kpi-meta" style="gap: 10px;">
-              <span style="color: var(--accent-bkash);"><i class="fa-solid fa-arrow-down"></i> Total bKash In: <span class="privacy-sub-amount">৳<strong id="bkash-in-total">0</strong></span></span>
+              <span style="color: var(--accent-bkash);"><i class="fa-solid fa-arrow-down"></i> Total bKash In: ৳<strong id="bkash-in-total">0</strong></span>
             </div>
             <div id="bkash-breakdown-line" style="font-size:0.74rem;color:var(--accent-bkash);font-weight:700;margin-top:4px;display:none;"></div>
             <div onclick="event.stopPropagation()" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
@@ -4442,29 +4480,46 @@
             </div>
           </div>
 
+          <!-- Nagad Balance KPI -->
+          <div class="kpi-card nagad-fund" title="Nagad Balance">
+            <div class="kpi-header">
+              <span class="kpi-title">Nagad Balance</span>
+              <div class="kpi-icon-wrap"><i class="fa-solid fa-fire-flame-curved"></i></div>
+            </div>
+            <div class="kpi-value">৳ <span id="nagad-net-total">0</span></div>
+            <div class="kpi-meta" style="gap: 10px;">
+              <span style="color: var(--accent-nagad);"><i class="fa-solid fa-arrow-down"></i> Total Nagad In: ৳<strong id="nagad-in-total">0</strong></span>
+            </div>
+            <div id="nagad-breakdown-line" style="font-size:0.74rem;color:var(--accent-nagad);font-weight:700;margin-top:4px;display:none;"></div>
+            <div onclick="event.stopPropagation()" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+              <input type="number" id="inline-add-nagad" min="1" step="any" placeholder="+ Add (e.g. 300)" onkeydown="if(event.key==='Enter'){event.preventDefault();inlineAddCashAccount('Nagad');}" style="flex:1 1 85px;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:0.8rem;font-weight:600;">
+              <button type="button" onclick="inlineAddCashAccount('Nagad')" style="flex:0 0 auto;padding:6px 11px;border-radius:8px;border:none;background:linear-gradient(135deg,#ea580c,#f97316);color:#ffffff;font-weight:800;font-size:0.78rem;cursor:pointer;">+ Add</button>
+            </div>
+          </div>
+
           <!-- Rocket Balance KPI -->
-          <div class="kpi-card rocket-fund privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide Rocket Balance">
+          <div class="kpi-card rocket-fund" title="Rocket Balance">
             <div class="kpi-header">
               <span class="kpi-title">Rocket Balance (018927170930)</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-bolt"></i></div>
             </div>
-            <div class="kpi-value"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="rocket-net-total">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+            <div class="kpi-value">৳ <span id="rocket-net-total">0</span></div>
             <div class="kpi-meta" style="gap: 10px;">
-              <span style="color: var(--accent-rocket);"><i class="fa-solid fa-arrow-down"></i> Total Rocket In: <span class="privacy-sub-amount">৳<strong id="rocket-in-total">0</strong></span></span>
+              <span style="color: var(--accent-rocket);"><i class="fa-solid fa-arrow-down"></i> Total Rocket In: ৳<strong id="rocket-in-total">0</strong></span>
             </div>
           </div>
 
           <!-- Total Combined Vault KPI -->
-          <div class="kpi-card total-vault privacy-kpi" onclick="toggleKpiCardPrivacy(this)" role="button" tabindex="0" onkeydown="handleKpiKey(event, this)" title="Tap to view or hide Total Net Funds">
+          <div class="kpi-card total-vault" title="Total Net Funds">
             <div class="kpi-header">
               <span class="kpi-title">Total Net Funds</span>
               <div class="kpi-icon-wrap"><i class="fa-solid fa-vault"></i></div>
             </div>
-            <div class="kpi-value"><span class="privacy-amount-wrap amount-real-wrap">৳ <span id="grand-net-fund">0</span> <span class="amount-hide-hint"><i class="fa-regular fa-eye-slash"></i></span></span><span class="amount-mask-pill"><span class="mask-dots">৳ ••••••</span><span class="mask-tap-chip"><i class="fa-regular fa-eye"></i> Tap to view</span></span></div>
+            <div class="kpi-value">৳ <span id="grand-net-fund">0</span></div>
             <div class="kpi-meta" style="flex-wrap: wrap; gap: 8px;">
-              <span style="color: var(--accent-green);"><i class="fa-solid fa-circle-plus"></i> Total In: <span class="privacy-sub-amount">৳<strong id="grand-gross-in">0</strong></span></span>
-              <span style="color: var(--accent-red);"><i class="fa-solid fa-circle-minus"></i> Total Expenses: <span class="privacy-sub-amount">৳<strong id="grand-total-exp">0</strong></span></span>
-              <span>• Today Inflow: <span class="privacy-sub-amount">৳<strong id="today-cash-collection" style="color: var(--accent-green);">0</strong></span></span>
+              <span style="color: var(--accent-green);"><i class="fa-solid fa-circle-plus"></i> Total In: ৳<strong id="grand-gross-in">0</strong></span>
+              <span style="color: var(--accent-red);"><i class="fa-solid fa-circle-minus"></i> Total Expenses: ৳<strong id="grand-total-exp">0</strong></span>
+              <span>• Today Inflow: ৳<strong id="today-cash-collection" style="color: var(--accent-green);">0</strong></span>
             </div>
           </div>
 
@@ -4502,6 +4557,11 @@
                 <span>+ bKash In</span>
               </button>
 
+              <button class="btn btn-primary btn-sm" onclick="openCashModal('Nagad', 'in')" style="background: linear-gradient(135deg, #ea580c, #f97316); box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);" title="Record Nagad Inflow">
+                <i class="fa-solid fa-fire-flame-curved"></i>
+                <span>+ Nagad In</span>
+              </button>
+
               <button class="btn btn-outline btn-sm" onclick="openCashModal('Total Fund', 'out')" style="border-color: rgba(239, 68, 68, 0.4); color: var(--accent-red);" title="Record Expense from Total Funds">
                 <i class="fa-solid fa-arrow-up-from-bracket"></i>
                 <span>- Expense / Draw</span>
@@ -4526,6 +4586,9 @@
               </button>
               <button class="filter-pill" onclick="setCashFilter('bKash', this)" style="border-color: rgba(226, 19, 110, 0.4);">
                 <i class="fa-solid fa-mobile-screen" style="color: var(--accent-bkash);"></i> bKash Only <span class="count-tag" id="cash-filter-count-bkash">0</span>
+              </button>
+              <button class="filter-pill" onclick="setCashFilter('Nagad', this)" style="border-color: rgba(249, 115, 22, 0.4);">
+                <i class="fa-solid fa-fire-flame-curved" style="color: var(--accent-nagad);"></i> Nagad Only <span class="count-tag" id="cash-filter-count-nagad">0</span>
               </button>
             </div>
 
@@ -4559,11 +4622,17 @@
               <button type="button" class="btn btn-primary btn-sm" onclick="dailyQuickAdd('bKash', 'in')" style="padding:6px 10px;font-size:0.78rem;background:linear-gradient(135deg,#e2136e,#be0e5b);border:none;">
                 <i class="fa-solid fa-plus"></i> bKash
               </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="dailyQuickAdd('Nagad', 'in')" style="padding:6px 10px;font-size:0.78rem;background:linear-gradient(135deg,#ea580c,#f97316);border:none;">
+                <i class="fa-solid fa-plus"></i> Nagad
+              </button>
               <button type="button" class="btn btn-outline btn-sm" onclick="dailyQuickAdd('Cash', 'out')" style="padding:6px 10px;font-size:0.78rem;border-color:rgba(239,68,68,0.45);color:var(--accent-red);" title="Subtract expense from Cash">
                 <i class="fa-solid fa-minus"></i> Cash
               </button>
               <button type="button" class="btn btn-outline btn-sm" onclick="dailyQuickAdd('bKash', 'out')" style="padding:6px 10px;font-size:0.78rem;border-color:rgba(239,68,68,0.45);color:var(--accent-red);" title="Subtract expense from bKash">
                 <i class="fa-solid fa-minus"></i> bKash
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="dailyQuickAdd('Nagad', 'out')" style="padding:6px 10px;font-size:0.78rem;border-color:rgba(239,68,68,0.45);color:var(--accent-red);" title="Subtract expense from Nagad">
+                <i class="fa-solid fa-minus"></i> Nagad
               </button>
             </div>
           </div>
@@ -6300,6 +6369,7 @@
               <select id="cash-form-account" class="form-control" required>
                 <option value="Cash">Cash</option>
                 <option value="bKash">📱 bKash (01834093932)</option>
+                <option value="Nagad">🔥 Nagad</option>
                 <option value="Rocket">🚀 Rocket (018927170930)</option>
                 <option value="Bank">🏦 Bank Transfer</option>
                 <option value="Total Fund">Total Net Funds</option>
@@ -7259,7 +7329,10 @@ function doPost(e) {
       let cashOut = 0;
       let bkashIn = 0;
       let bkashOut = 0;
+      let nagadIn = 0;
+      let nagadOut = 0;
       let rocketIn = 0;
+      let rocketOut = 0;
       let otherIn = 0;
       let cashbookOutTotal = 0;
       let todayIn = 0;
@@ -7275,6 +7348,8 @@ function doPost(e) {
           cashbookOutTotal += amt;
           if (acc.includes('cash')) cashOut += amt;
           else if (acc.includes('bkash')) bkashOut += amt;
+          else if (acc.includes('nagad')) nagadOut += amt;
+          else if (acc.includes('rocket')) rocketOut += amt;
           return;
         }
 
@@ -7286,6 +7361,8 @@ function doPost(e) {
           cashIn += amt;
         } else if (acc.includes('bkash')) {
           bkashIn += amt;
+        } else if (acc.includes('nagad')) {
+          nagadIn += amt;
         } else if (acc.includes('rocket')) {
           rocketIn += amt;
         } else {
@@ -7301,14 +7378,38 @@ function doPost(e) {
         });
       }
 
-      const grossInflow = cashIn + bkashIn + rocketIn + otherIn;
+      const grossInflow = cashIn + bkashIn + nagadIn + rocketIn + otherIn;
       const combinedExpenses = cashbookOutTotal + expenseTrackerTotal;
       const grandFund = grossInflow - combinedExpenses;
 
       const cashNet = cashIn - cashOut;
       const bkashNet = bkashIn - bkashOut;
+      const nagadNet = nagadIn - nagadOut;
+      const rocketNet = rocketIn - rocketOut;
 
-      // Update Cashbook KPIs (deducts direct Cash/bKash outflows so remaining balance is exact)
+      // Update Prominent Always-Visible Total Amount Banner
+      const elRegTotalNet = document.getElementById('cashreg-total-net');
+      if (elRegTotalNet) {
+        elRegTotalNet.textContent = formatBDT(grandFund);
+        elRegTotalNet.parentElement.style.color = (grandFund < 0) ? 'var(--accent-red)' : 'var(--text-main)';
+      }
+      const elRegTotalGross = document.getElementById('cashreg-total-gross');
+      if (elRegTotalGross) elRegTotalGross.textContent = formatBDT(grossInflow);
+      const elRegTotalExp = document.getElementById('cashreg-total-exp');
+      if (elRegTotalExp) elRegTotalExp.textContent = formatBDT(combinedExpenses);
+      const elRegFormula = document.getElementById('cashreg-total-formula');
+      if (elRegFormula) {
+        const parts = [
+          `Cash ৳${formatBDT(cashNet)}`,
+          `bKash ৳${formatBDT(bkashNet)}`,
+          `Nagad ৳${formatBDT(nagadNet)}`,
+          `Rocket ৳${formatBDT(rocketNet)}`
+        ];
+        if (otherIn > 0) parts.push(`Other ৳${formatBDT(otherIn)}`);
+        elRegFormula.textContent = `${parts.join(' + ')}${combinedExpenses > 0 ? `  •  Expenses ৳${formatBDT(combinedExpenses)}` : ''}`;
+      }
+
+      // Update Cashbook KPIs (deducts direct Cash/bKash/Nagad/Rocket outflows so remaining balance is exact)
       const elCashNet = document.getElementById('cash-net-total');
       if (elCashNet) elCashNet.textContent = formatBDT(cashNet);
       const elCashIn = document.getElementById('cash-in-total');
@@ -7319,7 +7420,12 @@ function doPost(e) {
       const elBkashIn = document.getElementById('bkash-in-total');
       if (elBkashIn) elBkashIn.textContent = formatBDT(bkashIn);
 
-      // Update 870 + 300 = 1,170 or 1,170 - 200 = 970 breakdown on Cash & bKash cards
+      const elNagadNet = document.getElementById('nagad-net-total');
+      if (elNagadNet) elNagadNet.textContent = formatBDT(nagadNet);
+      const elNagadIn = document.getElementById('nagad-in-total');
+      if (elNagadIn) elNagadIn.textContent = formatBDT(nagadIn);
+
+      // Update 870 + 300 = 1,170 or 1,170 - 200 = 970 breakdown on Cash, bKash & Nagad cards
       const updateBreakdownEl = (elId, filterFn, totalNet) => {
         const el = document.getElementById(elId);
         if (!el) return;
@@ -7342,9 +7448,10 @@ function doPost(e) {
       };
       updateBreakdownEl('cash-breakdown-line', acc => acc.includes('cash'), cashNet);
       updateBreakdownEl('bkash-breakdown-line', acc => acc.includes('bkash'), bkashNet);
+      updateBreakdownEl('nagad-breakdown-line', acc => acc.includes('nagad'), nagadNet);
 
       const elRocketNet = document.getElementById('rocket-net-total');
-      if (elRocketNet) elRocketNet.textContent = formatBDT(rocketIn);
+      if (elRocketNet) elRocketNet.textContent = formatBDT(rocketNet);
       const elRocketIn = document.getElementById('rocket-in-total');
       if (elRocketIn) elRocketIn.textContent = formatBDT(rocketIn);
 
@@ -7360,11 +7467,12 @@ function doPost(e) {
       const elTodayCol = document.getElementById('today-cash-collection');
       if (elTodayCol) elTodayCol.textContent = formatBDT(todayIn);
 
-      // Update Nav Badges
+      // Update Nav Badges (always visible with net balances)
       const elNavCust = document.getElementById('nav-badge-customer-count');
       if (elNavCust) elNavCust.textContent = `${allRecords.length} Clients`;
-      setPrivacyNavBadge(document.getElementById('nav-badge-cash-net'), 'Cash', formatBDT(cashIn));
-      setPrivacyNavBadge(document.getElementById('nav-badge-bkash-net'), 'bKash', formatBDT(bkashIn));
+      setPrivacyNavBadge(document.getElementById('nav-badge-cash-net'), 'Cash', formatBDT(cashNet));
+      setPrivacyNavBadge(document.getElementById('nav-badge-bkash-net'), 'bKash', formatBDT(bkashNet));
+      setPrivacyNavBadge(document.getElementById('nav-badge-nagad-net'), 'Nagad', formatBDT(nagadNet));
 
       renderCashbookTable();
     }
@@ -7389,13 +7497,14 @@ function doPost(e) {
       const query = (document.getElementById('cash-search-input')?.value || '').trim().toLowerCase();
       const sortVal = document.getElementById('cash-sort-select')?.value || 'date-desc';
 
-      let inCount = 0, outCount = 0, cashCount = 0, bkashCount = 0;
+      let inCount = 0, outCount = 0, cashCount = 0, bkashCount = 0, nagadCount = 0;
       allCashRecords.forEach(r => {
         const type = r.type || 'in';
         const acc = (r.account || 'Cash').toLowerCase();
         if (type === 'in') inCount++; else outCount++;
         if (acc.includes('cash')) cashCount++;
         if (acc.includes('bkash')) bkashCount++;
+        if (acc.includes('nagad')) nagadCount++;
       });
 
       const elCountAll = document.getElementById('cash-filter-count-all');
@@ -7408,6 +7517,8 @@ function doPost(e) {
       if (elCountCash) elCountCash.textContent = cashCount;
       const elCountBkash = document.getElementById('cash-filter-count-bkash');
       if (elCountBkash) elCountBkash.textContent = bkashCount;
+      const elCountNagad = document.getElementById('cash-filter-count-nagad');
+      if (elCountNagad) elCountNagad.textContent = nagadCount;
 
       let filtered = allCashRecords.filter(r => {
         const type = r.type || 'in';
@@ -7417,6 +7528,7 @@ function doPost(e) {
         if (currentCashFilter === 'out' && type !== 'out') return false;
         if (currentCashFilter === 'Cash' && !acc.toLowerCase().includes('cash')) return false;
         if (currentCashFilter === 'bKash' && !acc.toLowerCase().includes('bkash')) return false;
+        if (currentCashFilter === 'Nagad' && !acc.toLowerCase().includes('nagad')) return false;
 
         if (query) {
           const mSource = (r.source || '').toLowerCase().includes(query);
@@ -7451,6 +7563,8 @@ function doPost(e) {
         let accBadge = `<span class="account-badge cash"><i class="fa-solid fa-money-bill-wave"></i> ${escapeHtml(acc)}</span>`;
         if (accLower.includes('bkash')) {
           accBadge = `<span class="account-badge bkash"><i class="fa-solid fa-mobile-screen"></i> ${escapeHtml(acc)}</span>`;
+        } else if (accLower.includes('nagad')) {
+          accBadge = `<span class="account-badge nagad"><i class="fa-solid fa-fire-flame-curved"></i> ${escapeHtml(acc)}</span>`;
         } else if (accLower.includes('rocket')) {
           accBadge = `<span class="account-badge rocket"><i class="fa-solid fa-bolt"></i> ${escapeHtml(acc)}</span>`;
         } else if (accLower.includes('bank')) {
@@ -7630,14 +7744,14 @@ function doPost(e) {
         amtEl?.focus();
         return;
       }
-      const isBkash = account === 'bKash';
+      const normalizedAcc = account === 'bKash' ? 'bKash' : (account === 'Nagad' ? 'Nagad' : 'Cash');
       const isOut = txType === 'out';
-      const source = (srcEl?.value || '').trim() || `${isOut ? 'Expense' : 'Quick'} ${isBkash ? 'bKash' : 'Cash'}`;
+      const source = (srcEl?.value || '').trim() || `${isOut ? 'Expense' : 'Quick'} ${normalizedAcc}`;
       const today = typeof getBDTodayISO === 'function' ? getBDTodayISO() : new Date().toISOString().slice(0, 10);
       const recordObj = {
         id: Date.now(),
         type: isOut ? 'out' : 'in',
-        account: isBkash ? 'bKash' : 'Cash',
+        account: normalizedAcc,
         amount,
         amount_history: [isOut ? -amount : amount],
         date: today,
@@ -7735,8 +7849,9 @@ function doPost(e) {
     }
 
     async function inlineAddCashAccount(account) {
-      const isBkash = account === 'bKash';
-      const inputEl = document.getElementById(isBkash ? 'inline-add-bkash' : 'inline-add-cash');
+      const normalizedAcc = account === 'bKash' ? 'bKash' : (account === 'Nagad' ? 'Nagad' : 'Cash');
+      const inputId = normalizedAcc === 'bKash' ? 'inline-add-bkash' : (normalizedAcc === 'Nagad' ? 'inline-add-nagad' : 'inline-add-cash');
+      const inputEl = document.getElementById(inputId);
       const amount = parseFloat(inputEl?.value || 0);
       if (isNaN(amount) || amount <= 0) {
         showToast('Please enter a valid amount (e.g. 300).', 'error');
@@ -7747,10 +7862,10 @@ function doPost(e) {
       const recordObj = {
         id: Date.now(),
         type: 'in',
-        account: isBkash ? 'bKash' : 'Cash',
+        account: normalizedAcc,
         amount,
         date: today,
-        source: `Quick ${isBkash ? 'bKash' : 'Cash'} Add`,
+        source: `Quick ${normalizedAcc} Add`,
         ref: '',
         notes: '',
         updated_at: new Date().toISOString()
@@ -8042,6 +8157,8 @@ function doPost(e) {
         let accBadge = `<span class="account-badge cash"><i class="fa-solid fa-money-bill-wave"></i> ${escapeHtml(acc)}</span>`;
         if (accLower.includes('bkash')) {
           accBadge = `<span class="account-badge bkash"><i class="fa-solid fa-mobile-screen"></i> ${escapeHtml(acc)}</span>`;
+        } else if (accLower.includes('nagad')) {
+          accBadge = `<span class="account-badge nagad"><i class="fa-solid fa-fire-flame-curved"></i> ${escapeHtml(acc)}</span>`;
         } else if (accLower.includes('rocket')) {
           accBadge = `<span class="account-badge rocket"><i class="fa-solid fa-bolt"></i> ${escapeHtml(acc)}</span>`;
         } else if (accLower.includes('bank')) {
@@ -11604,65 +11721,33 @@ Thank you for shopping with us!
     // ==========================================================================
     // SELECTIVE AMOUNT PRIVACY ("TAP TO VIEW BALANCE")
     // ==========================================================================
-    let isAllAmountsVisible = false;
+    let isAllAmountsVisible = true;
 
     function setPrivacyNavBadge(el, prefixLabel, amountStr) {
       if (!el) return;
       const realText = `${prefixLabel}: ৳ ${amountStr}`;
-      const maskedText = `${prefixLabel}: ৳ ••••`;
       el.dataset.realBadgeText = realText;
-      el.dataset.maskedBadgeText = maskedText;
-      el.textContent = isAllAmountsVisible ? realText : maskedText;
+      el.dataset.maskedBadgeText = realText;
+      el.textContent = realText;
     }
 
     function refreshAllPrivacyNavBadges() {
-      ['nav-badge-cash-net', 'nav-badge-bkash-net'].forEach(id => {
+      ['nav-badge-cash-net', 'nav-badge-bkash-net', 'nav-badge-nagad-net'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        if (!el.dataset.realBadgeText) {
-          const prefix = (el.textContent || '').split(':')[0].trim() || 'Cash';
-          el.dataset.realBadgeText = el.textContent;
-          el.dataset.maskedBadgeText = `${prefix}: ৳ ••••`;
+        if (el.dataset.realBadgeText) {
+          el.textContent = el.dataset.realBadgeText;
         }
-        el.textContent = isAllAmountsVisible ? el.dataset.realBadgeText : el.dataset.maskedBadgeText;
       });
     }
 
     function applyGlobalPrivacyState(visible, showFeedback = false) {
-      isAllAmountsVisible = Boolean(visible);
+      isAllAmountsVisible = true;
       const shell = document.getElementById('app-protected-shell');
-      const btn = document.getElementById('privacy-toggle-btn');
-      const icon = document.getElementById('privacy-toggle-icon');
-      const lbl = document.getElementById('privacy-toggle-label');
-
       if (shell) {
-        shell.classList.toggle('privacy-locked', !isAllAmountsVisible);
+        shell.classList.remove('privacy-locked');
       }
-      if (!isAllAmountsVisible) {
-        document.querySelectorAll('.kpi-card.privacy-kpi.amount-revealed').forEach(card => {
-          card.classList.remove('amount-revealed');
-        });
-      }
-      if (btn && icon && lbl) {
-        btn.classList.toggle('revealed', isAllAmountsVisible);
-        if (isAllAmountsVisible) {
-          icon.className = 'fa-regular fa-eye';
-          lbl.textContent = 'Visible';
-          btn.title = 'Click to hide important summary amounts';
-        } else {
-          icon.className = 'fa-regular fa-eye-slash';
-          lbl.textContent = 'Hidden';
-          btn.title = 'Summary amounts hidden — tap any card or click here to show all';
-        }
-      }
-
       refreshAllPrivacyNavBadges();
-
-      if (showFeedback && typeof showToast === 'function') {
-        showToast(isAllAmountsVisible
-          ? '👁️ Important summary amounts revealed'
-          : '🔒 Summary amounts hidden (tap any card to view)');
-      }
     }
 
     function toggleAllAmountsVisibility() {
@@ -11670,15 +11755,8 @@ Thank you for shopping with us!
     }
 
     function toggleKpiCardPrivacy(cardElem) {
-      if (!cardElem) return;
-      if (isAllAmountsVisible) {
-        applyGlobalPrivacyState(false, false);
-        document.querySelectorAll('.kpi-card.privacy-kpi').forEach(c => {
-          if (c !== cardElem) c.classList.add('amount-revealed');
-        });
-        return;
-      }
-      cardElem.classList.toggle('amount-revealed');
+      // Amount hidden option is disabled — amounts remain visible
+      return;
     }
 
     function handleKpiKey(e, cardElem) {
@@ -12030,7 +12108,7 @@ Thank you for shopping with us!
       if (teamModal) teamModal.classList.remove('active');
       const sfModal = document.getElementById('steadfast-settings-modal');
       if (sfModal) sfModal.classList.remove('active');
-      applyGlobalPrivacyState(false, false);
+      applyGlobalPrivacyState(true, false);
       if (loading) loading.style.display = 'none';
       if (shell) shell.style.display = 'none';
       if (gate) gate.style.display = 'flex';
@@ -12650,7 +12728,7 @@ Thank you for shopping with us!
         try { return localStorage.getItem(THEME_STORAGE_KEY); } catch (e) { return 'dark'; }
       })();
       applyTheme(savedTheme || 'dark', false);
-      applyGlobalPrivacyState(false, false);
+      applyGlobalPrivacyState(true, false);
 
       if (fbAuth) {
         fbAuth.onAuthStateChanged((user) => {
